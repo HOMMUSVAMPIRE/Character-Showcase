@@ -346,6 +346,10 @@
         },
         "height": {
           "type": "number"
+        },
+        "keep": {
+          "type": "number",
+          "default": 1
         }
       },
       "required": ["piece", "parent", "at", "floor", "size", "height"],

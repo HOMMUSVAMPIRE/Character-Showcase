@@ -101,7 +101,7 @@ namespace MeridianMotion.Characters
             // We are not grounded, so determine the extent to which we are able to move
             float steeringEffectiveness = motor.speedMultiplier
                                           * airControlCurve.Evaluate(step.timeSinceGrounded) * airSteeringStrength
-                                          * WallJumpSteering(motor);
+                                          * WallJumpSteeringShare(motor);
             SteerInAir(step, inputs, motor, steeringEffectiveness);
             step.state |= CharacterState.Moving;
         }
@@ -120,8 +120,11 @@ namespace MeridianMotion.Characters
             }
         }
 
-        /// <summary>How much of its air steering the character has after a wall jump: 0 at the jump, easing back to 1.</summary>
-        private float WallJumpSteering(MMotionMotor motor)
+        /// <summary>
+        /// How much of its air steering the character has after a wall jump: 0 at the jump, easing back to 1 over the Wall
+        /// Jump Steering Recovery. Also for what else turns the character in the air (Rope Swinging's pull toward a rope).
+        /// </summary>
+        public float WallJumpSteeringShare(MMotionMotor motor)
         {
             WallJumpState jump = motor.wallJump;
             if (!jump.recovering || wallJumpSteeringRecovery <= 0f) { return 1f; }

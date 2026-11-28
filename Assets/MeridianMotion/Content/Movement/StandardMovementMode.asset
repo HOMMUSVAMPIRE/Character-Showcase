@@ -54,7 +54,7 @@ MonoBehaviour:
       type: {class: RopeSwinging, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
       data:
         enabled: 1
-        ropeGrabReach: 0.5
+        ropeGrabReach: 0.8
         ropeGripHeight: 1.05
         ropeMinGripDistance: 1
         ropeSwingAcceleration: 6
@@ -63,6 +63,10 @@ MonoBehaviour:
         ropeMaxSwingSpeed: 14
         ropeJumpUpSpeed: 8
         ropeRegrabDelay: 0.6
+        ropeCatchRadius: 2
+        ropeCatchPull: 8
+        ropeSlideDownSpeed: 3
+        ropeHangKneeHeight: 0.28
     - rid: 5929479653649547264
       type: {class: Ledges, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
       data:
@@ -200,6 +204,7 @@ MonoBehaviour:
         slideEndSpeed: 3
         slideMaxDuration: 2
         slideSteering: 90
+        dashSlideWindow: 0.1
     - rid: 5929479654395346944
       type: {class: Dashing, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
       data:

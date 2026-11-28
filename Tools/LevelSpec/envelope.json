@@ -1,5 +1,5 @@
 {
-  "about": "What the showcase's character can do (the Character prefab, with the body the showcase's model gives it: ShowcaseCharacterModel), measured by running its movement (MMotionMotor.Capabilities): the limits the movement checks hold a level's gaps, climbs, stairs, ramps and clearances to. Written by Tools > Meridian Motion > Showcase > Levels > Specs > Write Movement Envelope: don't edit it. The ramp gradient is the levels' rule (LevelBuilderSettings' Max Ramp Gradient), not the character's limit.",
+  "about": "What the showcase's character can do (the Character prefab, with the body the showcase's model gives it: ShowcaseCharacterModel), measured by running its movement (MMotionMotor.Capabilities): the limits the movement checks hold a level's gaps, climbs, stairs, ramps and clearances to. A jump's distance is on a floor; a single jump's widestGap is the widest gap it crosses between decks (off the lip in coyote time, landing a step low and stepping up), and widestGapCatchingLip that or catching the far deck's lip (a vault onto it, or a ledge grab); wallRunGap is the widest gap a wall run crosses. Written by Tools > Meridian Motion > Showcase > Levels > Specs > Write Movement Envelope: don't edit it. The ramp gradient is the levels' rule (LevelBuilderSettings' Max Ramp Gradient), not the character's limit.",
   "stepHeight": 0.35,
   "walkableSlope": 55,
   "maxRampGradient": 0.25,
@@ -8,9 +8,9 @@
   "minJumpHeight": 0.5,
   "maxJumpHeight": 2,
   "jumps": [
-    {"distance": 3.9, "move": "jump"},
-    {"distance": 7.8, "move": "sprint jump"},
-    {"distance": 13.17, "move": "sprint jump and air dash"},
+    {"distance": 3.9, "widestGap": 4.55, "widestGapCatchingLip": 5.84, "move": "jump"},
+    {"distance": 7.8, "widestGap": 9.08, "widestGapCatchingLip": 11.47, "move": "sprint jump"},
+    {"distance": 13.17, "widestGap": 14.45, "widestGapCatchingLip": 17.24, "move": "sprint jump and air dash"},
     {"distance": 15.6, "move": "double jump"},
     {"distance": 17.29, "move": "dash, jump and air dash"},
     {"distance": 20.97, "move": "double jump and air dash"}
@@ -25,5 +25,6 @@
   "slideLength": 13.41,
   "rollLength": 5.05,
   "wallRunLength": 10.99,
-  "wallRunDrop": 3.8
+  "wallRunDrop": 3.8,
+  "wallRunGap": 16.59
 }

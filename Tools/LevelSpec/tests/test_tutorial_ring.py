@@ -124,7 +124,7 @@ class Ring(unittest.TestCase):
     def test_only_the_wall_run_and_wall_jump_crossings_have_marked_walls(self):
         for c, _ in tutorial_ring.CROSSINGS:
             if c.wall_beside:
-                self.assertIn("wall run", c.intended, f"{c.name}: only a wall run's crossing has a wall marked for it beside it.")
+                self.assertTrue(any("wall run" in m for m in c.intended), f"{c.name}: only a wall run's crossing has a wall marked for it beside it.")
         parts = {part for part, _ in pieces(self.spec, "MarkedWall")}
         self.assertEqual(parts, {"Lessons 2 (E)", "Lessons 3 (NE)", "Course 2 (W)", "Course 3 (SW)"},
                          "Marked walls belong to the wall run and wall jump lessons and the stretches with wall runs.")
@@ -197,10 +197,13 @@ class Course(unittest.TestCase):
     def test_every_course_crossing_passes_the_lock_check_with_everything_taught(self):
         # The dash, jump and air dash is expert tech, not taught (the mastery routes' design): only the mastery routes'
         # long gaps are checked with it.
+        # A crossing's own ways (the moves its level measured over it, in its reaches, that the check doesn't otherwise
+        # know: Course 2's ways off its bounce pad) are checked only there.
         expert = "dash, jump and air dash"
-        everything = set().union(*(t for _, t in tutorial_ring.CROSSINGS)) - {expert}
+        own = set().union(*(set(c.reaches) for c, _ in tutorial_ring.CROSSINGS)) - set(locks.MOVES)
+        everything = set().union(*(t for _, t in tutorial_ring.CROSSINGS)) - {expert} - own
         for c, taught in self.crossings:
-            expected = everything | {expert} if expert in c.intended else everything
+            expected = (everything | {expert} if expert in c.intended else everything) | (set(c.reaches) - set(locks.MOVES))
             self.assertEqual(taught, expected, f"{c.name}: on the course, everything's taught.")
         self.assertEqual(locks.check_all(self.crossings, tutorial_ring.ENV), [])
 
@@ -225,6 +228,39 @@ class Course(unittest.TestCase):
     def test_course_has_no_lesson_zones(self):
         for part, piece in pieces(self.spec, "LessonZone"):
             self.assertTrue(part.startswith("Lessons"), f"A lesson zone in {part}")
+
+
+class BounceIntoAWallRun(unittest.TestCase):
+    """Course 2's bounce pad into a wall run: the run wall's marked band out of a jump's reach from the deck, the pad
+    the way up to it, and the gap locked on a bounce, an air dash and the wall run."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.spec = tutorial_ring.build()
+        cls.crossing = next(c for c, _ in tutorial_ring.CROSSINGS if c.name == "Stretch 2: bounce into a wall run")
+
+    def test_the_band_starts_over_a_jumps_reach_and_the_pad_reaches_it(self):
+        c = self.crossing
+        self.assertFalse(locks.band_within_a_jump(c, tutorial_ring.ENV), "No jump from the deck should get the body onto the band.")
+        self.assertFalse(locks.lift_short(c), "The pad should take the feet over the band's bottom with room.")
+        bands = [p for part, p in pieces(self.spec, "MarkedWall") if part == "Course 2 (W)" and p["name"] == "Stretch 2 Band"]
+        self.assertEqual(len(bands), 1, "Course 2's run wall should be marked once, as its band.")
+        self.assertAlmostEqual(bands[0]["y0"], tutorial_ring.FLOOR + tutorial_ring.bounce_band(), places=3)
+
+    def test_nothing_from_the_deck_and_no_bounce_without_the_dash_and_the_wall_run_crosses(self):
+        c = self.crossing
+        self.assertEqual(c.intended, {tutorial_ring.BOUNCE_RUN_INTENDED})
+        self.assertNotIn("sprint jump and air dash", c.also_allowed, "A sprint jump and air dash from the lip should no longer cross.")
+        self.assertTrue(all("wall run" in m for m in c.also_allowed), "Only ways that run the wall should be let across.")
+        self.assertIn("bounce and wall run", c.reaches, "A plain bounce into the wall run, without the dash, should be checked.")
+        self.assertEqual(c.known_holes, set())
+
+    def test_the_pad_keeps_only_a_runs_share_of_a_dash(self):
+        pads = [p for part, p in pieces(self.spec, "BouncePad") if part == "Course 2 (W)"]
+        self.assertEqual(len(pads), 1)
+        self.assertEqual(pads[0]["height"], tutorial_ring.BOUNCE_RUN_PAD)
+        self.assertLess(pads[0]["keep"], 1)
+        self.assertAlmostEqual(pads[0]["keep"] * tutorial_ring.tuning("dashSpeed"), tutorial_ring.tuning("runSpeed"), places=2)
 
 
 if __name__ == "__main__":

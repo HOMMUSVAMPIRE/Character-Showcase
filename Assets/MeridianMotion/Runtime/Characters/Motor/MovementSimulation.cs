@@ -64,8 +64,11 @@ namespace MeridianMotion.Characters
             Reset(Vector3.zero, source.movementMode);
         }
 
-        /// <summary>Measures what source can do (see MMotionMotor.Capabilities), with the given body if any.</summary>
-        public static MovementCapabilities Measure(MMotionMotor source, BodyShape? authoredBody = null)
+        /// <summary>
+        /// Measures what source can do (see MMotionMotor.Capabilities), with the given body if any; with gaps, the widest
+        /// gaps between decks too (see MMotionMotor.CapabilitiesWithGaps).
+        /// </summary>
+        public static MovementCapabilities Measure(MMotionMotor source, BodyShape? authoredBody = null, bool gaps = false)
         {
             using var simulation = new MovementSimulation(source, authoredBody);
             MMotionMotor copy = simulation.Motor;
@@ -75,6 +78,7 @@ namespace MeridianMotion.Characters
                 WalkableSlopeAngle = copy.MaxSlopeAngle,
                 StandHeight = copy.Body.StandingHeight,
                 HalfWidth = copy.Body.SideExtent,
+                MeasuresGaps = gaps,
             };
             if (source.movementMode != null) { source.movementMode.MeasureCapabilities(simulation, capabilities); }
             return capabilities;
@@ -131,6 +135,16 @@ namespace MeridianMotion.Characters
             obstacles.Add(box);
             Physics.SyncTransforms();
             return box;
+        }
+
+        /// <summary>Removes one box added with Box (never the floor), leaving the rest.</summary>
+        public void Remove(GameObject box)
+        {
+            int index = obstacles.IndexOf(box);
+            if (index < 1) { return; }
+            Object.DestroyImmediate(box);
+            obstacles.RemoveAt(index);
+            Physics.SyncTransforms();
         }
 
         /// <summary>Removes everything added with Box but the floor.</summary>

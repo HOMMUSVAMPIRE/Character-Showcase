@@ -36,6 +36,26 @@ namespace MeridianMotion.Characters
         /// <summary>How many dashes the character can make in the air before landing again.</summary>
         public int MaxAirDashes { get => maxAirDashes; set => maxAirDashes = value; }
 
+        // What follows a dash asks these, through the mode (Mode.Get<Dashing>()): Crouching's slide on a dash's momentum.
+        /// <summary>How long (s) the dash under way has left: 0 when there's none.</summary>
+        public float TimeLeft(MMotionMotor motor) => motor.dash.timeRemaining;
+
+        /// <summary>
+        /// How long (s) since the character's last dash ran its full length and ended on the ground: infinity if none has
+        /// (one cut short, by a jump or another ability, or ended in the air, doesn't count).
+        /// </summary>
+        public float SecondsSinceEndedOnGround(MMotionMotor motor)
+        {
+            DashState dash = motor.dash;
+            return dash.endedOnGround && dash.endTick != MMotionMotor.NeverTick ? motor.SecondsSince(dash.endTick) : float.PositiveInfinity;
+        }
+
+        /// <summary>The way (horizontal, unit length) the character's dash under way, or its last, went.</summary>
+        public Vector3 Direction(MMotionMotor motor) => motor.dash.direction;
+
+        /// <summary>The speed (m/s) a dash hands over as momentum when it ends (Dash End Speed Retention of its speed), at the character's size.</summary>
+        public float EndSpeed(MMotionMotor motor) => dashSpeed * motor.SpeedScale * dashEndSpeedRetention;
+
         public override bool IsActive(MMotionMotor motor) => motor.dash.IsDashing;
         /// <summary>The events of Dashing starting and ending (see MovementComponent.StateEvents).</summary>
         public override StateEventPair[] StateEvents => stateEvents;
@@ -93,6 +113,7 @@ namespace MeridianMotion.Characters
                 dash.timeRemaining = dashDuration * motor.DurationScale;
                 dash.cooldownRemaining = dashCooldown;
                 dash.press.Use();
+                dash.endTick = MMotionMotor.NeverTick; // This one hasn't ended yet.
                 if (!step.initialGrounded) { dash.airDashesUsed++; }
             }
 
@@ -127,6 +148,8 @@ namespace MeridianMotion.Characters
             if (!dash.IsDashing)
             {
                 speed = topSpeed * dashEndSpeedRetention;
+                dash.endTick = motor.StepIndex;
+                dash.endedOnGround = step.initialGrounded;
                 }
 
             step.velocityOverride = dash.direction * speed;
@@ -150,6 +173,13 @@ namespace MeridianMotion.Characters
         public int airDashesUsed;
         /// <summary>The direction of the current dash.</summary>
         public Vector3 direction;
+        /// <summary>
+        /// The step (MMotionMotor.StepIndex) the last dash ran to its end in: NeverTick until one has, and from the start
+        /// of the next (a dash cut short doesn't set it).
+        /// </summary>
+        public long endTick = MMotionMotor.NeverTick;
+        /// <summary>Whether the last dash to run to its end was on the ground at its end.</summary>
+        public bool endedOnGround;
         /// <summary>The press of Dash: one press starts one dash, so holding it doesn't repeat, within the Dash Input Buffer.</summary>
         public readonly PressBuffer press = new();
 

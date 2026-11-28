@@ -45,7 +45,7 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
             ("L03-sprint", "Sprint and sprint jump", "Hold {Sprint} to run, then press {Jump} to leap the gap.", "", "Jumped", ""),
             ("L04-crouch", "Crouch", "Press {Crouch} to crouch through the tunnel, and again to stand.", "", "CrouchStarted", ""),
             ("L05-slide", "Slide", "Sprint with {Sprint}, then press {Crouch} to slide under the bar.", "A slide keeps your speed: carry it across the gap.", "SlideStarted", ""),
-            ("L06-roll", "Roll", "Press {Roll} to roll through before the blockers close.", "", "RollStarted", ""),
+            ("L06-roll", "Roll", "Slides stop short of the blockers: press {Roll} to roll through as they open.", "Caught? Wait close to the blockers, and roll just as they open.", "RollStarted", ""),
             ("L07-vault", "Vault", "Run at the low wall: you vault it by yourself.", "", "VaultStarted", ""),
             ("L08-ledge", "Ledge grab and climb", "Jump at the wall to grab its ledge, then press {Jump} to climb up.", "", "LedgeClimbStarted", ""),
             ("L09-wallrun", "Wall run", "Only plated walls with level grooves can be run along. Sprint, jump and steer along this one to run across.", "", "WallRunStarted", ""),

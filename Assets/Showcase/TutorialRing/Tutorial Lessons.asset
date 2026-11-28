@@ -45,8 +45,9 @@ MonoBehaviour:
     clearsOnlyWhile: 
   - id: L06-roll
     title: Roll
-    prompt: Press {Roll} to roll through before the blockers close.
-    followUp: 
+    prompt: 'Slides stop short of the blockers: press {Roll} to roll through as they
+      open.'
+    followUp: Caught? Wait close to the blockers, and roll just as they open.
     clearsOn: RollStarted
     clearsOnlyWhile: 
   - id: L07-vault

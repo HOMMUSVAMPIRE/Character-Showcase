@@ -11,8 +11,9 @@ namespace MeridianMotion.Tests.Movement
     /// Tests of MMotionMotor.Respawn beyond the ability kit's (every ability lets go when respawned while it's under way,
     /// and the character stands still: AbilityFixture): it gives the air dashes and jumps back, stands a
     /// crouched character up, isn't carried back by
-    /// the moving ground it stood on, leaves a rope and a crate it held free and where they were, and works right after
-    /// the character is spawned.
+    /// the moving ground it stood on, leaves a crate it held free and where it was, lets go of a rope it held, puts every
+    /// rope no one holds back at rest at once (not one someone else holds) when it's the local player's (an NPC's leaves
+    /// them swinging), and works right after the character is spawned.
     /// </summary>
     [Category(TestArea.Movement)]
     public class RespawnTests : CharacterRigFixture
@@ -101,7 +102,74 @@ namespace MeridianMotion.Tests.Movement
             yield return RespawnAndSettle();
 
             Assert.That(rope.IsHeld, Is.False, "The rope should be let go of.");
+            Assert.That(Vector3.Angle(rope.Direction, Vector3.down), Is.LessThan(1e-3f), "The rope let go of should be back at rest, hanging straight down.");
             AssertStandingStillAtThePoint();
+        }
+
+        [UnityTest]
+        public IEnumerator Respawn_PutsEveryRopeNoOneHoldsBackAtRest_AtOnce_ButNotOneSomeoneElseHolds()
+        {
+            rig.Floor();
+            rig.Box("Pad", Point + Vector3.down * 0.5f, new Vector3(6f, 1f, 6f));
+            SwingRope first = rig.Rope(new Vector3(-6f, 10f, 0f), 8f), second = rig.Rope(new Vector3(6f, 10f, 0f), 6f);
+            SwingRope held = rig.Rope(new Vector3(0f, 10f, 8f), 8f);
+            yield return rig.SpawnSettled(Vector3.zero, settleSeconds: 0f);
+            Vector3 swungOut = Quaternion.AngleAxis(30f, Vector3.right) * Vector3.down;
+            // Two swinging by themselves, let go of (one still, one moving), and one someone else holds (the rope's own
+            // transform standing in for another character: what holds it is only an Object to it).
+            first.Hold(first, swungOut);
+            first.Release(first, Vector3.zero);
+            second.Hold(second, swungOut);
+            second.Release(second, Vector3.forward * 3f);
+            held.Hold(held.transform, swungOut);
+            yield return rig.Run(0.3f, _ => CharacterTestRig.Idle());
+            Assume.That(Vector3.Angle(first.Direction, Vector3.down), Is.GreaterThan(1f), "Test setup: the first rope should be swinging.");
+            Assume.That(Vector3.Angle(second.Direction, Vector3.down), Is.GreaterThan(1f), "Test setup: the second rope should be swinging.");
+
+            rig.Movement.Respawn(Point, Quaternion.identity);
+
+            foreach (SwingRope rope in new[] { first, second })
+            {
+                Assert.That(Vector3.Angle(rope.Direction, Vector3.down), Is.LessThan(1e-3f), "Respawning should put a rope no one holds back at rest at once.");
+                Assert.That(Vector3.Angle(rope.RenderDirection, Vector3.down), Is.LessThan(1e-3f), "It should be drawn at rest at once, not swung back across the frame.");
+            }
+            Assert.That(held.IsHeld, Is.True, "A rope someone else holds should stay held.");
+            Assert.That(Vector3.Angle(held.Direction, swungOut), Is.LessThan(1e-3f), "A rope someone else holds should be left where it is.");
+
+            yield return rig.Run(1, _ => CharacterTestRig.Idle());
+            foreach (SwingRope rope in new[] { first, second })
+            {
+                Assert.That(Vector3.Angle(rope.Direction, Vector3.down), Is.LessThan(1e-3f), "Put back at rest, a rope shouldn't move on the next step.");
+                Assert.That(Vector3.Angle(rope.RenderDirection, Vector3.down), Is.LessThan(1e-3f), "Put back at rest, a rope should be drawn at rest.");
+            }
+            held.Release(held.transform, Vector3.zero);
+        }
+
+        [UnityTest]
+        public IEnumerator Respawn_OfAnNpc_LeavesASwingingRopeSwinging_ThePlayersPutsItBack()
+        {
+            rig.Floor();
+            rig.Box("Pad", Point + Vector3.down * 0.5f, new Vector3(6f, 1f, 6f));
+            SwingRope rope = rig.Rope(new Vector3(-6f, 10f, 0f), 8f);
+            yield return rig.SpawnSettled(Vector3.zero, settleSeconds: 0f);
+            Assume.That(rig.Controller.ControlledBy, Is.EqualTo(ControlledBy.LocalPlayer), "Test setup: the rig's character should be the local player's.");
+            rope.Hold(rope, Quaternion.AngleAxis(30f, Vector3.right) * Vector3.down);
+            rope.Release(rope, Vector3.forward * 3f);
+            yield return rig.Run(0.3f, _ => CharacterTestRig.Idle());
+            Assume.That(Vector3.Angle(rope.Direction, Vector3.down), Is.GreaterThan(1f), "Test setup: the rope should be swinging.");
+
+            rig.Controller.ControlledBy = ControlledBy.Npc;
+            Assert.That(rig.Movement.ResetsRopesOnRespawn, Is.False, "An NPC's respawn shouldn't put the ropes back.");
+            Vector3 swinging = rope.Direction;
+            rig.Movement.Respawn(Point, Quaternion.identity);
+            Assert.That(Vector3.Angle(rope.Direction, swinging), Is.LessThan(1e-3f), "An NPC's respawn should leave a swinging rope as it was.");
+            yield return rig.Run(1, _ => CharacterTestRig.Idle());
+            Assert.That(Vector3.Angle(rope.Direction, Vector3.down), Is.GreaterThan(1f), "After an NPC's respawn, the rope should swing on.");
+
+            rig.Controller.ControlledBy = ControlledBy.LocalPlayer;
+            Assert.That(rig.Movement.ResetsRopesOnRespawn, Is.True, "The local player's respawn should put the ropes back.");
+            rig.Movement.Respawn(Point, Quaternion.identity);
+            Assert.That(Vector3.Angle(rope.Direction, Vector3.down), Is.LessThan(1e-3f), "The local player's respawn should put the rope back at rest at once.");
         }
 
         [UnityTest]

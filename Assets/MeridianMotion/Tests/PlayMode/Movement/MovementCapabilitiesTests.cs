@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -5,12 +6,14 @@ using MeridianMotion.Characters;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace MeridianMotion.Tests.Movement
 {
     /// <summary>
     /// Tests of the character's capabilities (MMotionMotor.Capabilities, measured by simulating its movement): they
-    /// match what the character itself does in the world (a jump, a sprint jump, a slide, a roll), follow its settings and
+    /// match what the character itself does in the world (a jump, a sprint jump, the widest gap one crosses between decks,
+    /// a slide, a roll), follow its settings and
     /// its size, leave out what's turned off, and add double jumps when it has air jumps. The test camera looks down +Z.
     /// </summary>
     [Category(TestArea.Movement)]
@@ -55,6 +58,112 @@ namespace MeridianMotion.Tests.Movement
             Assert.That(Capabilities.MaxJumpHeight, Is.EqualTo(rig.GroundJump.maxJumpHeight * rig.Movement.HeightScale).Within(1e-4f));
         }
 
+        private MovementCapabilities WithGaps => rig.Movement.CapabilitiesWithGaps;
+        private MovementCapabilities.Move Jump(string move) => WithGaps.Jumps.First(m => m.Name == move);
+
+        // The single jumps' widest gaps between decks (StandardMovementMode.Capabilities, WidestGap), measured only when
+        // asked for (CapabilitiesWithGaps): off a deck's lip, Jump pressed as late as coyote time allows, a step up onto
+        // the far deck, and its lip caught (a vault onto it, or a ledge grab). Each reaches past the jump on a floor, and
+        // the wall run's past its run along the wall; the rest is what Capabilities measures.
+        [UnityTest]
+        public IEnumerator TheWidestGaps_ReachPastTheJumpsOnAFloor()
+        {
+            yield return OnALongFloor();
+            Assert.That(Capabilities.MeasuresGaps, Is.False, "The capabilities shouldn't measure the gaps unless asked.");
+            Assert.That(float.IsNaN(Capabilities.Jumps.First(m => m.Name == "sprint jump").WidestGap), Is.True);
+            Assert.That(WithGaps.MeasuresGaps, Is.True);
+            Assert.That(Jump("sprint jump").Reach, Is.EqualTo(Reach("sprint jump")), "Measured with the gaps, the rest should be the same.");
+            Assert.That(WithGaps.WallRunLength, Is.EqualTo(Capabilities.WallRunLength));
+            foreach (string move in new[] { "jump", "sprint jump", "sprint jump and air dash" })
+            {
+                MovementCapabilities.Move jump = Jump(move);
+                Assert.That(jump.WidestGap, Is.GreaterThan(jump.Reach), $"Off a lip, in coyote time, a {move} should cross more than it travels on a floor.");
+                Assert.That(jump.WidestGapCatchingLip, Is.GreaterThanOrEqualTo(jump.WidestGap), $"Catching the far lip, a {move} should cross at least as much.");
+            }
+            Assert.That(float.IsNaN(Jump("double jump").WidestGap), Is.True, "Only the single jumps have widest gaps.");
+            Assert.That(WithGaps.WallRunGap, Is.GreaterThan(WithGaps.WallRunLength),
+                "With the jump onto the wall and the fall after it, a wall run should cross more than its run along the wall.");
+        }
+
+        /// <summary>
+        /// The sprint jump's widest gap catching the lip is what the character itself gets across between two decks: at
+        /// every press of Jump from just before the lip to the end of coyote time after it, held, a gap a little wider is
+        /// never crossed, and one a little narrower is, at some press. With one jump, as the measurement has (a press after
+        /// coyote time would otherwise be an air jump).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheWidestGap_MatchesWhatTheCharacterDoesBetweenDecks()
+        {
+            const float Top = 10f, Margin = 0.3f;
+            rig.Box("Near Deck", new Vector3(0f, Top / 2f, -30f), new Vector3(20f, Top, 60f));
+            var start = new Vector3(0f, Top, -14f);
+            yield return rig.SpawnSettled(start);
+            rig.SetAirJumpCount(0);
+            float widest = Jump("sprint jump").WidestGapCatchingLip;
+            Assume.That(widest, Is.GreaterThan(Reach("sprint jump")), "Test setup: the widest gap should be measured.");
+
+            // Where the feet leave the lip, sprinting on: the presses are counted from there.
+            int leave = -1;
+            yield return rig.RunUntil(() => leave >= 0, _ => CharacterTestRig.Sprint(Vector3.forward),
+                step => { if (rig.Position.z > 0f && !rig.Grounded) { leave = step + 1; } }, 4f);
+            Assume.That(leave, Is.GreaterThan(0), "Test setup: the character should run off the lip.");
+            int coyote = CharacterTestRig.StepsFor(rig.MovementSetting<float>("coyoteTime"));
+
+            IEnumerator Crosses(float gap, Action<bool> crossed)
+            {
+                GameObject far = rig.Box("Far Deck", new Vector3(0f, Top / 2f, gap + 15f), new Vector3(20f, Top, 30f));
+                bool any = false;
+                for (int press = leave - 3; press <= leave + coyote && !any; press++)
+                {
+                    rig.Teleport(start);
+                    yield return rig.Settle();
+                    bool done = false;
+                    int climbAt = -1;
+                    yield return rig.RunUntil(() => done, step =>
+                    {
+                        StepInputs inputs = CharacterTestRig.Sprint(Vector3.forward);
+                        if (step >= press) { inputs.jump = CharacterTestRig.Held(); }
+                        // Hanging from the far lip: Jump let go of for a step, then pressed again to climb up.
+                        if (climbAt < 0 && rig.InState(CharacterState.LedgeHanging)) { climbAt = step + 1; }
+                        if (climbAt >= 0) { inputs.jump = step >= climbAt ? CharacterTestRig.Held() : new InputButton(); }
+                        return inputs;
+                    }, _ =>
+                    {
+                        bool busy = rig.InState(CharacterState.LedgeHanging) || rig.InState(CharacterState.LedgeClimbing);
+                        if (rig.Grounded && !busy && rig.Position.z > gap && rig.Position.y > Top - 0.05f) { any = done = true; }
+                        if (rig.Position.y < Top - 5f) { done = true; }
+                    }, 6f);
+                }
+                Object.Destroy(far);
+                yield return null;
+                crossed(any);
+            }
+
+            bool wider = true, narrower = false;
+            yield return Crosses(widest + Margin, c => wider = c);
+            yield return Crosses(widest - Margin, c => narrower = c);
+            Assert.That(wider, Is.False, $"A gap {Margin} m wider than the widest the capabilities measure ({widest:0.00} m) shouldn't be crossed at any timing.");
+            Assert.That(narrower, Is.True, $"A gap {Margin} m narrower than the widest the capabilities measure ({widest:0.00} m) should be crossed at some timing.");
+        }
+
+        // Without vaulting or ledge grabs, there's no catching the far lip: its widest gap is the one stepping up.
+        [UnityTest]
+        public IEnumerator WithoutVaultingOrLedges_CatchingTheLipAddsNothing()
+        {
+            yield return OnALongFloor();
+            rig.SetAirJumpCount(0);
+            rig.SetMovementSetting("maxAirDashes", 0);
+            rig.SetMovementSetting("slideMaxDuration", 0f);
+            rig.SetMovementSetting("wallRunMaxDuration", 0f);
+            MovementCapabilities.Move with = Jump("sprint jump");
+            Assume.That(with.WidestGapCatchingLip, Is.GreaterThan(with.WidestGap + 0.2f), "Test setup: catching the lip should help, as tuned.");
+            rig.SetMovementSetting("vaultRiseDuration", 0f);
+            rig.SetMovementSetting("ledgeClimbDuration", 0f);
+            MovementCapabilities.Move without = Jump("sprint jump");
+            Assert.That(without.WidestGapCatchingLip, Is.EqualTo(without.WidestGap).Within(1e-4f));
+            Assert.That(without.WidestGap, Is.EqualTo(with.WidestGap).Within(1e-4f), "Stepping up, the widest gap shouldn't change.");
+        }
+
         [UnityTest]
         public IEnumerator AMeasurement_IsShared_ByTheSameTuning_AndRemadeForAnyChange()
         {
@@ -92,7 +201,9 @@ namespace MeridianMotion.Tests.Movement
             rig.SetMovementSetting("slideMaxDuration", 0f);
             rig.SetMovementSetting("wallRunMaxDuration", 0f);
             float jump = Reach("sprint jump"), ledge = Reach("jump to the ledge");
-            rig.SetJumps(new JumpHeights(rig.GroundJump.minJumpHeight, rig.GroundJump.maxJumpHeight + 1f));
+            // Only the height changes: the jump keeps its hang at the peak (whose air time would otherwise be lost).
+            JumpHeights ground = rig.GroundJump;
+            rig.SetJumps(new JumpHeights(ground.minJumpHeight, ground.maxJumpHeight + 1f, ground.apexHangTime, ground.apexHangGravity));
             Assert.That(Reach("sprint jump"), Is.GreaterThan(jump + 0.2f), "A higher jump should carry the character further.");
             Assert.That(Reach("jump to the ledge"), Is.EqualTo(ledge + 1f).Within(0.05f), "A jump 1 m higher should reach a ledge 1 m higher.");
         }

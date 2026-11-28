@@ -60,7 +60,7 @@ namespace MeridianMotion.Showcase.LevelChecks
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterPrefabPath);
             var movement = prefab.GetComponent<MMotionMotor>();
             BodyShape? body = prefab.TryGetComponent(out CharacterModelSlot host) ? host.BodyFor(ModelSource(), movement) : null;
-            return MovementSimulation.Measure(movement, body);
+            return MovementSimulation.Measure(movement, body, gaps: true);
         }
 
         /// <summary>
@@ -88,12 +88,17 @@ namespace MeridianMotion.Showcase.LevelChecks
                 if (gradient != null) { ramp = gradient.floatValue; }
             }
             string N(float v) => float.IsNaN(v) ? "null" : v.ToString("0.##", CultureInfo.InvariantCulture);
+            // A single jump's widest gaps between decks (stepping up; and catching the far lip), where they're measured.
+            string Gaps(MovementCapabilities.Move m) => float.IsNaN(m.WidestGap) ? ""
+                : $", \"widestGap\": {N(m.WidestGap)}, \"widestGapCatchingLip\": {N(m.WidestGapCatchingLip)}";
             string Moves(IEnumerable<MovementCapabilities.Move> moves, string key) =>
-                string.Join(",\n", moves.Select(m => $"    {{\"{key}\": {N(m.Reach)}, \"move\": \"{m.Name}\"}}"));
+                string.Join(",\n", moves.Select(m => $"    {{\"{key}\": {N(m.Reach)}{Gaps(m)}, \"move\": \"{m.Name}\"}}"));
             var sb = new StringBuilder();
             sb.Append("{\n");
             sb.Append("  \"about\": \"What the showcase's character can do (the Character prefab, with the body the showcase's model gives it: ShowcaseCharacterModel), measured by running its movement " +
                       "(MMotionMotor.Capabilities): the limits the movement checks hold a level's gaps, climbs, stairs, ramps and clearances to. " +
+                      "A jump's distance is on a floor; a single jump's widestGap is the widest gap it crosses between decks (off the lip in coyote time, landing a step low and stepping up), " +
+                      "and widestGapCatchingLip that or catching the far deck's lip (a vault onto it, or a ledge grab); wallRunGap is the widest gap a wall run crosses. " +
                       "Written by Tools > Meridian Motion > Showcase > Levels > Specs > Write Movement Envelope: don't edit it. The ramp gradient is the levels' rule " +
                       "(LevelBuilderSettings' Max Ramp Gradient), not the character's limit.\",\n");
             sb.Append($"  \"stepHeight\": {N(c.StepHeight)},\n");
@@ -108,7 +113,8 @@ namespace MeridianMotion.Showcase.LevelChecks
             sb.Append($"  \"slideLength\": {N(c.SlideLength)},\n");
             sb.Append($"  \"rollLength\": {N(c.RollLength)},\n");
             sb.Append($"  \"wallRunLength\": {N(c.WallRunLength)},\n");
-            sb.Append($"  \"wallRunDrop\": {N(c.WallRunDrop)}\n");
+            sb.Append($"  \"wallRunDrop\": {N(c.WallRunDrop)},\n");
+            sb.Append($"  \"wallRunGap\": {N(c.WallRunGap)}\n");
             sb.Append("}\n");
             return sb.ToString();
         }

@@ -33,6 +33,25 @@ namespace MeridianMotion.Characters
                  "so the character can swing from rope to rope)")]
         [Min(0f)] [SerializeField] private float ropeRegrabDelay = 0.6f;
 
+        [Header("Catching")]
+        [Tooltip("How near (m) the character's hands must come to a rope, at its authored size, for a jump heading toward it " +
+                 "to be drawn to it: nearer than this, in the air, the character drifts sideways onto the line to the rope, " +
+                 "so a jump that would pass just beside it catches it. 0 turns the pull off")]
+        [Min(0f)] [SerializeField] private float ropeCatchRadius = 2f;
+        [Tooltip("How fast (m/s) the pull draws the character sideways toward a rope when its hands are almost on it, at its " +
+                 "authored size, easing to nothing at the Rope Catch Radius. It only turns where the character is going: it " +
+                 "adds no momentum, so it never carries a jump further")]
+        [Min(0f)] [SerializeField] private float ropeCatchPull = 8f;
+
+        [Header("Sliding Down")]
+        [Tooltip("How fast (m/s) the character slides down a rope after catching hold of it, at its authored size, until its " +
+                 "feet are the Rope Hang Knee Height above the rope's bottom end (caught lower than that, it stays where it " +
+                 "caught hold). 0 turns the slide off: it holds the rope where it caught it")]
+        [Min(0f)] [SerializeField] private float ropeSlideDownSpeed = 3f;
+        [Tooltip("How high above the rope's bottom end the character's feet end up once it has slid down the rope, as a share " +
+                 "of its standing height (about knee height). A rope too short for it is held as low as the Rope Min Grip Distance allows")]
+        [Min(0f)] [SerializeField] private float ropeHangKneeHeight = 0.28f;
+
         /// <summary>How far (m) from the character's hands a rope can be to catch hold of it, at its authored size. 0 turns rope swinging off.</summary>
         public float RopeGrabReach { get => ropeGrabReach; set => ropeGrabReach = value; }
 
@@ -85,6 +104,7 @@ namespace MeridianMotion.Characters
             float dt = step.deltaTime;
             if (!caught)
             {
+                swing.previousGripDistance = swing.gripDistance;
                 swing.elapsed += dt;
                 if (step.initialGrounded || Mode.ConsumeCrouchPress(inputs, motor))
                 {
@@ -98,6 +118,7 @@ namespace MeridianMotion.Characters
                     MovementRules.JumpOff(step, motor, launch, MovementEvents.Jumped);
                     return true;
                 }
+                SlideDown(swing, rope, motor, dt);
             }
 
             // The swing: the grip's velocity under gravity and the input's push, kept across the rope (its part along the
@@ -131,6 +152,101 @@ namespace MeridianMotion.Characters
             step.state |= CharacterState.RopeSwinging;
             rope.Hold(motor, next);
             return true;
+        }
+
+        /// <summary>
+        /// How far (m) down the rope from its anchor the hands hold it once the character has slid down it: its feet the
+        /// Rope Hang Knee Height above the rope's bottom end (measured along the rope), but no nearer the anchor than the
+        /// shortest grip distance.
+        /// </summary>
+        public float HangGripDistance(SwingRope rope, MMotionMotor motor)
+        {
+            float hang = rope.Length - (ropeHangKneeHeight + ropeGripHeight) * motor.Body.StandingHeight;
+            return Mathf.Max(hang, Mathf.Min(ropeMinGripDistance, rope.Length));
+        }
+
+        /// <summary>
+        /// Slides the hands down the rope (Rope Slide Down Speed) toward the hang grip distance, never up it. The swing
+        /// keeps its angular momentum as the pendulum lengthens (its speed across the rope falls as the grip distance
+        /// grows), so sliding never adds energy to the swing: it's what a weight moving down a swinging rope does, and it
+        /// keeps the swing stable however fast the slide. Lengthened a little each step, the pendulum's period changes
+        /// smoothly, and the hands' IK, which reads the grip distance (RopeSwingState.TryGetGrip), follows it down.
+        /// </summary>
+        private void SlideDown(RopeSwingState swing, SwingRope rope, MMotionMotor motor, float dt)
+        {
+            if (ropeSlideDownSpeed <= 0f) { return; }
+            float target = HangGripDistance(rope, motor);
+            float from = swing.gripDistance;
+            if (from >= target || from <= 1e-4f) { return; }
+            float to = Mathf.Min(target, from + ropeSlideDownSpeed * motor.SpeedScale * dt);
+            swing.velocity *= from / to;
+            swing.offset *= to / from;
+            swing.gripDistance = to;
+        }
+
+        /// <summary>
+        /// The pull toward a rope (Rope Catch Radius, Rope Catch Pull): in the air, holding nothing and in no other
+        /// ability, with the character's hands within the catch radius of a rope it could catch (not the one let go of
+        /// last, within the regrab delay) and its horizontal movement heading toward it, the character drifts sideways
+        /// onto its line to the rope, the faster the nearer it is. Of two ropes as near, the first by StableOrder.
+        /// </summary>
+        /// <remarks>
+        /// The drift is a movement this step only (step.directMovementVector), across the way the character is going,
+        /// not a change to its momentum. As momentum it would be undone at once by air steering while the stick is held
+        /// (which turns the horizontal velocity back to the stick's way), and a pull toward the rope would carry a jump
+        /// further than it goes by itself, so gaps sized for the jumps (the Tutorial Ring's rope gaps) could be crossed
+        /// without the rope. It runs after air steering (AfterLocomotion), and eases back in after a wall jump as air
+        /// steering does, so it never turns a push off a wall back onto it. A jump off a rope isn't pulled back onto that
+        /// rope (the regrab delay), nor is a character moving away from a rope or past it (its movement no longer heads
+        /// toward it).
+        /// </remarks>
+        public override void AfterLocomotion(MovementStep step, StepInputs inputs, MMotionMotor motor)
+        {
+            if (ropeCatchRadius <= 0f || ropeCatchPull <= 0f || ropeGrabReach <= 0f || step.initialGrounded
+                || motor.ropeSwing.IsSwinging || Mode.AbilityInProgress(motor)) { return; }
+
+            Vector3 velocity = step.initialInertia + step.velocityChange;
+            Vector3 heading = new Vector3(velocity.x, 0f, velocity.z);
+            if (heading.sqrMagnitude < 1e-6f) { return; }
+            heading.Normalize();
+
+            float radius = ropeCatchRadius * motor.HeightScale;
+            Vector3 grip = step.initialPosition + Vector3.up * (ropeGripHeight * motor.Body.StandingHeight);
+            RopeSwingState swing = motor.ropeSwing;
+            SwingRope best = null;
+            Vector3 bestPoint = default;
+            float bestSqrDistance = radius * radius;
+            IReadOnlyList<SwingRope> ropes = SwingRope.All; // Indexed: see TryCatchRope.
+            for (int i = 0; i < ropes.Count; i++)
+            {
+                SwingRope rope = ropes[i];
+                if (rope == null || rope.IsHeld || (rope == swing.lastRope && swing.regrabCooldown > 0f)) { continue; }
+                float top = Mathf.Min(ropeMinGripDistance, rope.Length);
+                Vector3 from = rope.Anchor + rope.Direction * top;
+                float sqrDistance = MovementRules.SqrDistanceBetweenSegments(from, rope.Tip, grip, grip, out float along, out _);
+                // The nearest; of two as near, the first by where it is (StableOrder), as TryCatchRope chooses.
+                if (sqrDistance > bestSqrDistance || (sqrDistance == bestSqrDistance && best != null && StableOrder.Compare(rope.Anchor, best.Anchor) >= 0)) { continue; }
+                best = rope;
+                bestPoint = Vector3.Lerp(from, rope.Tip, along);
+                bestSqrDistance = sqrDistance;
+            }
+            if (best == null) { return; }
+
+            // Heading toward the rope: what's ahead along the character's way. Then the rope's offset across that way is
+            // what the drift closes (never past the line to the rope).
+            Vector3 toRope = bestPoint - grip;
+            toRope.y = 0f;
+            float ahead = Vector3.Dot(toRope, heading);
+            if (ahead <= 0f) { return; }
+            Vector3 across = toRope - heading * ahead;
+            float offset = across.magnitude;
+            if (offset < 1e-4f) { return; } // Already heading straight at it.
+
+            float nearness = 1f - Mathf.Sqrt(bestSqrDistance) / radius;
+            float drift = ropeCatchPull * motor.SpeedScale * nearness
+                          * Mode.SettingsOf<FallAndAirHandling>().WallJumpSteeringShare(motor) * step.deltaTime;
+            if (drift <= 0f) { return; }
+            step.directMovementVector += across * (Mathf.Min(drift, offset) / offset);
         }
 
         /// <summary>
@@ -203,7 +319,7 @@ namespace MeridianMotion.Characters
             }
             Vector3 velocity = step.initialVelocity;
             swing.rope = best;
-            swing.gripDistance = radius;
+            swing.gripDistance = swing.previousGripDistance = radius;
             swing.offset = outward * radius;
             swing.velocity = velocity - outward * Vector3.Dot(velocity, outward);
             swing.elapsed = 0f;
@@ -241,6 +357,8 @@ namespace MeridianMotion.Characters
         public MeridianMotion.Levels.SwingRope rope;
         /// <summary>How far (m) down the rope from its anchor the hands hold it.</summary>
         public float gripDistance;
+        /// <summary>The grip distance at the step before (it changes as the character slides down the rope), for drawing between them.</summary>
+        public float previousGripDistance;
         /// <summary>Where the grip is, from the anchor (gripDistance long).</summary>
         public Vector3 offset;
         /// <summary>How fast the grip is moving (m/s, across the rope).</summary>
@@ -267,7 +385,9 @@ namespace MeridianMotion.Characters
             point = upTheRope = Vector3.zero;
             if (rope == null) { return false; }
             Vector3 down = rope.RenderDirection;
-            point = rope.Anchor + down * gripDistance;
+            // Between the last two steps' grip distances, as the rope's way down and the character are drawn, so the hands
+            // stay on the body as it slides down the rope.
+            point = rope.Anchor + down * Mathf.Lerp(previousGripDistance, gripDistance, MeridianMotion.Levels.SwingRope.RenderFraction);
             upTheRope = -down;
             return true;
         }

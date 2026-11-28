@@ -8,7 +8,8 @@ namespace MeridianMotion.Characters
     /// <summary>
     /// Crouching and sliding: Crouch lowers the character into a slower stance with a shorter collider, which stands back
     /// up only where there's room; pressed while sprinting, it slides along the ground on the sprint's momentum instead,
-    /// low, slowing down until the slide ends in a crouch (unless sliding is turned off, when it just crouches). The
+    /// low, slowing down until the slide ends in a crouch (unless sliding is turned off, when it just crouches). Pressed at
+    /// the end of a dash on the ground (Dash Slide Window), it slides on the dash's momentum, sprinting or not. The
     /// crouch height is also what rolls and other low moves use (see the mode's posture), and the crouch input buffer
     /// how long any Crouch press counts (see AbilityMovementMode.ConsumeCrouchPress).
     /// </summary>
@@ -44,6 +45,11 @@ namespace MeridianMotion.Characters
         [SerializeField] private float slideMaxDuration = 1.2f;
         [Tooltip("How quickly (degrees per second) movement input turns a slide")]
         [SerializeField] private float slideSteering = 90f;
+        [Tooltip("Pressing Crouch at most this many seconds before a dash on the ground ends, or at most this long after it " +
+                 "ends, slides on the dash's momentum (at least at the Slide Start Speed, the way the dash went), sprinting or " +
+                 "not, instead of crouching. Pressed before the dash's end, the dash runs its full length first. 0 turns it " +
+                 "off: Crouch during a dash crouches, as at any other time")]
+        [Min(0f)] [SerializeField] private float dashSlideWindow = 0.1f;
 
         /// <summary>How fast (m/s) the character moves while crouched, at its authored size.</summary>
         public float CrouchSpeed { get => crouchSpeed; set => crouchSpeed = value; }
@@ -57,6 +63,14 @@ namespace MeridianMotion.Characters
         public float SlideStartSpeed { get => slideStartSpeed; set => slideStartSpeed = value; }
         /// <summary>The longest a slide lasts, in seconds. 0 turns sliding off.</summary>
         public float SlideMaxDuration { get => slideMaxDuration; set => slideMaxDuration = value; }
+        /// <summary>How long (s) before a ground dash's end, and after it, a Crouch press slides on its momentum. 0 turns it off.</summary>
+        public float DashSlideWindow { get => dashSlideWindow; set => dashSlideWindow = value; }
+
+        /// <summary>
+        /// Slack (s) in the Dash Slide Window's comparisons, so a press a whole number of steps from the dash's end, as long
+        /// as the window, isn't left out by a float's rounding of the steps' times.
+        /// </summary>
+        private const float DashSlideWindowSlack = 1e-4f;
 
         /// <summary>A slide has the character while it lasts (crouching is a stance, not an ability: others start from it, or refuse to).</summary>
         public override bool IsActive(MMotionMotor motor) => motor.slide.IsSliding;
@@ -78,6 +92,7 @@ namespace MeridianMotion.Characters
 
         public override void Interrupt(MovementStep step, MMotionMotor motor)
         {
+            motor.slide.dashSlideQueued = false;
             if (motor.slide.IsSliding) { EndSlide(motor, crouched: motor.crouch.IsCrouched); }
         }
 
@@ -90,7 +105,9 @@ namespace MeridianMotion.Characters
         public override void BeforeLocomotion(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
             CrouchState crouch = motor.crouch;
-            if (holdToCrouch)
+            // A press at a dash's end slides once it ends (see TryStartDashSlide), so it doesn't crouch meanwhile.
+            if (motor.slide.dashSlideQueued) { }
+            else if (holdToCrouch)
             {
                 bool held = inputs.crouch != null && inputs.crouch.held;
                 if (held && step.initialGrounded)
@@ -125,12 +142,13 @@ namespace MeridianMotion.Characters
         /// character keeps its momentum, slowing down and steered a little by movement input, until it's slow, has slid
         /// for the slide's longest time, or hits something, and then it's crouched. Pressing Crouch again (or, in hold
         /// mode, letting go of it) stands up instead. Jumping cancels the slide into a jump that keeps its speed, and
-        /// sliding off an edge carries its momentum into the air.
+        /// sliding off an edge carries its momentum into the air. A slide also starts from a ground dash's end (see
+        /// TryStartDashSlide).
         /// </summary>
         public override bool TakeOver(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
             SlideState slide = motor.slide;
-            if (!slide.IsSliding && !TryStartSlide(step, inputs, motor)) { return false; }
+            if (!slide.IsSliding && !TryStartDashSlide(step, inputs, motor) && !TryStartSlide(step, inputs, motor)) { return false; }
             if (!canSlide)
             {
                 EndSlide(motor, crouched: true); // Sliding turned off part way through a slide.
@@ -212,6 +230,57 @@ namespace MeridianMotion.Characters
             return true;
         }
 
+        /// <summary>
+        /// Starts a slide on a dash's momentum (Dash Slide Window), sprinting or not. Crouch pressed in a ground dash's
+        /// last part is kept for it (the dash runs its full length, standing), and the slide starts as the dash ends;
+        /// pressed just after one ends on the ground, the slide starts there and then. It goes the way the dash went, at
+        /// the speed the dash handed over (Dashing's End Speed: its Dash End Speed Retention), or the character's speed if
+        /// that's more, and at least at the Slide Start Speed. In the air nothing changes: a press there counts on landing,
+        /// as any crouch's does.
+        /// </summary>
+        /// <remarks>
+        /// The press during the dash is used up when it's made, since it can't wait in the press buffer: it counts only
+        /// while the button's held, within the Crouch Input Buffer, and a tap is let go of before the dash ends. So it's
+        /// queued (SlideState.dashSlideQueued), and nothing crouches meanwhile (BeforeLocomotion). A queue that can't slide
+        /// (the character left the ground, the dash was cut short) is dropped, and so is that press.
+        /// </remarks>
+        private bool TryStartDashSlide(MovementStep step, StepInputs inputs, MMotionMotor motor)
+        {
+            SlideState slide = motor.slide;
+            Dashing dashing = dashSlideWindow > 0f ? Mode.Get<Dashing>() : null;
+            if (dashing == null || !canSlide || slideMaxDuration <= 0f || !step.initialGrounded || motor.crouch.IsCrouched)
+            {
+                slide.dashSlideQueued = false;
+                return false;
+            }
+
+            // The window is a share of the dash, so it follows the character's size as the dash's length does.
+            float window = dashSlideWindow * motor.DurationScale + DashSlideWindowSlack;
+            if (dashing.IsActive(motor))
+            {
+                if (!slide.dashSlideQueued && dashing.TimeLeft(motor) <= window && !Mode.AbilityInProgressExcept<Dashing>(motor)
+                    && Mode.ConsumeCrouchPress(inputs, motor))
+                {
+                    slide.dashSlideQueued = true;
+                }
+                return false;
+            }
+            if (!(dashing.SecondsSinceEndedOnGround(motor) <= window) || Mode.AbilityInProgress(motor))
+            {
+                slide.dashSlideQueued = false;
+                return false;
+            }
+            if (!slide.dashSlideQueued && !Mode.ConsumeCrouchPress(inputs, motor)) { return false; }
+
+            slide.dashSlideQueued = false;
+            slide.IsSliding = true;
+            slide.elapsed = 0f;
+            slide.direction = dashing.Direction(motor);
+            float speed = Mathf.Max(Flat(step.initialVelocity).magnitude, dashing.EndSpeed(motor), slideStartSpeed * motor.SpeedScale);
+            step.initialInertia = new Vector3(slide.direction.x * speed, step.initialInertia.y, slide.direction.z * speed);
+            return true;
+        }
+
         private static void EndSlide(MMotionMotor motor, bool crouched)
         {
             motor.slide.IsSliding = false;
@@ -221,13 +290,52 @@ namespace MeridianMotion.Characters
 
         /// <summary>
         /// How low the character gets crouched (the crouch height's share of its standing height), and how far a slide
-        /// from a sprint carries it, if it slides.
+        /// carries it, if it slides: from a sprint, or from a dash's end (Dash Slide Window), where that's further (a dash
+        /// that hands over more speed than the sprint's and the Slide Start Speed). The dash itself is standing, so it's
+        /// the slide that goes under something low.
         /// </summary>
         public override void MeasureCapabilities(MovementSimulation simulation, MovementCapabilities capabilities)
         {
             capabilities.CrouchHeight = crouchHeight * capabilities.StandHeight;
-            if (canSlide && slideMaxDuration > 0f) { capabilities.SlideLength = SlideLength(simulation); }
+            if (!canSlide || slideMaxDuration <= 0f) { return; }
+            float slide = SlideLength(simulation);
+            float dashSlide = DashSlideLength(simulation);
+            if (!float.IsNaN(dashSlide) && (float.IsNaN(slide) || dashSlide > slide)) { slide = dashSlide; }
+            capabilities.SlideLength = slide;
         }
+
+        /// <summary>
+        /// How far (m) a slide from a dash's end carries the character, from where it starts to where it ends: a dash
+        /// from standing, and Crouch pressed the step after it ends. NaN without a dash to slide from.
+        /// </summary>
+        private float DashSlideLength(MovementSimulation simulation)
+        {
+            Dashing dashing = dashSlideWindow > 0f ? Mode.Get<Dashing>() : null;
+            if (dashing == null || dashing.DashDuration <= 0f) { return float.NaN; }
+            simulation.Reset(Vector3.zero);
+            simulation.Run(MovementSimulation.StepsFor(DashSlideSettle), _ => MovementSimulation.Move(Vector3.zero));
+            bool dashed = false;
+            int crouchFrom = -1;
+            float start = float.NaN;
+            for (int i = 0; i < MovementSimulation.StepsFor(MovementSimulation.MeasureTimeout); i++)
+            {
+                float before = simulation.Position.z;
+                StepInputs inputs = MovementSimulation.Move(Vector3.forward);
+                inputs.dash = MovementSimulation.Held(i == 0 ? 0 : -1);
+                if (crouchFrom >= 0) { inputs.crouch = MovementSimulation.Held(i - crouchFrom); }
+                simulation.Step(inputs);
+                CharacterState state = simulation.State;
+                if (state.HasAny(CharacterState.Dashing)) { dashed = true; }
+                else if (dashed && crouchFrom < 0) { crouchFrom = i + 1; }
+                bool sliding = state.HasAny(CharacterState.Sliding);
+                if (sliding && float.IsNaN(start)) { start = before; }
+                if (!sliding && !float.IsNaN(start)) { return simulation.Position.z - start; }
+            }
+            return float.NaN;
+        }
+
+        /// <summary>How long (s) the simulated character stands on the ground before the measured dash, so it starts on it.</summary>
+        private const float DashSlideSettle = 0.1f;
 
         /// <summary>How far (m) a slide from a sprint carries the character, from where it starts to where it ends.</summary>
         private static float SlideLength(MovementSimulation simulation)
@@ -269,6 +377,8 @@ namespace MeridianMotion.Characters
         public float elapsed;
         /// <summary>The direction the slide is heading (horizontal, unit length).</summary>
         public Vector3 direction;
+        /// <summary>Crouch was pressed in a ground dash's last part: the character slides as the dash ends (see Dash Slide Window).</summary>
+        public bool dashSlideQueued;
     }
 
     // This state's place on the character (see MMotionMotor): declared here, beside its ability, so a new

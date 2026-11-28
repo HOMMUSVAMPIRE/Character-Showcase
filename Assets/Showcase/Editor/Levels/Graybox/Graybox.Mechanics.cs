@@ -215,16 +215,17 @@ namespace MeridianMotion.Showcase.Levels
 
         /// <summary>
         /// A bounce pad, size each way, standing on a floor at floor at "at": a steel base with a cyan springy top, which
-        /// launches characters height metres up (see LevelFixtureSetup). A box collider round the whole pad; the top
-        /// isn't static (it squashes when the pad launches someone).
+        /// launches characters height metres up (see LevelFixtureSetup), keeping keep of their horizontal speed (its
+        /// Momentum Kept: under 1, a dash onto it launches no faster than a run does). A box collider round the whole pad;
+        /// the top isn't static (it squashes when the pad launches someone).
         /// </summary>
         [Piece]
-        public static GameObject BouncePad(Transform parent, Vector2 at, float floor, float size, float height)
+        public static GameObject BouncePad(Transform parent, Vector2 at, float floor, float size, float height, float keep = 1f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(BouncePad), parent, at, floor, size, height);
+            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(BouncePad), parent, at, floor, size, height, keep);
             LevelBuilderSettings.MechanicsSettings m = Settings.mechanics;
             float h = size / 2f, tall = m.bouncePad.x, top = Mathf.Min(m.bouncePad.y, tall * 0.8f), inset = 0.1f;
-            var pad = new GameObject($"{BouncePadPrefix} | height={F(height)}");
+            var pad = new GameObject($"{BouncePadPrefix} | height={F(height)}" + (keep < 1f ? $" | keep={F(keep)}" : ""));
             pad.transform.SetParent(parent, false);
             pad.transform.localPosition = new Vector3(at.x, floor, at.y);
             var mesh = new GrayboxMesh();

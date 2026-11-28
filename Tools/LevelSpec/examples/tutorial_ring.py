@@ -106,19 +106,30 @@ GATE_OVERHANG = 3.0           # How far a gate reaches past its way's edge each 
 RUN_FACES = [3, 2, 1, 0, 7, 6, 5, 4]
 #: The course's stretches' difficulty: each crossing a measured move is meant for is this share of the move's reach.
 SHARES = [0.65, 0.75, 0.85, 0.95]
+#: A gap a wall run is meant for (the lesson's, the course's) is wide enough that a sprint jump reaches at most this share
+#: of it, at its best off the lip and catching the far lip (locks.catch_reach: a vault onto it, a ledge grab, a step up):
+#: under the lock check's OTHER_SHARE, so nobody crosses one by accident without the wall run.
+WALL_RUN_SPRINT_SHARE = 0.85
 
 # ---- Sizes not measured by the envelope (the character's tuning or the mechanics'), verified in play ----
 CEILING = 1.3                 # A low passage's clearance: under standing, over crouching (both checked against the envelope).
 BLOCKER_WINDOW = 3.0          # The roll lesson's blocked stretch (shorter than a roll, rollLength).
-BLOCKER_PERIOD = 1.4          # Its blocker's trip in and out of the passage (s), pausing at each end:
-BLOCKER_PAUSE = 0.5           # open about 0.7 s at a time: time for a roll, not a crouch-walk.
+BLOCKER_PERIOD = 1.7          # Its blocker's trip in and out of the passage (s), pausing at each end: open long enough
+BLOCKER_PAUSE = 0.7           # for a roll pressed a little early or late, not for a crouch-walk (blocker_timing checks).
+BLOCKER_HAZARD_GROWTH = (0.2, 0.4)  # How much bigger its hazard is than it, across and along (Graybox.MovingPlatform's).
+ROLL_EARLY = 0.5              # How far (m, crouch-walking at Crouch Speed) a roll may be pressed early, or late, and still
+                              # get through the blockers, anywhere across the lane: playtesters' rolls were that far off.
 ROLL_APPROACH = 16.0          # The low approach before the blockers: longer than a slide, so a slide in is spent first.
 VAULT_WALL = 0.9              # The vault lesson's wall: over the step height, under a ledge grab.
 CRATE = 1.5                   # The crates' size.
 ROPE_LENGTH = 6.0
 ROPE_BRACKET = 0.3            # How tall a rope's bracket is over its anchor (LevelBuilderSettings' Rope Bracket): its beam sits on it.
 ZIPLINE_RISE = 3.2            # How high over its deck a zipline's cable starts (jumped up to).
+ZIPLINE_END = 5.0             # A zipline's far deck: its cable ends 4 m in, a step back up to the decks after it.
+ROPE_LANDING = 2.0            # Course 1's deck past its ropes, before its zipline's start deck (on the same floor).
 POOL_DEPTH = 4.0
+POOL_EXIT = 4.0               # The swim lesson's deck past the pool (the dash lesson's run-up follows it).
+DASH_LANDING = 5.5            # The dash lesson's landing (the lane and the corner follow it).
 ARCH_CLEAR = 1.6              # The underwater arch's clearance over the pool's floor.
 ARCH_TOP = 8.0                # How high the arch rises over the decks.
 
@@ -141,6 +152,16 @@ def between(lo, hi, t=0.5):
 def gap_between(short, long_, t=0.5):
     """A gap (or height) the move long_ crosses with room to spare and short falls short of."""
     return between(short / locks.OTHER_SHARE, locks.INTENDED_SHARE * long_, t)
+
+
+#: How much wider than the least that locks a jump out a gap is made (beyond_catch): clear of the specs' rounding.
+BEYOND = 0.01
+
+
+def beyond_catch(move):
+    """The narrowest gap a jump (move) falls short of with room to spare, at its best off the lip and catching the far
+    lip (locks.catch_reach: a vault onto it, a ledge grab, a step up): its catching reach over the lock check's OTHER_SHARE."""
+    return r(locks.catch_reach(move, ENV) / locks.OTHER_SHARE + BEYOND)
 
 
 class Spec:
@@ -260,7 +281,32 @@ class Stretch:
         self.A("FloorLabel", text=text, at=[0, r(z)], height=floor, facing=[0, 1], size=size)
 
 
+#: Moves known to get across a crossing (by name) that shouldn't, not closed yet (locks.Crossing.known_holes): listed
+#: every time the spec is written, and the lock check fails one that no longer gets across, so this is taken down as they
+#: close. All came to light when the lock check learned how far a jump really reaches off a lip (locks.catch_reach): Jump
+#: pressed in coyote time after running off, and, most of all, a jump that comes down short of the far deck vaulting up
+#: onto it from mid-air (Vaulting catches a lip from just over a step to just under a ledge grab above the feet, falling
+#: or not). The ones a wider gap closed are closed (L15's rope, Courses 1 and 2's slides into a jump); these can't be:
+#: - the dash gaps (L18, Course 4's, Course 1's mastery gap) and the mastery long gaps: a gap the jump that must fall short
+#:   falls short of (its catching reach over the check's OTHER_SHARE) is wider than the intended move crosses (its
+#:   distance on a floor, at INTENDED_SHARE), so no width locks them;
+#: - Course 1's ropes and zipline: wide enough would take 7 m more than its face has (its mastery route is at its least).
+#: Closing them wants a design decision: a lip that can't be caught there, a raised landing, a narrower air vault, or
+#: holding the intended jumps to their widest gap stepping up (widestGap) rather than their distance on a floor.
+KNOWN_HOLES = {
+    "L18 gap": {"sprint jump"},
+    "Stretch 1: ropes": {"sprint jump and air dash"},
+    "Stretch 1: zipline": {"sprint jump and air dash"},
+    "Stretch 1: mastery gap": {"sprint jump"},
+    "Stretch 1: mastery long gap": {"sprint jump and air dash"},
+    "Stretch 2: mastery long gap": {"sprint jump and air dash"},
+    "Stretch 3: mastery long gap": {"sprint jump and air dash"},
+    "Stretch 4: dash": {"sprint jump"},
+}
+
+
 def cross(c, taught):
+    c.known_holes = c.known_holes | KNOWN_HOLES.get(c.name, set())
     CROSSINGS.append((c, set(taught)))
 
 
@@ -283,7 +329,8 @@ def lesson_L02(st, taught):
 
 
 def lesson_L03(st, taught):
-    g = gap_between(reach("jump", "gap"), reach("sprint jump", "gap"))
+    # The jump without a sprint falls short however it's timed or helped at the far lip (locks.catch_reach).
+    g = gap_between(locks.catch_reach("jump", ENV), reach("sprint jump", "gap"))
     st.deck(0, 16, name="Run-up")
     st.deck(16 + g, 24 + g, name="Landing")
     st.gap(16, 16 + g)
@@ -312,7 +359,46 @@ def lesson_L05(st, taught):
     return end, {"slide"}
 
 
+def blocker_timing():
+    """
+    The roll lesson's blockers' timing (s): how long they're open where it's shortest and where it's longest across the
+    lane (the blocker comes in from the outer side, so it's open least there), how long a roll takes through the blocked
+    stretch (at its mean speed: rollLength over Rolling's Roll Duration) and how long a crouch-walk takes (at Crouching's
+    Crouch Speed). The blocked stretch is its hazard's length (what catches the feet), and the feet can be anywhere
+    from wall to wall (the body keeps them a little off the walls, which only narrows the spread).
+    """
+    across, along = BLOCKER_HAZARD_GROWTH
+    travel = LANE + 0.5
+    edge = LANE + 0.5 - LANE / 2 - across / 2   # The hazard's inner edge, open (beside the lane): it moves in by travel.
+    side = LANE / 2 - WALL_THICKNESS            # How far the feet can be from the lane's middle.
+    moving = (BLOCKER_PERIOD - 2 * BLOCKER_PAUSE) / 2
+
+    def open_at(x):
+        """Open while it's beside the feet: its pause beside the lane, and its moves out and in until it reaches them."""
+        return BLOCKER_PAUSE + 2 * moving * min(1.0, max(0.0, (edge - x) / travel))
+
+    through = BLOCKER_WINDOW + along
+    roll = through / (reach("roll", "passage") / tuning("rollDuration"))
+    crouch = through / tuning("crouchSpeed")
+    return open_at(side), open_at(-side), roll, crouch
+
+
+def check_blocker_timing():
+    """The roll lesson stays a timing lesson a newcomer passes: a crouch-walk can't get through even where the blockers
+    are open longest (it takes at most OTHER_SHARE of the crouch-walk's time), and a roll pressed ROLL_EARLY early or late
+    still gets through where they're open least."""
+    shortest, longest, roll, crouch = blocker_timing()
+    leeway = 2 * ROLL_EARLY / tuning("crouchSpeed")
+    if longest > locks.OTHER_SHARE * crouch:
+        raise LockError(f"L06 blockers: open {longest:.2f} s at most, too near a crouch-walk's {crouch:.2f} s through them "
+                        f"(at most {locks.OTHER_SHARE:.0%}: {locks.OTHER_SHARE * crouch:.2f} s).")
+    if shortest - roll < leeway:
+        raise LockError(f"L06 blockers: open {shortest:.2f} s at least, against a roll's {roll:.2f} s through them: "
+                        f"{shortest - roll:.2f} s to press Roll in, under the {leeway:.2f} s a roll {ROLL_EARLY:g} m early or late needs.")
+
+
 def lesson_L06(st, taught):
+    check_blocker_timing()
     start, window = 2.0, BLOCKER_WINDOW
     blocked = start + ROLL_APPROACH
     end = blocked + window + 4
@@ -320,7 +406,8 @@ def lesson_L06(st, taught):
     st.block(start, end - 1, FLOOR + CEILING, FLOOR + CEILING + MASS, name=f"Low Passage ({CEILING:g} m clear)")
     st.stripes(start, -1)
     st.stripes(blocked, -1)  # Where the blocker sweeps across.
-    # The blocker slides in from beside the lane across the passage and out again, open about half its trip. It carries a
+    # The blocker slides in from beside the lane across the passage and out again, open about half its trip (sized by
+    # blocker_timing: a roll a little off its timing gets through, a crouch-walk doesn't). It carries a
     # hazard: it moves through a character rather than pushing it, so being caught by it respawns.
     st.A("MovingPlatform", label="Roll Blocker", top=[LANE + 0.5, r(FLOOR + CEILING - 0.05), r(blocked + window / 2)],
          size=[LANE, r(CEILING - 0.1), window], travel=[-(LANE + 0.5), 0, 0], period=BLOCKER_PERIOD, pause=BLOCKER_PAUSE, smooth=False,
@@ -330,8 +417,8 @@ def lesson_L06(st, taught):
     st.keep_clear.append((blocked - 1, blocked + window + 1))
     st.block(blocked - 1, blocked + window + 1, FLOOR + CEILING, FLOOR + WALL_HEIGHT, name="Over the Blocker's Way",
              x0=LANE / 2 - WALL_THICKNESS, x1=LANE / 2)
-    # The dash isn't taught yet; on a revisit it gets through too (it's quicker than a roll, so no timing stops it), which
-    # the design accepts.
+    # The dash isn't taught yet; on a revisit it gets through too (it's quicker than a roll, so no timing stops it), and so
+    # does a dash into a slide (no run-up doesn't stop that: locks), which the design accepts.
     cross(Crossing("L06 blockers", "passage", window, {"roll"}, ceiling=CEILING, timed=True, run_up=False), taught | {"roll"})
     return end, {"roll"}
 
@@ -362,8 +449,22 @@ def lesson_L08(st, taught):
     return end, {"jump to the ledge"}
 
 
+def wall_run_length():
+    """How far a wall run carries the character along its wall (the envelope's wallRunLength): the course's wall-run
+    gaps are their stretch's share of it, as they always were (the lock check holds a wall run to the wider gap it
+    crosses, with the jump onto the wall and the fall after it: wallRunGap)."""
+    return locks._number(ENV.get("wallRunLength"), "the wall run's length (wallRunLength)")
+
+
+def wall_run_gap(least):
+    """A gap a wall run is meant for, at least least: wide enough that a sprint jump reaches at most WALL_RUN_SPRINT_SHARE
+    of it, catching the far lip included (locks.catch_reach): playtesters sprint-jumped at the wall-run gaps and expected
+    to cross, and a jump that came down short of the landing vaulted up onto it from mid-air."""
+    return r(max(least, locks.catch_reach("sprint jump", ENV) / WALL_RUN_SPRINT_SHARE))
+
+
 def lesson_L09(st, taught):
-    g = gap_between(reach("sprint jump", "gap"), reach("wall run", "gap"))
+    g = wall_run_gap(gap_between(reach("sprint jump", "gap"), reach("wall run", "gap")))
     run_up = 16.0
     st.deck(0, run_up, name="Run-up")
     st.deck(run_up + g, run_up + g + 8, name="Landing")
@@ -436,7 +537,8 @@ def lesson_L14(st, taught):
 
 
 def lesson_L15(st, taught):
-    g = gap_between(reach("sprint jump", "gap"), reach("sprint jump", "gap") * 1.6, 0.4)
+    # Wide enough that a sprint jump at its best, catching the far lip, falls short: only the rope crosses it.
+    g = beyond_catch("sprint jump")
     run_up = 10.0
     st.deck(0, run_up, name="Run-up")
     st.deck(run_up + g, run_up + g + 6, name="Landing")
@@ -451,16 +553,17 @@ def zipline_gap(st, z, length, drop=2.0):
     any way up will do). Returns its end and the drop."""
     st.deck(z, z + 5, name="Zipline Start")
     far = FLOOR - drop
-    st.deck(z + 5 + length, z + 5 + length + 6, far, name=f"Zipline End ({-drop:+g})")
+    st.deck(z + 5 + length, z + 5 + length + ZIPLINE_END, far, name=f"Zipline End ({-drop:+g})")
     start = [0, r(FLOOR + ZIPLINE_RISE), r(z + 2)]
     end = [0, r(far + ZIPLINE_RISE - 0.4), r(z + 5 + length + 4)]
     st.A("Zipline", start=start, end=end, startFloor=FLOOR, endFloor=r(far))
     # A footing under each post, so they stand on something.
     for at, floor in ((start[2], FLOOR), (end[2], far)):
         st.trim("Zipline Footing", -0.6, 0.6, at - 0.6, at + 0.6, floor, floor + 0.06, "Accent")
-    st.block(z + 11 + length, z + 15 + length, GROUND, FLOOR - DECK, name="Step Up Base")
-    st.deck(z + 11 + length, z + 15 + length, name="Step Up")
-    return z + 15 + length, drop
+    up = z + 5 + length + ZIPLINE_END
+    st.block(up, up + 4, GROUND, FLOOR - DECK, name="Step Up Base")
+    st.deck(up, up + 4, name="Step Up")
+    return up + 4, drop
 
 
 def lesson_L16(st, taught):
@@ -500,20 +603,22 @@ def lesson_L17(st, taught):
     st.trim("Arch Light", -inside, inside, arch - 1, arch + 1, bottom + ARCH_CLEAR - 0.12, bottom + ARCH_CLEAR, "Cyan")
     for z0, z1 in ((start - 0.3, start), (start + pool, start + 0.3 + pool)):
         st.trim("Pool Rim", -inside, inside, z0, z1, FLOOR, FLOOR + 0.02, "White")
-    st.deck(start + pool, start + 6 + pool)
+    # Out of the pool onto a short deck: the next lesson's run-up follows on the same floor.
+    st.deck(start + pool, start + POOL_EXIT + pool)
     cross(Crossing("L17 arch", "passage", 2.0, {"swim"}, ceiling=ARCH_CLEAR, underwater=True, fixtures={"water"}), taught | {"swim"})
-    return start + 6 + pool, {"swim"}
+    return start + POOL_EXIT + pool, {"swim"}
 
 
 def lesson_L18(st, taught):
     g = gap_between(reach("sprint jump", "gap"), reach("sprint jump and air dash", "gap"))
     run_up = 16.0
     st.deck(0, run_up, name="Run-up")
-    st.deck(run_up + g, run_up + g + 8, name="Landing")
+    # Its landing is short: the lane runs on past it, onto the corner, so an air dash that carries on lands on floor.
+    st.deck(run_up + g, run_up + g + DASH_LANDING, name="Landing")
     st.gap(run_up, run_up + g)
     st.label(f"{g:.1f} m", run_up - 2)
     cross(Crossing("L18 gap", "gap", g, {"sprint jump and air dash"}), taught | {"sprint jump and air dash", "dash"})
-    return run_up + g + 8, {"sprint jump and air dash", "dash"}
+    return run_up + g + DASH_LANDING, {"sprint jump and air dash", "dash"}
 
 
 #: The lessons, in the design's order, grouped onto the lessons' four faces.
@@ -531,16 +636,22 @@ LESSONS = [
 
 # ---- The course: four stretches, each a share of the moves' reach harder than the last ----
 
+SLIDE_BEAM_AT = 9.0           # A course stretch's slide beam, this far into it (past its timing gate),
+SLIDE_LIP_AT = 13.5           # and its gap's near lip: the jump is made from the slide under the beam.
+
+
 def slide_into_jump(st, z, share, taught):
-    """A low beam to slide under, then a gap a sprint jump (share of its reach) crosses (a dash can always too)."""
-    g = r(max(share * reach("sprint jump", "gap"), reach("jump", "gap") / locks.OTHER_SHARE + 0.05))
-    st.deck(z, z + 14, name="Run-up")
-    st.A("LowBeam", name="Slide Beam", a=[-LANE / 2, r(z + 9)], b=[LANE / 2, r(z + 9)], floor=FLOOR, clear=CEILING)
-    st.stripes(z + 9 - 0.3, -1)  # Slide here.
-    st.deck(z + 14 + g, z + 20 + g, name="Landing")
-    st.gap(z + 14, z + 14 + g)
+    """A low beam to slide under, then a gap a sprint jump (share of its reach) crosses (a dash can always too), wide
+    enough that a plain jump at its best, catching the far lip, falls short."""
+    g = r(max(share * reach("sprint jump", "gap"), beyond_catch("jump")))
+    lip = z + SLIDE_LIP_AT
+    st.deck(z, lip, name="Run-up")
+    st.A("LowBeam", name="Slide Beam", a=[-LANE / 2, r(z + SLIDE_BEAM_AT)], b=[LANE / 2, r(z + SLIDE_BEAM_AT)], floor=FLOOR, clear=CEILING)
+    st.stripes(z + SLIDE_BEAM_AT - 0.3, -1)  # Slide here.
+    st.deck(lip + g, lip + 6 + g, name="Landing")
+    st.gap(lip, lip + g)
     cross(Crossing(f"{st.name}: slide into a jump", "gap", g, {"sprint jump"}, also_allowed={"sprint jump and air dash"}), taught)
-    return z + 20 + g
+    return lip + 6 + g
 
 
 def ledge_block(st, z, share, taught, name="Ledge"):
@@ -563,41 +674,118 @@ def stretch_0(st, share, taught):
     z = slide_into_jump(st, 0, share, taught)
     # Rope to zipline: a gap too wide for anything but its ropes, then one crossed on a zipline.
     g = r(reach("sprint jump and air dash", "gap") / locks.OTHER_SHARE + 1)
-    st.deck(z + g, z + g + 4, name="Rope Landing")
+    # A short landing: the zipline's start deck carries on from it.
+    st.deck(z + g, z + g + ROPE_LANDING, name="Rope Landing")
     st.gap(z, z + g)
     for i in (1, 2):
         st.rope(z + g * i / 3)
     cross(Crossing(f"{st.name}: ropes", "gap", g, {"rope"}, fixtures={"rope"}), taught)
-    z, drop = zipline_gap(st, z + g + 4, g)
+    z, drop = zipline_gap(st, z + g + ROPE_LANDING, g)
     cross(Crossing(f"{st.name}: zipline", "gap", g, {"zipline"}, fixtures={"zipline"}), taught)
     return mastery_route(st, z, share, taught, "dash")
 
 
+# ---- Course 2's bounce pad into a wall run ----
+# The run wall's marked band starts too high over the deck for any jump from it to reach, so the bounce pad is the way
+# onto it; the pad stands back from the gap, so a plain bounce comes down before the wall can carry it across, and an air
+# dash at the bounce's peak, catching the wall on the way down, is what gets there; and the gap is too wide for anything
+# from its lip (a sprint jump and air dash at its best included) or a bounce's flight without the wall run.
+BOUNCE_RUN_PAD = 9.0          # The pad's launch height (LaunchPad's Launch Height): high enough to dash at its peak.
+BOUNCE_RUN_UP = 6.0           # The pad deck's run-up to the pad's middle.
+BOUNCE_RUN_LANDING = 8.0      # The landing past the gap.
+BOUNCE_RUN_PLACE = 0.3        # Where the pad stands between the nearest a bounce without the wall run (or the dash) falls
+                              # short from and the furthest the intended way crosses from (0 to 1): nearer the first, for
+                              # a wider timing window.
+#: How far (m, from the pad's middle to the far lip) each way off the pad gets across the gap, at its best over when the
+#: dash is pressed and the wall caught: measured in the movement simulation (Course 2's layout: the pad BOUNCE_RUN_PAD
+#: high, keeping bounce_keep() of the speed, against the run wall; the band bounce_band() up, from the near lip; the
+#: showcase's character with the ring's one jump; a vault or ledge grab at the far lip counted), and held in play by
+#: TutorialRingSceneTests (TheBounceWallRun_*). They're for the tuning as it is: retuning the jump, the dash, the wall run
+#: or the bounce needs them measured again. "Held" is Jump held as the pad launches (Bounce Pads' Bounce Jump Boost);
+#: "dash into the bounce" is a dash onto the pad.
+BOUNCE_RUN_REACHES = {
+    # The intended way: bounce, air dash at the peak, catch the wall coming down, run across.
+    "bounce, air dash and wall run": 25.9,
+    # The same family, crossing too (Jump held launches higher; a dash onto the pad launches no faster than a run).
+    "bounce held and wall run": 25.5,
+    "bounce held, air dash and wall run": 28.3,
+    "dash into the bounce and wall run": 22.5,
+    "dash into the bounce held and wall run": 26.6,
+    # Short of it: a plain bounce into the wall run, without the dash,
+    "bounce and wall run": 21.4,
+    # and every flight off the pad that doesn't run the wall.
+    "bounce": 13.9,
+    "bounce and air dash": 18.5,
+    "bounce held": 17.0,
+    "bounce held and air dash": 19.9,
+    "dash into the bounce": 15.1,
+    "dash into the bounce and air dash": 19.7,
+    "dash into the bounce held": 17.6,
+    "dash into the bounce held and air dash": 21.1,
+}
+#: The ways off the pad that cross besides the intended one: the same bounce, dash and wall run, made differently.
+BOUNCE_RUN_ALSO = {"bounce held and wall run", "bounce held, air dash and wall run", "dash into the bounce and wall run",
+                   "dash into the bounce held and wall run"}
+BOUNCE_RUN_INTENDED = "bounce, air dash and wall run"
+
+
+def bounce_keep():
+    """How much of the character's horizontal speed Course 2's pad keeps (LaunchPad's Momentum Kept): a run's share of a
+    dash's speed, so a dash onto it launches no faster than a run (at full speed, a dash into the bounce flew over any gap
+    a wall run crosses, without running the wall)."""
+    return r(tuning("runSpeed") / tuning("dashSpeed"))
+
+
+def bounce_band():
+    """How high over the deck Course 2's run wall's marked band starts: just over where any jump from the deck takes the
+    body's top (locks.band_within_a_jump), so only the bounce pad gets the character onto it."""
+    top = locks._number(ENV.get("maxJumpHeight"), "the jump height") + locks._number(ENV.get("standHeight"), "the standing height")
+    return r(top / locks.OTHER_SHARE + BEYOND)
+
+
 def stretch_1(st, share, taught):
     z = slide_into_jump(st, 0, share, taught)
-    # A bounce pad into a wall run.
-    g = r(max(share * reach("wall run", "gap"), reach("sprint jump", "gap") / locks.OTHER_SHARE + 0.1))
-    st.deck(z, z + 8, name="Pad Deck")
-    st.A("BouncePad", at=[r(LANE / 2 - 2), r(z + 6)], floor=FLOOR, size=2, height=3)
-    st.run_wall(z + 4, z + 8 + g + 4)
+    # A bounce pad into a wall run. The gap is as wide as a sprint jump and air dash at its best falls short of (the course's
+    # share of the wall run's reach is under that); the pad stands back from its lip as far as the measured ways off it
+    # allow (BOUNCE_RUN_REACHES): the intended way crosses with room to spare, and the rest fall short.
+    g = r(max(share * wall_run_length(), beyond_catch("sprint jump and air dash")))
+    short = max(v for k, v in BOUNCE_RUN_REACHES.items() if k != BOUNCE_RUN_INTENDED and k not in BOUNCE_RUN_ALSO)
+    back = between(short - locks.OTHER_SHARE * g, BOUNCE_RUN_REACHES[BOUNCE_RUN_INTENDED] - g / locks.INTENDED_SHARE, BOUNCE_RUN_PLACE)
+    pz = z + BOUNCE_RUN_UP
+    lip = pz + back
+    band = bounce_band()
+    st.deck(z, lip, name="Pad Deck")
+    px, half_pad = LANE / 2 - 2, 1.4
+    st.A("BouncePad", at=[r(px), r(pz)], floor=FLOOR, size=2, height=BOUNCE_RUN_PAD, keep=bounce_keep())
     # The bounce pad picked out.
-    px, pz, half_pad = LANE / 2 - 2, z + 6, 1.4
     for a, b, inward in (([px - half_pad, pz - half_pad], [px + half_pad, pz - half_pad], [0, 1]),
                          ([px - half_pad, pz + half_pad], [px + half_pad, pz + half_pad], [0, -1]),
                          ([px - half_pad, pz - half_pad], [px - half_pad, pz + half_pad], [1, 0])):
         st.A("HazardStripes", a=[r(a[0]), r(a[1])], b=[r(b[0]), r(b[1])], inward=inward, height=FLOOR)
-    st.gap(z + 8, z + 8 + g)
-    st.deck(z + 8 + g, z + 16 + g, name="Landing")
-    cross(Crossing(f"{st.name}: bounce into a wall run", "gap", g, {"wall run", "bounce"}, wall_beside=True,
-                   fixtures={"bounce pad"}, also_allowed={"sprint jump and air dash"}), taught)
-    return mastery_route(st, z + 16 + g, share, taught, "wall run")
+    # The run wall: marked for wall runs only from the band up, beside the gap and the landing's start; under it, plain wall
+    # from the ground, its top coped so the band's bottom reads. The ring wall stops for both.
+    w0, w1 = lip, lip + g + 4
+    edge = LANE / 2 - WALL_THICKNESS / 2
+    a, b = [edge, r(w0)], [edge, r(w1)]
+    st.A("MarkedWall", name=f"{st.name} Band", a=a, b=b, y0=r(FLOOR + band), y1=FLOOR + WALL_HEIGHT, thickness=WALL_THICKNESS, move="WallRun")
+    dress_wall(st.s.add, st.g, a, b, WALL_THICKNESS, FLOOR + WALL_HEIGHT, band=False)
+    st.block(w0, w1, GROUND, FLOOR + band, name="Ring Wall (under the band)", x0=LANE / 2 - WALL_THICKNESS, x1=LANE / 2)
+    dress_wall(st.s.add, st.g, a, b, WALL_THICKNESS, FLOOR + band, band=False)
+    st.marked.append((w0, w1, ("outer",)))
+    st.gap(lip, lip + g)
+    st.deck(lip + g, lip + g + BOUNCE_RUN_LANDING, name="Landing")
+    reaches = {k: r(v - back) for k, v in BOUNCE_RUN_REACHES.items()}  # Over the gap: from its near lip.
+    cross(Crossing(f"{st.name}: bounce into a wall run", "gap", g, {BOUNCE_RUN_INTENDED}, wall_beside=True,
+                   fixtures={"bounce pad"}, wall_band=band, lift=BOUNCE_RUN_PAD, reaches=reaches, also_allowed=BOUNCE_RUN_ALSO),
+          set(taught) | set(BOUNCE_RUN_REACHES))
+    return mastery_route(st, lip + g + BOUNCE_RUN_LANDING, share, taught, "wall run")
 
 
 def stretch_2(st, share, taught):
     z = slide_into_jump(st, 0, share, taught)
     # Wall runs along a corridor over a gap, from one side to the other and back (a jump off a wall run is a wall jump),
     # up to the top of the wall that ends it.
-    g = r(max(share * reach("wall run", "gap"), reach("sprint jump", "gap") / locks.OTHER_SHARE + 0.1))
+    g = wall_run_gap(share * wall_run_length())
     corridor = CORRIDOR_WIDTH
     st.deck(z, z + 14, name="Run-up")
     h = r(max(6.0, reach("jump to the ledge", "climb") / locks.OTHER_SHARE + 0.5))
@@ -707,7 +895,8 @@ def mastery_route(st, z, share, taught, line):
     g_jump = between(reach("sprint jump", "gap") / locks.OTHER_SHARE, locks.INTENDED_SHARE * reach("sprint jump and air dash", "gap"), 0.8)
     g_long = between(reach("sprint jump and air dash", "gap") / locks.OTHER_SHARE,
                      locks.INTENDED_SHARE * reach("dash, jump and air dash", "gap"), 0.5)
-    g_wall = between(reach("sprint jump", "gap") / locks.OTHER_SHARE, locks.INTENDED_SHARE * reach("wall run", "gap"), 0.7)
+    # As wide as the other wall-run gaps: a sprint jump at its best, catching the far lip, falls well short.
+    g_wall = wall_run_gap(locks.catch_reach("sprint jump", ENV) / locks.OTHER_SHARE)
     if line == "dash":
         middle = [("gap", g_jump, "jump"), ("slab", CATWALK_RUN_UP, None)]
     elif line == "wall run":
@@ -1630,6 +1819,11 @@ def main(argv):
             print(f"  {f}", file=sys.stderr)
         return 1
     levelspec.validate(spec)
+    holes = locks.open_holes(CROSSINGS, ENV)
+    if holes:
+        print(f"Known holes, not closed yet ({len(holes)}: see KNOWN_HOLES):", file=sys.stderr)
+        for hole in holes:
+            print(f"  {hole}", file=sys.stderr)
     out = argv[1] if len(argv) > 1 else OUT
     levelspec.write(spec, out)
     n = sum(len(p["pieces"]) for p in spec["parts"])

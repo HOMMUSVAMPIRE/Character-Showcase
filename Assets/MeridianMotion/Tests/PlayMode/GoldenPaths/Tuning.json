@@ -10,7 +10,7 @@
         },
         {
             "type": "MeridianMotion.Characters.RopeSwinging",
-            "settings": "{\"enabled\":true,\"ropeGrabReach\":0.5,\"ropeGripHeight\":1.0499999523162842,\"ropeMinGripDistance\":1.0,\"ropeSwingAcceleration\":6.0,\"ropeSwingDamping\":0.15000000596046448,\"ropeMaxSwingAngle\":70.0,\"ropeMaxSwingSpeed\":14.0,\"ropeJumpUpSpeed\":8.0,\"ropeRegrabDelay\":0.6000000238418579}"
+            "settings": "{\"enabled\":true,\"ropeGrabReach\":0.5,\"ropeGripHeight\":1.0499999523162842,\"ropeMinGripDistance\":1.0,\"ropeSwingAcceleration\":6.0,\"ropeSwingDamping\":0.15000000596046448,\"ropeMaxSwingAngle\":70.0,\"ropeMaxSwingSpeed\":14.0,\"ropeJumpUpSpeed\":8.0,\"ropeRegrabDelay\":0.6000000238418579,\"ropeCatchRadius\":0.0,\"ropeCatchPull\":0.0,\"ropeSlideDownSpeed\":0.0,\"ropeHangKneeHeight\":0.2800000011920929}"
         },
         {
             "type": "MeridianMotion.Characters.Ledges",
@@ -46,7 +46,7 @@
         },
         {
             "type": "MeridianMotion.Characters.Crouching",
-            "settings": "{\"enabled\":true,\"crouchSpeed\":3.0,\"crouchHeight\":0.550000011920929,\"holdToCrouch\":false,\"crouchInputBuffer\":0.10000000149011612,\"canSlide\":true,\"slideMinStartSpeed\":4.5,\"slideStartSpeed\":12.0,\"slideDeceleration\":5.0,\"slideEndSpeed\":3.0,\"slideMaxDuration\":2.0,\"slideSteering\":90.0}"
+            "settings": "{\"enabled\":true,\"crouchSpeed\":3.0,\"crouchHeight\":0.550000011920929,\"holdToCrouch\":false,\"crouchInputBuffer\":0.10000000149011612,\"canSlide\":true,\"slideMinStartSpeed\":4.5,\"slideStartSpeed\":12.0,\"slideDeceleration\":5.0,\"slideEndSpeed\":3.0,\"slideMaxDuration\":2.0,\"slideSteering\":90.0,\"dashSlideWindow\":0.0}"
         },
         {
             "type": "MeridianMotion.Characters.Wading",
@@ -66,7 +66,7 @@
         },
         {
             "type": "MeridianMotion.Characters.Jumping",
-            "settings": "{\"enabled\":true,\"groundJump\":{\"minJumpHeight\":0.5,\"maxJumpHeight\":2.0},\"airJumps\":[{\"minJumpHeight\":0.5,\"maxJumpHeight\":2.0}],\"jumpInputBuffer\":0.10000000149011612,\"coyoteTime\":0.10000000149011612}"
+            "settings": "{\"enabled\":true,\"groundJump\":{\"minJumpHeight\":0.5,\"maxJumpHeight\":2.0,\"apexHangTime\":0.0,\"apexHangGravity\":0.0},\"airJumps\":[{\"minJumpHeight\":0.5,\"maxJumpHeight\":2.0,\"apexHangTime\":0.0,\"apexHangGravity\":0.0}],\"jumpInputBuffer\":0.10000000149011612,\"coyoteTime\":0.10000000149011612}"
         }
     ],
     "controller": [

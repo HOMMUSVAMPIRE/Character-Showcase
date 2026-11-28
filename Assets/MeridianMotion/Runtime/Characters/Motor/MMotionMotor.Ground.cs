@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MeridianMotion.PhysicsQueries;
 using UnityEngine;
 
@@ -98,6 +99,8 @@ namespace MeridianMotion.Characters
         /// force or velocity change waiting for the next step, and the ground it stood on; crouched, it stands up as soon
         /// as there's room. Its jumps and air dashes come back as they do on landing, on its first step on the ground there. The last step's state is kept, so the next
         /// step raises the ends of the states it was in (WallRunEnded, say), as an ability ending any other way does.
+        /// The local player's character's respawn also puts every rope no one holds (the one it let go of with them) back at
+        /// rest at once (ResetsRopesOnRespawn, ResetRopes); another character's leaves the ropes as they are.
         /// </summary>
         public void Respawn(Vector3 feet, Quaternion rotation)
         {
@@ -120,10 +123,43 @@ namespace MeridianMotion.Characters
             velocityOverride = null;
             GroundVelocity = Vector3.zero;
             if (rb != null && !rb.isKinematic) { rb.linearVelocity = Vector3.zero; }
+            if (ResetsRopesOnRespawn) { ResetRopes(); }
             Teleport(feet, rotation);
             // Called after a step (a hazard's respawn), the step's own move is still to be carried out at the physics step
             // (CompleteMovement's Rigidbody.Move), which would take the character back where it was: move it here instead.
             if (rb != null) { rb.Move(feet, rotation); }
+        }
+
+        /// <summary>
+        /// Whether this character's respawn puts the level's ropes back at rest (see Respawn): only the local player's (its
+        /// MMotionCharacter's Controlled By is Local Player), the one the ropes are put back for, so a player can try a rope
+        /// again from the start. An NPC's or a remote character's respawn would otherwise swing a rope away from the player
+        /// mid-try. It's the character's owner, not its input, that decides: a replay of the player's run, or a test's
+        /// scripted input on the player's character, puts the ropes back as the run did. False without an MMotionCharacter.
+        /// </summary>
+        public bool ResetsRopesOnRespawn
+        {
+            get
+            {
+                MMotionCharacter owner = character != null ? character : GetComponent<MMotionCharacter>();
+                return owner != null && owner.ControlledBy == ControlledBy.LocalPlayer;
+            }
+        }
+
+        /// <summary>
+        /// Puts every rope no one holds back as it hangs at rest, at once (SwingRope.ResetToRest), so a respawned
+        /// character finds the level's ropes where they started rather than still swinging from its last try. The rope
+        /// this character held was let go of above (its ability was ended); one another character holds is left as it
+        /// is. Each rope is put back by itself, so the order they're gone through in doesn't matter.
+        /// </summary>
+        private static void ResetRopes()
+        {
+            // Indexed, not foreach: All is an IReadOnlyList, whose enumerator is boxed.
+            IReadOnlyList<MeridianMotion.Levels.SwingRope> ropes = MeridianMotion.Levels.SwingRope.All;
+            for (int i = 0; i < ropes.Count; i++)
+            {
+                if (ropes[i] != null) { ropes[i].ResetToRest(); }
+            }
         }
 
         /// <summary>Where the character's feet are: its Rigidbody's position (the physics pose, not the interpolated transform).</summary>

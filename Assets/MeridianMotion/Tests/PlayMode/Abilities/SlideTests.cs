@@ -12,7 +12,8 @@ namespace MeridianMotion.Tests.Abilities
     /// jumping out of a slide keeps its speed, and a wall stops it. Expected values are read from the movement mode.
     /// The checks every ability gets (turned off, letting go, its events, saved and put back, at another size) come from
     /// AbilityFixture, on sliding (Crouching's second state: crouching itself is a stance, with no setting whose 0 turns it
-    /// off, and its tests are CrouchTests'): sprinting on a floor, then pressing Crouch.
+    /// off, and its tests are CrouchTests'): sprinting on a floor, then pressing Crouch. A crouch at a ground dash's end
+    /// slides on the dash's momentum (Dash Slide Window): the DashSlide tests.
     /// </summary>
     [Category(TestArea.Abilities)]
     public class SlideTests : AbilityFixture<Crouching>
@@ -197,6 +198,168 @@ namespace MeridianMotion.Tests.Abilities
             yield return rig.Run(2, step => CharacterTestRig.Sprint(Vector3.forward));
             Assert.That(Sliding, Is.False, "Turning sliding off should end the slide.");
             Assert.That(rig.Movement.crouch.IsCrouched, Is.True, "It should end crouched, as a slide does.");
+        }
+
+        // ---- A slide from a dash's end (Dash Slide Window) ----
+
+        private float DashSlideWindow => rig.MovementSetting<float>("dashSlideWindow") * rig.Movement.DurationScale;
+        private int DashSteps => CharacterTestRig.StepsFor(rig.Component<Dashing>().DashDuration * rig.Movement.DurationScale);
+        /// <summary>The whole steps the Dash Slide Window covers, before a dash's end and after it.</summary>
+        private int DashSlideWindowSteps => Mathf.FloorToInt(DashSlideWindow / Time.fixedDeltaTime + 1e-3f);
+        /// <summary>The speed the slide from a dash starts at, at least: the dash's end speed, or the Slide Start Speed.</summary>
+        private float DashSlideSpeed => Mathf.Max(rig.Component<Dashing>().EndSpeed(rig.Movement), SlideStartSpeed);
+
+        /// <summary>Stands the character on a floor, skipping the test unless the Dash Slide Window covers a couple of steps.</summary>
+        private IEnumerator StandForADash()
+        {
+            rig.Floor();
+            yield return rig.SpawnSettled(new Vector3(0f, 0.05f, -20f));
+            if (DashSlideWindowSteps < 2) { Assert.Ignore($"The Dash Slide Window ({DashSlideWindow:0.00} s) covers less than two steps."); }
+        }
+
+        /// <summary>What a run of a dash with Crouch pressed at a step saw.</summary>
+        private class DashCrouchRun
+        {
+            public int dashingSteps, firstSlidingStep = -1, lastDashingStep = -1;
+            public float firstSlideSpeed, slideAngle, lowestWhileDashing = float.PositiveInfinity;
+            public bool everSlid, everGrounded;
+        }
+
+        /// <summary>
+        /// A dash forward on step 0 (no movement input after it), with Crouch pressed (down for one step) on crouchAt, run for
+        /// the given number of steps, recording what it saw.
+        /// </summary>
+        private IEnumerator DashWithCrouchAt(int crouchAt, int steps, DashCrouchRun seen)
+        {
+            yield return rig.Run(steps, step => step == 0 ? CharacterTestRig.Dash(Vector3.forward)
+                                         : step == crouchAt ? CharacterTestRig.Crouch() : CharacterTestRig.Idle(), step =>
+            {
+                seen.everGrounded |= rig.Grounded;
+                if (rig.Dashing)
+                {
+                    seen.dashingSteps++;
+                    seen.lastDashingStep = step;
+                    seen.lowestWhileDashing = Mathf.Min(seen.lowestWhileDashing, rig.CurrentHeight);
+                }
+                if (!Sliding || seen.everSlid) { return; }
+                seen.everSlid = true;
+                seen.firstSlidingStep = step;
+                seen.firstSlideSpeed = rig.HorizontalSpeed;
+                Vector3 velocity = rig.Velocity;
+                seen.slideAngle = Vector3.Angle(new Vector3(velocity.x, 0f, velocity.z), Vector3.forward);
+            });
+        }
+
+        [UnityTest]
+        public IEnumerator DashSlide_CrouchInADashsLastPart_SlidesAsItEnds_OnItsMomentum()
+        {
+            yield return StandForADash();
+            var seen = new DashCrouchRun();
+            int crouchAt = DashSteps - Mathf.Max(1, DashSlideWindowSteps / 2);
+            yield return DashWithCrouchAt(crouchAt, DashSteps + 10, seen);
+
+            Assert.That(seen.dashingSteps, Is.EqualTo(DashSteps), "The dash should run its full length first.");
+            Assert.That(seen.lowestWhileDashing, Is.EqualTo(rig.StandingHeight).Within(0.01f), "The dash should stay standing, not crouch.");
+            Assert.That(seen.everSlid, Is.True, "A crouch in a dash's last part should slide.");
+            Assert.That(seen.firstSlidingStep, Is.EqualTo(seen.lastDashingStep + 1), "The slide should start as the dash ends.");
+            Assert.That(seen.firstSlideSpeed, Is.GreaterThanOrEqualTo(0.95f * DashSlideSpeed), "The slide should start at least at the dash's end speed, and the Slide Start Speed.");
+            Assert.That(seen.slideAngle, Is.LessThan(1f), "The slide should go the way the dash went.");
+        }
+
+        [UnityTest]
+        public IEnumerator DashSlide_CrouchJustAfterADash_Slides()
+        {
+            yield return StandForADash();
+            var seen = new DashCrouchRun();
+            int crouchAt = DashSteps - 1 + Mathf.Max(1, DashSlideWindowSteps / 2);
+            yield return DashWithCrouchAt(crouchAt, crouchAt + 10, seen);
+
+            Assert.That(seen.everSlid, Is.True, "A crouch just after a dash ends should slide.");
+            Assert.That(seen.firstSlidingStep, Is.EqualTo(crouchAt), "The slide should start at the press.");
+            Assert.That(seen.firstSlideSpeed, Is.GreaterThanOrEqualTo(0.95f * DashSlideSpeed), "The slide should start at least at the dash's end speed, and the Slide Start Speed.");
+            Assert.That(seen.slideAngle, Is.LessThan(1f), "The slide should go the way the dash went.");
+        }
+
+        /// <summary>A dash that hands over more speed than the Slide Start Speed slides at about that speed: the dash's momentum.</summary>
+        [UnityTest]
+        public IEnumerator DashSlide_FromAFastDash_KeepsTheDashsEndSpeed()
+        {
+            yield return StandForADash();
+            Dashing dashing = rig.Component<Dashing>();
+            float retention = 1.5f * SlideStartSpeed / (dashing.DashSpeed * rig.Movement.SpeedScale);
+            if (retention > 1f) { Assert.Ignore("The dash is too slow to hand over more speed than the Slide Start Speed."); }
+            rig.SetMovementSetting("dashEndSpeedRetention", retention);
+            float endSpeed = dashing.EndSpeed(rig.Movement);
+            var seen = new DashCrouchRun();
+            yield return DashWithCrouchAt(DashSteps - 1, DashSteps + 10, seen);
+
+            Assert.That(seen.everSlid, Is.True, "A crouch at a dash's end should slide.");
+            // Its first step slows it by the slide's deceleration.
+            Assert.That(seen.firstSlideSpeed, Is.EqualTo(endSpeed).Within(0.05f * endSpeed), "The slide should keep the dash's end speed.");
+        }
+
+        [UnityTest]
+        public IEnumerator DashSlide_CrouchAfterTheWindow_JustCrouches()
+        {
+            yield return StandForADash();
+            var seen = new DashCrouchRun();
+            int crouchAt = DashSteps - 1 + DashSlideWindowSteps + 2;
+            yield return DashWithCrouchAt(crouchAt, crouchAt + 10, seen);
+
+            Assert.That(seen.everSlid, Is.False, "A crouch after the window shouldn't slide.");
+            Assert.That(rig.InState(CharacterState.Crouching), Is.True, "It should crouch, as at any other time.");
+        }
+
+        /// <summary>
+        /// With the window 0, a crouch during a dash does what it always did: crouches at once (the dash going on low), and
+        /// the dash ends in a crouch, with no slide.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator DashSlide_WindowOff_CrouchDuringADash_CrouchesAtOnce()
+        {
+            yield return StandForADash();
+            rig.SetMovementSetting("dashSlideWindow", 0f);
+            var seen = new DashCrouchRun();
+            yield return DashWithCrouchAt(DashSteps - 2, DashSteps + 10, seen);
+
+            Assert.That(seen.dashingSteps, Is.EqualTo(DashSteps), "The dash should run its full length.");
+            Assert.That(seen.lowestWhileDashing, Is.EqualTo(rig.StandingHeight * rig.CrouchHeight).Within(0.01f), "The crouch should lower the character during the dash.");
+            Assert.That(seen.everSlid, Is.False, "With the window off, it shouldn't slide.");
+            Assert.That(rig.InState(CharacterState.Crouching), Is.True, "The dash should end in a crouch.");
+        }
+
+        /// <summary>In the air a crouch in a dash's last part changes nothing: the same steps as with the window off.</summary>
+        [UnityTest]
+        public IEnumerator DashSlide_InTheAir_ChangesNothing()
+        {
+            rig.Floor();
+            int steps = 0, crouchAt = 0;
+            var paths = new System.Collections.Generic.List<Vector3>[2];
+            for (int run = 0; run < 2; run++)
+            {
+                Vector3 spawn = new Vector3(run * 10f, 20f, 0f);
+                rig.SpawnCharacter(spawn);
+                if (run == 0)
+                {
+                    if (DashSlideWindowSteps < 2) { Assert.Ignore($"The Dash Slide Window ({DashSlideWindow:0.00} s) covers less than two steps."); }
+                    steps = DashSteps + 15;
+                    crouchAt = DashSteps - 1;
+                }
+                else { rig.SetMovementSetting("dashSlideWindow", 0f); }
+                var path = paths[run] = new System.Collections.Generic.List<Vector3>();
+                var seen = new DashCrouchRun();
+                yield return DashWithCrouchAt(crouchAt, steps, seen);
+                Assert.That(seen.everGrounded, Is.False, "Test setup: the character should stay in the air.");
+                Assert.That(seen.dashingSteps, Is.EqualTo(DashSteps), "Test setup: the character should air dash.");
+                Assert.That(seen.everSlid, Is.False, "In the air, a crouch at a dash's end shouldn't slide.");
+                path.Add(rig.Position - spawn);
+                path.Add(rig.Velocity);
+                path.Add(new Vector3(rig.CurrentHeight, rig.Movement.crouch.IsCrouched ? 1f : 0f, 0f));
+            }
+            for (int i = 0; i < paths[0].Count; i++)
+            {
+                Assert.That(Vector3.Distance(paths[0][i], paths[1][i]), Is.LessThan(1e-4f), "In the air, the window should change nothing.");
+            }
         }
     }
 }

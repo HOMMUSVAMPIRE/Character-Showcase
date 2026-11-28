@@ -9,8 +9,8 @@ namespace MeridianMotion.Characters
     public partial class MMotionMotor
     {
         private static readonly ProfilerMarker MeasureMarker = new("Movement.MeasureCapabilities");
-        private MovementCapabilities capabilities;
-        private string capabilitiesKey;
+        private MovementCapabilities capabilities, capabilitiesWithGaps;
+        private string capabilitiesKey, capabilitiesWithGapsKey;
 
         // Capabilities already measured, by everything they depend on (CapabilitiesKey), shared by every character: one
         // with the same tuning, size and collider as one measured before (another character, or this one back as it
@@ -27,23 +27,30 @@ namespace MeridianMotion.Characters
         /// character's size or its body change. Measuring takes a moment (a few hundred physics steps of movement,
         /// without rendering), so ask for it when it's needed rather than every frame.
         /// </summary>
-        public MovementCapabilities Capabilities
+        public MovementCapabilities Capabilities => Measured(ref capabilities, ref capabilitiesKey, gaps: false);
+
+        /// <summary>
+        /// The capabilities with the widest gaps the single jumps and the wall run cross between decks as well (see
+        /// MovementCapabilities.Move.WidestGap and WallRunGap): what a level's gaps are checked against. Measuring those
+        /// takes as long again as the rest (each searches the timing of its jump, and its air dash, at every width it
+        /// tries), so they're measured only when this is asked for, not for Capabilities; otherwise as Capabilities.
+        /// </summary>
+        public MovementCapabilities CapabilitiesWithGaps => Measured(ref capabilitiesWithGaps, ref capabilitiesWithGapsKey, gaps: true);
+
+        private MovementCapabilities Measured(ref MovementCapabilities measured, ref string measuredKey, bool gaps)
         {
-            get
+            string key = gaps ? CapabilitiesKey() + "|gaps" : CapabilitiesKey();
+            if (measured == null || key != measuredKey)
             {
-                string key = CapabilitiesKey();
-                if (capabilities == null || key != capabilitiesKey)
+                if (!sharedCapabilities.TryGetValue(key, out measured))
                 {
-                    if (!sharedCapabilities.TryGetValue(key, out capabilities))
-                    {
-                        using (MeasureMarker.Auto()) { capabilities = MovementSimulation.Measure(this); }
-                        if (sharedCapabilities.Count >= MaxSharedCapabilities) { sharedCapabilities.Clear(); }
-                        sharedCapabilities[key] = capabilities;
-                    }
-                    capabilitiesKey = key;
+                    using (MeasureMarker.Auto()) { measured = MovementSimulation.Measure(this, gaps: gaps); }
+                    if (sharedCapabilities.Count >= MaxSharedCapabilities) { sharedCapabilities.Clear(); }
+                    sharedCapabilities[key] = measured;
                 }
-                return capabilities;
+                measuredKey = key;
             }
+            return measured;
         }
 
         /// <summary>

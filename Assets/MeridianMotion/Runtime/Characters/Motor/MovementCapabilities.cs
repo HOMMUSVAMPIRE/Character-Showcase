@@ -18,19 +18,47 @@ namespace MeridianMotion.Characters
         /// <summary>A move and how far it reaches: a gap it crosses, or a height it climbs.</summary>
         public readonly struct Move
         {
-            public Move(string name, float reach)
+            public Move(string name, float reach, float widestGap = float.NaN, float widestGapCatchingLip = float.NaN)
             {
                 Name = name;
                 Reach = reach;
+                WidestGap = widestGap;
+                WidestGapCatchingLip = widestGapCatchingLip;
             }
 
             /// <summary>What the move is ("sprint jump", "jump to the ledge").</summary>
             public string Name { get; }
-            /// <summary>How far (m) it reaches: across a gap at the same height, or up.</summary>
+            /// <summary>How far (m) it reaches: across a gap at the same height (on a floor, from where it takes off to where it comes back down), or up.</summary>
             public float Reach { get; }
+            /// <summary>
+            /// For a single jump (a jump, a sprint jump, a sprint jump and air dash): the widest gap (m, lip to lip) it gets
+            /// the character across from a deck to another at the same height, Jump pressed at its best (up to the end of
+            /// coyote time after running off the lip), landing a step low and stepping up included; NaN where not measured
+            /// (see MovementCapabilities.MeasuresGaps).
+            /// </summary>
+            public float WidestGap { get; }
+            /// <summary>
+            /// As WidestGap, but also catching the far deck's lip, as a jump that comes down short of it can: vaulting onto
+            /// it from mid-air, or grabbing it as a ledge and climbing up; NaN where not measured.
+            /// </summary>
+            public float WidestGapCatchingLip { get; }
 
-            public override string ToString() => $"{Name}: {Reach:0.00} m";
+            /// <summary>Gives a measured jump its widest gaps between decks (see Move.WidestGap); a move not listed is left out.</summary>
+        internal static void SetGaps(List<Move> moves, string name, float widestGap, float widestGapCatchingLip)
+        {
+            int i = moves.FindIndex(m => m.Name == name);
+            if (i >= 0) { moves[i] = new Move(name, moves[i].Reach, widestGap, widestGapCatchingLip); }
         }
+
+        public override string ToString() => float.IsNaN(WidestGap) ? $"{Name}: {Reach:0.00} m"
+                : $"{Name}: {Reach:0.00} m (gaps to {WidestGap:0.00} m, {WidestGapCatchingLip:0.00} m catching the lip)";
+        }
+
+        /// <summary>
+        /// Whether the widest gaps between decks were measured (the single jumps' WidestGap and WidestGapCatchingLip, and
+        /// WallRunGap): only when asked for (MMotionMotor.CapabilitiesWithGaps), as they take as long again as the rest.
+        /// </summary>
+        public bool MeasuresGaps { get; internal set; }
 
         /// <summary>The tallest step (m) the character steps up by itself (MMotionMotor's Max Step Height, at its size).</summary>
         public float StepHeight { get; internal set; } = float.NaN;
@@ -54,6 +82,12 @@ namespace MeridianMotion.Characters
         public float WallRunLength { get; internal set; } = float.NaN;
         /// <summary>How far (m) it falls during a full wall run (NaN without wall-running).</summary>
         public float WallRunDrop { get; internal set; } = float.NaN;
+        /// <summary>
+        /// The widest gap (m, lip to lip) a wall run gets it across, from a deck to another at the same height beside a
+        /// wall marked for wall runs: the jump onto the wall, the run and the fall after it, and a step up, vault or ledge
+        /// grab onto the far deck (NaN without wall-running, or when not measured: MeasuresGaps).
+        /// </summary>
+        public float WallRunGap { get; internal set; } = float.NaN;
 
         /// <summary>The lists behind Jumps and Climbs, filled by MMotionMotor.Capabilities.</summary>
         internal readonly List<Move> jumps = new(), climbs = new();
@@ -89,9 +123,16 @@ namespace MeridianMotion.Characters
             moves.Sort((a, b) => a.Reach.CompareTo(b.Reach));
         }
 
+        /// <summary>Gives a measured jump its widest gaps between decks (see Move.WidestGap); a move not listed is left out.</summary>
+        internal static void SetGaps(List<Move> moves, string name, float widestGap, float widestGapCatchingLip)
+        {
+            int i = moves.FindIndex(m => m.Name == name);
+            if (i >= 0) { moves[i] = new Move(name, moves[i].Reach, widestGap, widestGapCatchingLip); }
+        }
+
         public override string ToString() =>
             $"step {StepHeight:0.00} m, slopes to {WalkableSlopeAngle:0}°, stands {StandHeight:0.00} m, crouches {CrouchHeight:0.00} m, " +
             $"jumps {MinJumpHeight:0.00}-{MaxJumpHeight:0.00} m high; jumps: {string.Join(", ", jumps)}; climbs: {string.Join(", ", climbs)}; " +
-            $"slide {SlideLength:0.00} m, roll {RollLength:0.00} m, wall run {WallRunLength:0.00} m falling {WallRunDrop:0.00} m";
+            $"slide {SlideLength:0.00} m, roll {RollLength:0.00} m, wall run {WallRunLength:0.00} m falling {WallRunDrop:0.00} m, across gaps to {WallRunGap:0.00} m";
     }
 }

@@ -23,8 +23,9 @@ namespace MeridianMotion.Levels
         [Min(0.5f)] [SerializeField] private float length = 8f;
         [Tooltip("How thick (m) the rope is drawn")]
         [Min(0.005f)] [SerializeField] private float thickness = 0.07f;
-        [Tooltip("How quickly the rope's own swing dies away once it's let go of: the share of its speed it loses each second")]
-        [Range(0f, 5f)] [SerializeField] private float swingDamping = 0.35f;
+        [Tooltip("How quickly the rope's own swing dies away once it's let go of, settling back to hanging straight down: the " +
+                 "share of its speed it loses each second (higher settles it sooner, but leaves less of a swing to catch on its way back)")]
+        [Range(0f, 5f)] [SerializeField] private float swingDamping = 1f;
         [Tooltip("Whether the rope draws itself: a mesh on this object, made from these settings, that swings with it")]
         [SerializeField] private bool buildMesh = true;
         [Tooltip("The material the rope is drawn with (left empty, the MeshRenderer's own)")]
@@ -83,12 +84,19 @@ namespace MeridianMotion.Levels
             get
             {
                 if (!Application.isPlaying) { return Vector3.down; }
-                float t = Time.inFixedTimeStep || Time.fixedDeltaTime <= 0f ? 1f
-                    : Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
-                Vector3 drawn = Vector3.Slerp(previousDirection, direction, t);
+                Vector3 drawn = Vector3.Slerp(previousDirection, direction, RenderFraction);
                 return drawn.sqrMagnitude > 1e-8f ? drawn.normalized : direction;
             }
         }
+
+        /// <summary>
+        /// How far through, from the physics step before the last to the last (0 to 1), the frame being drawn is, as an
+        /// interpolated Rigidbody is drawn: what RenderDirection goes by, for drawing what's on the rope alike. 1 in a
+        /// physics step and in the editor.
+        /// </summary>
+        public static float RenderFraction =>
+            !Application.isPlaying || Time.inFixedTimeStep || Time.fixedDeltaTime <= 0f ? 1f
+                : Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
 
         /// <summary>The point on the rope nearest point (at the last physics step), and how far down the rope (m) from its anchor that is.</summary>
         public Vector3 ClosestPoint(Vector3 point, out float along)
@@ -118,6 +126,25 @@ namespace MeridianMotion.Levels
             if (holder != by) { return; }
             holder = null;
             tipVelocity = endVelocity - direction * Vector3.Dot(endVelocity, direction);
+        }
+
+        /// <summary>
+        /// Puts the rope back as it hangs at rest, at once: straight down from its anchor, not swinging, and drawn so at
+        /// once (both the last physics step's pose and the one before it, which it's drawn between, are set, so it doesn't
+        /// swing back across the frame: as StateSerializer restores a rope). A rope someone holds is left as it is.
+        /// Returns whether it was put back. (The local player's character's respawn puts every rope no one holds back: MMotionMotor.Respawn.)
+        /// </summary>
+        public bool ResetToRest()
+        {
+            if (holder != null) { return false; }
+            holder = null; // A holder destroyed without letting go (Unity's null check).
+            direction = previousDirection = Vector3.down;
+            tipVelocity = Vector3.zero;
+            // This step's snapshot is taken (the pose before is the one just set), so a holder or FixedUpdate later this
+            // physics step doesn't take it again.
+            snapshotTick = LevelClock.Tick;
+            dirty = true;
+            return true;
         }
 
         /// <summary>The rope's way down as the last physics step left it becomes the one before, once each step.</summary>
