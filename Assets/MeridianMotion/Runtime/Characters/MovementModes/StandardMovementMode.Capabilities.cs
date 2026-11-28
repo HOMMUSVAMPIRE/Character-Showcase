@@ -24,14 +24,15 @@ namespace MeridianMotion.Characters
             Jumping jumping = Get<Jumping>();
             JumpHeights groundJump = jumping != null ? jumping.GroundJump : default;
             float maxJumpHeight = groundJump.maxJumpHeight, minJumpHeight = groundJump.minJumpHeight;
-            int airJumpCount = jumping != null ? jumping.AirJumps.Count : 0;
+            // The double jumps are simulated with the first air jump (its own heights); one of no height ends the air jumps.
+            bool hasAirJump = jumping != null && jumping.AirJumps.Count > 0 && jumping.AirJumps[0].maxJumpHeight > 0f;
             Dashing dashing = Get<Dashing>();
             capabilities.MinJumpHeight = maxJumpHeight > 0f ? Mathf.Min(minJumpHeight, maxJumpHeight) * heightScale : float.NaN;
             capabilities.MaxJumpHeight = maxJumpHeight > 0f ? maxJumpHeight * heightScale : float.NaN;
 
             bool canJump = maxJumpHeight > 0f;
             bool canDash = dashing is { DashDuration: > 0f, MaxAirDashes: > 0 };
-            bool airJumps = canJump && airJumpCount > 0;
+            bool airJumps = canJump && hasAirJump;
 
             // ---- Jumps: gaps crossed at the same height ----
             if (canJump)
@@ -114,8 +115,8 @@ namespace MeridianMotion.Characters
         /// How far (m, from the lip) the longest one-jump gap is crossed: sprinting up to a deck's edge, a dash that carries
         /// off it, Jump pressed within coyote time after leaving it, and one air dash after the jump's peak (which resets
         /// the fall speed, so the character stays up longer), searching the three timings for the furthest it comes back
-        /// down to the deck's height. On a copy with one jump: a jump in mid-air, which leaving a ledge can give back today,
-        /// is never part of it (and the jump is only tried within coyote time). NaN if it never gets past the lip.
+        /// down to the deck's height. On a copy without air jumps, so its one jump is the ground jump, within coyote time.
+        /// NaN if it never gets past the lip.
         /// </summary>
         private float DashJumpAndAirDash(MovementSimulation simulation, Jumping jumping)
         {
@@ -176,9 +177,6 @@ namespace MeridianMotion.Characters
                 inputs.dash = airAt >= 0 && i >= airAt - 1 ? MovementSimulation.Held(i - airAt)
                     : MovementSimulation.Held(dashAt >= 0 ? i - dashAt : -1);
                 simulation.Step(inputs);
-                // Only a jump from the ground counts (within coyote time, by the motor's own clock): one it raises as an
-                // air jump is the jump leaving a ledge gives back, which is never part of this move.
-                if (simulation.LastEvents.HasAny(MovementEvents.AirJumped)) { return float.NaN; }
                 Vector3 now = simulation.Position;
                 if (leftAt >= 0 && now.y < LipHeight - 0.02f) { return now.z > 0f ? now.z : float.NaN; }
                 if (dashAt < 0 && now.z > LipRunUp) { return float.NaN; }
@@ -272,6 +270,9 @@ namespace MeridianMotion.Characters
                     : i == secondJumpAt - 1 ? MovementSimulation.Held(-1) : MovementSimulation.Held(i - secondJumpAt);
                 if (dashAt >= 0 && i >= dashAt) { inputs.dash = MovementSimulation.Held(i - dashAt); }
                 simulation.Step(inputs);
+                // The second press must be an air jump: pressed on the step the character lands, it's a jump from the
+                // ground again (two ground jumps, measured as one double jump the air jumps' heights don't change).
+                if (branch != null && i >= secondJumpAt && simulation.LastEvents.HasAny(MovementEvents.Jumped)) { return float.NaN; }
                 if (!simulation.Grounded) { left = true; airtime++; }
                 else if (left) { return simulation.Position.z - start; }
             }

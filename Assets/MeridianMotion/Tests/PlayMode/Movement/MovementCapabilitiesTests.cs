@@ -150,7 +150,37 @@ namespace MeridianMotion.Tests.Movement
             Assert.That(Reach("double jump"), Is.GreaterThan(Reach("sprint jump") + 1f), "A double jump should cross more than a single.");
             Assert.That(Reach("double jump up"), Is.GreaterThan(Reach("jump up") + 0.5f), "A double jump should climb higher than a single.");
         }
-    
+
+        /// <summary>
+        /// The double jumps are measured with the first air jump's own heights, not the ground jump's: a lower air jump
+        /// crosses and climbs less, and with no air jumps, or a first one of no height (which ends the air jumps there),
+        /// there are no double jumps at all.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator DoubleJumps_AreMeasuredWithTheFirstAirJumpsHeights()
+        {
+            yield return OnALongFloor();
+            WithAnAirJump_WithoutSlidingOrWallRunning();
+            rig.SetMovementSetting("maxAirDashes", 0);  // The air dashes' timings, searched for, would only add to its cost.
+            JumpHeights ground = rig.GroundJump;
+            var lower = new JumpHeights(0.5f, 1f);
+            Assume.That(lower.maxJumpHeight, Is.LessThan(ground.maxJumpHeight - 0.5f), "Test setup: the lower air jump should be well below the ground jump.");
+
+            rig.SetJumps(ground, ground);
+            float doubleJump = Reach("double jump"), doubleJumpUp = Reach("double jump up");
+            rig.SetJumps(ground, lower);
+            Assert.That(Reach("double jump"), Is.LessThan(doubleJump - 0.2f), "A lower air jump should carry a double jump less far.");
+            Assert.That(Reach("double jump up"), Is.LessThan(doubleJumpUp - 0.5f), "A lower air jump should climb less high.");
+
+            string[] doubleJumps = { "double jump", "double jump up", "double jump to the ledge" };
+            bool AnyDoubleJump() => Capabilities.Jumps.Concat(Capabilities.Climbs).Any(m => doubleJumps.Contains(m.Name));
+            rig.SetJumps(ground);
+            Assume.That(Capabilities.Jumps, Is.Not.Empty, "Test setup: the character should still jump.");
+            Assert.That(AnyDoubleJump(), Is.False, "Without air jumps, there are no double jumps.");
+            rig.SetJumps(ground, new JumpHeights(0.5f, 0f), ground);
+            Assert.That(AnyDoubleJump(), Is.False, "A first air jump of no height ends the air jumps: there are no double jumps.");
+        }
+
 
         /// <summary>
         /// A simulated character saved partway through (MovementSimulation.Save) and put back (Restore) carries on
@@ -205,8 +235,8 @@ namespace MeridianMotion.Tests.Movement
         }
     
         // The dash, coyote jump and air dash (StandardMovementMode.Capabilities): dash off a lip, jump inside coyote time,
-        // air dash past the jump's peak. One jump only: the extra jump a dash or walk off a ledge gives back must never
-        // be in it (the measurement turns air jumps off), so it's the same whether the character has one jump or two.
+        // air dash past the jump's peak. The ground jump only (the measurement turns air jumps off), so it's the same
+        // whether the character has air jumps or not.
         [UnityTest]
         public IEnumerator TheDashJumpAndAirDash_IsMeasured_LongerThanASprintJumpAndAirDash()
         {
@@ -214,15 +244,15 @@ namespace MeridianMotion.Tests.Movement
             Assert.That(Reach("dash, jump and air dash"), Is.GreaterThan(Reach("sprint jump and air dash")));
         }
 
-        // With no coyote time, every jump after leaving the lip is in mid-air: the move must find none to use (the jump a
-        // walk or dash off a ledge gives back today must never be measured as its jump).
+        // With no coyote time, the ground jump is gone once the character leaves the lip, and the measurement has no air
+        // jumps: the move must find no jump to use.
         [UnityTest]
         public IEnumerator WithoutCoyoteTime_ThereIsNoDashJumpAndAirDash()
         {
             yield return OnALongFloor();
             rig.SetMovementSetting("coyoteTime", 0f);
             Assert.That(Capabilities.Jumps.Any(m => m.Name == "dash, jump and air dash"), Is.False,
-                "every jump off the lip is an air jump, so the move should be left out");
+                "no jump is left once off the lip, so the move should be left out");
         }
 
         [UnityTest]
