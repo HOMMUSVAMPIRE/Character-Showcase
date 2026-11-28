@@ -15,7 +15,7 @@ namespace MeridianMotion.Characters
                  "with size). Letting go of Jump partway up cuts the rise short, but never below this")]
         [Min(0f)] public float minJumpHeight;
         [Tooltip("How high (m) the character's feet rise with Jump held to the top of the jump, at its authored size (it scales " +
-                 "with size). 0 turns this jump off")]
+                 "with size). 0 on the Ground Jump turns jumping off (the air jumps with it); 0 on an air jump ends the air jumps there")]
         [Min(0f)] public float maxJumpHeight;
 
         /// <summary>A jump rising min metres on a tap, and up to max held.</summary>

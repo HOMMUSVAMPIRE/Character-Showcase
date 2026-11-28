@@ -142,6 +142,29 @@ namespace MeridianMotion.Tests.Movement
         }
 
         [UnityTest]
+        public IEnumerator ATappedAirJump_RisesItsOwnMinJumpHeight()
+        {
+            rig.Floor();
+            rig.SpawnCharacter(new Vector3(0f, 0.05f, 0f));
+            yield return rig.Settle();
+            // The air jump's min height differs from the ground jump's, so the cut must use the jump it's in.
+            var air = new JumpHeights(0.35f, 1.2f);
+            rig.SetJumps(new JumpHeights(0.6f, 2f), air);
+            yield return rig.Run(1, _ => CharacterTestRig.Jump());
+            yield return rig.Run(2, _ => CharacterTestRig.Idle());
+            Assume.That(rig.Grounded, Is.False, "Test setup: the character should be in the air.");
+            yield return rig.RunUntil(() => rig.Velocity.y <= 0f, _ => CharacterTestRig.Idle(), timeoutSeconds: 2f);
+
+            // A one-step tap of the air jump.
+            float start = rig.Position.y, top = start;
+            yield return rig.Run(1, _ => CharacterTestRig.Jump(), _ => top = Mathf.Max(top, rig.Position.y));
+            Assert.That(rig.Count(MovementEvents.AirJumped), Is.EqualTo(1), "Test setup: the tap should air jump.");
+            yield return rig.RunUntil(() => rig.Velocity.y <= 0f, _ => CharacterTestRig.Idle(), _ => top = Mathf.Max(top, rig.Position.y), timeoutSeconds: 2f);
+            Assert.That(top - start, Is.EqualTo(air.minJumpHeight * rig.Movement.HeightScale).Within(0.02f),
+                "Tapped, an air jump should rise its own min jump height, not the ground jump's.");
+        }
+
+        [UnityTest]
         public IEnumerator AnAirJumpOfZeroHeight_EndsTheAirJumps()
         {
             rig.Floor();
@@ -155,6 +178,7 @@ namespace MeridianMotion.Tests.Movement
             yield return rig.Run(1, _ => CharacterTestRig.Jump());
             Assert.That(rig.Count(MovementEvents.AirJumped), Is.Zero, "An air jump of no height shouldn't jump, nor let the next one.");
             Assert.That(rig.AirJumpsLeft, Is.EqualTo(left), "A press with no air jump to make shouldn't use one.");
+            Assert.That(rig.Movement.jump.airJumpsUsed, Is.Zero, "The air jump of no height shouldn't be counted as used.");
         }
 
         // ---- Off walls and ropes: the ground jump, with their own launches ----

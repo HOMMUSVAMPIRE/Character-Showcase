@@ -211,11 +211,16 @@ namespace MeridianMotion.Tests.Movement
             rig.SpawnCharacter(new Vector3(0f, 0.05f, 0f));
             yield return rig.Settle();
 
-            // A one-step tap, released while still inside the coyote window.
+            // A one-step tap, released while still inside the coyote window, and checked a step before its end (StepsFor
+            // rounds up), so the window hasn't simply run out.
+            float coyoteTime = rig.MovementSetting<float>("coyoteTime");
+            Assume.That(CharacterTestRig.StepsFor(coyoteTime), Is.GreaterThan(1), "Test setup: the character should have coyote time.");
             yield return rig.Run(1, _ => CharacterTestRig.Jump());
-            yield return rig.Run(CharacterTestRig.StepsFor(rig.MovementSetting<float>("coyoteTime")), _ => CharacterTestRig.Idle());
+            yield return rig.Run(CharacterTestRig.StepsFor(coyoteTime) - 1, _ => CharacterTestRig.Idle());
 
             Assert.That(rig.Grounded, Is.False, "Test setup: the character should be in the air.");
+            Assert.That(rig.Movement.lastStep.timeSinceGrounded, Is.LessThan(coyoteTime), "Test setup: the character should still be within coyote time.");
+            Assert.That(rig.Movement.HasJumpedSinceGrounded, Is.True, "The tap jump should be recorded as the jump since leaving the ground.");
             Assert.That(MovementRules.GroundJumpAvailable(rig.Movement.lastStep, rig.Movement), Is.False, "The ground jump just used should stay used.");
             Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "The air jumps should all be left.");
         }
