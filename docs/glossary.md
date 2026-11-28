@@ -35,7 +35,7 @@ Terms this project uses with a meaning of its own, and where each is explained. 
 
 **Component.** See movement component.
 
-**Envelope.** *(showcase levels)* The default character's capabilities written to a file (Tools/LevelSpec/envelope.json) for the levelspec tool, which checks levels against it. Written again whenever the tuning is saved in the editor. See [Tuning the Character](tuning.md#what-changes-when-you-save).
+**Envelope.** *(showcase levels)* The showcase character's capabilities (the Character prefab with the showcase's model, `ShowcaseCharacterModel`) written to a file (Tools/LevelSpec/envelope.json) for the levelspec tool, which checks levels against it. Written again whenever the tuning is saved in the editor. See [Tuning the Character](tuning.md#what-changes-when-you-save).
 
 **Extra parts.** More primitives beside a body's shape, together one body (a Body Definition's Extra Parts): the fox's back and head. See [Collision](movement.md#collision).
 

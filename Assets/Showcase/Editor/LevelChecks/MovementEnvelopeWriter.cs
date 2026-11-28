@@ -12,8 +12,9 @@ namespace MeridianMotion.Showcase.LevelChecks
 {
     /// <summary>
     /// Writes Tools/LevelSpec/envelope.json, the limits the levelspec tool's movement checks hold levels to, from what the
-    /// default character can do: the Character prefab, with the collider its model gives it (see
-    /// CharacterModelSlot.BodyFor), measured by running its movement (MMotionMotor.Capabilities, through
+    /// showcase's character can do: the Character prefab, with the body the showcase's model gives it
+    /// (ShowcaseCharacterModel, through CharacterModelSlot.BodyFor; the prefab's own model if that isn't in the project),
+    /// measured by running its movement (MMotionMotor.Capabilities, through
     /// MovementSimulation). The levelspec tool is Python with nothing else to install, so it can't run the movement
     /// itself: this file is how it knows. Never edit it by hand. Saving the tuning in the editor writes it again
     /// (see MovementEnvelopeAutoWriter); MovementEnvelopeTests fails while it's out of date otherwise. The ramp gradient is the levels' own rule (LevelBuilderSettings'
@@ -23,7 +24,7 @@ namespace MeridianMotion.Showcase.LevelChecks
     {
         /// <summary>Where the envelope is written.</summary>
         public const string EnvelopePath = "Tools/LevelSpec/envelope.json";
-        /// <summary>The default character, whose movement the envelope is measured from.</summary>
+        /// <summary>The character prefab whose movement the envelope is measured from (with the showcase's model: ShowcaseCharacterModel).</summary>
         public static string CharacterPrefabPath => CharacterSceneSetup.CharacterPrefabPath;
         // The level generation settings (the level editor assembly's LevelBuilderSettings, read by name: this assembly can't
         // reference it).
@@ -34,7 +35,7 @@ namespace MeridianMotion.Showcase.LevelChecks
         private static void WriteFromMenu()
         {
             string json = Write();
-            EditorUtility.DisplayDialog("Write Movement Envelope", $"Wrote '{EnvelopePath}' from the Character prefab's movement:\n\n{json}", "OK");
+            EditorUtility.DisplayDialog("Write Movement Envelope", $"Wrote '{EnvelopePath}' from the showcase character's movement (the Character prefab with '{ModelSource()?.name}'):\n\n{json}", "OK");
         }
 
         /// <summary>For -executeMethod.</summary>
@@ -44,25 +45,38 @@ namespace MeridianMotion.Showcase.LevelChecks
             CommandLine.Finish(true);
         }
 
-        /// <summary>Measures the default character and writes the envelope, returning what it wrote.</summary>
+        /// <summary>Measures the showcase's character and writes the envelope, returning what it wrote.</summary>
         public static string Write()
         {
             string json = Envelope();
             File.WriteAllText(EnvelopePath, json);
-            Debug.Log($"[Movement envelope] Wrote '{EnvelopePath}' from '{CharacterPrefabPath}': {Capabilities()}");
+            Debug.Log($"[Movement envelope] Wrote '{EnvelopePath}' from '{CharacterPrefabPath}' with '{ModelSource()?.name}': {Capabilities()}");
             return json;
         }
 
-        /// <summary>What the default character (the Character prefab, with its model's collider) can do.</summary>
+        /// <summary>What the showcase's character (the Character prefab, with the body the showcase's model gives it) can do.</summary>
         public static MovementCapabilities Capabilities()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterPrefabPath);
             var movement = prefab.GetComponent<MMotionMotor>();
-            BodyShape? body = prefab.TryGetComponent(out CharacterModelSlot host) ? host.BodyFor(host.ModelSource, movement) : null;
+            BodyShape? body = prefab.TryGetComponent(out CharacterModelSlot host) ? host.BodyFor(ModelSource(), movement) : null;
             return MovementSimulation.Measure(movement, body);
         }
 
-        /// <summary>The envelope's JSON for the default character now.</summary>
+        /// <summary>
+        /// The model whose body the character is measured with: the showcase's (ShowcaseCharacterModel), or, if that isn't
+        /// in the project, the Character prefab's own (warned of: the levels are sized for the showcase's).
+        /// </summary>
+        public static CharacterModelSource ModelSource()
+        {
+            CharacterModelSource source = ShowcaseCharacterModel.Source;
+            if (source != null) { return source; }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterPrefabPath);
+            Debug.LogWarning($"[Movement envelope] The showcase's character model (GUID {ShowcaseCharacterModel.SourceGuid}) isn't in the project: measuring with the Character prefab's own.");
+            return prefab != null && prefab.TryGetComponent(out CharacterModelSlot host) ? host.ModelSource : null;
+        }
+
+        /// <summary>The envelope's JSON for the showcase's character now.</summary>
         public static string Envelope()
         {
             MovementCapabilities c = Capabilities();
@@ -78,7 +92,7 @@ namespace MeridianMotion.Showcase.LevelChecks
                 string.Join(",\n", moves.Select(m => $"    {{\"{key}\": {N(m.Reach)}, \"move\": \"{m.Name}\"}}"));
             var sb = new StringBuilder();
             sb.Append("{\n");
-            sb.Append("  \"about\": \"What the default character can do (the Character prefab, with its model's collider), measured by running its movement " +
+            sb.Append("  \"about\": \"What the showcase's character can do (the Character prefab, with the body the showcase's model gives it: ShowcaseCharacterModel), measured by running its movement " +
                       "(MMotionMotor.Capabilities): the limits the movement checks hold a level's gaps, climbs, stairs, ramps and clearances to. " +
                       "Written by Tools > Meridian Motion > Showcase > Levels > Specs > Write Movement Envelope: don't edit it. The ramp gradient is the levels' rule " +
                       "(LevelBuilderSettings' Max Ramp Gradient), not the character's limit.\",\n");

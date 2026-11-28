@@ -11,7 +11,7 @@ namespace MeridianMotion.Showcase.Tests.Levels
 {
     /// <summary>
     /// Checks that Tools/LevelSpec/envelope.json (the limits the levelspec tool's movement checks hold levels to) is what
-    /// the default character can do now: it's written from the character's measured capabilities (MovementEnvelopeWriter),
+    /// the showcase's character (the Character prefab with the showcase's model) can do now: it's written from its measured capabilities (MovementEnvelopeWriter),
     /// so this fails after a change to the tuning, the character or its model until it's written again (Tools > Character
     /// Showcase > Level > Specs > Write Movement Envelope).
     /// </summary>

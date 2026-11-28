@@ -1,10 +1,10 @@
 {
-  "about": "What the default character can do (the Character prefab, with its model's collider), measured by running its movement (MMotionMotor.Capabilities): the limits the movement checks hold a level's gaps, climbs, stairs, ramps and clearances to. Written by Tools > Meridian Motion > Showcase > Levels > Specs > Write Movement Envelope: don't edit it. The ramp gradient is the levels' rule (LevelBuilderSettings' Max Ramp Gradient), not the character's limit.",
+  "about": "What the showcase's character can do (the Character prefab, with the body the showcase's model gives it: ShowcaseCharacterModel), measured by running its movement (MMotionMotor.Capabilities): the limits the movement checks hold a level's gaps, climbs, stairs, ramps and clearances to. Written by Tools > Meridian Motion > Showcase > Levels > Specs > Write Movement Envelope: don't edit it. The ramp gradient is the levels' rule (LevelBuilderSettings' Max Ramp Gradient), not the character's limit.",
   "stepHeight": 0.35,
   "walkableSlope": 55,
   "maxRampGradient": 0.25,
-  "crouchHeight": 0.97,
-  "standHeight": 1.76,
+  "crouchHeight": 0.94,
+  "standHeight": 1.72,
   "minJumpHeight": 0.5,
   "maxJumpHeight": 2,
   "jumps": [
@@ -18,9 +18,9 @@
   "climbs": [
     {"height": 0.35, "move": "step up"},
     {"height": 2.37, "move": "jump up"},
-    {"height": 4.29, "move": "jump to the ledge"},
-    {"height": 4.37, "move": "double jump up"},
-    {"height": 6.28, "move": "double jump to the ledge"}
+    {"height": 4.23, "move": "jump to the ledge"},
+    {"height": 4.36, "move": "double jump up"},
+    {"height": 6.23, "move": "double jump to the ledge"}
   ],
   "slideLength": 13.41,
   "rollLength": 5.05,
