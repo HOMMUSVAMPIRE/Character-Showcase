@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
@@ -9,7 +11,8 @@ namespace MeridianMotion.Characters
     /// The settings of a movement component, as Unity saves them: its serialized fields (public, or [SerializeField], and
     /// not [NonSerialized]), its on/off switch ("enabled") included, each named by its field name. Field names are how
     /// settings are found everywhere outside the asset (presets, the tests, spreadsheets), so they're kept stable (see
-    /// AGENTS.md). Settings are numbers, toggles and curves; copying one copies a curve's keys, so nothing shares a curve.
+    /// AGENTS.md). Settings are numbers, toggles, enums, curves, structs of those and lists of such structs; copying one copies a
+    /// curve's keys and a list's elements, so nothing shares a curve or a list.
     /// </summary>
     public static class MovementSettings
     {
@@ -50,18 +53,49 @@ namespace MeridianMotion.Characters
         {
             object x = setting.GetValue(a), y = setting.GetValue(b);
             if (x is AnimationCurve curveX && y is AnimationCurve curveY) { return SameCurve(curveX, curveY); }
+            if (x is IList listX && y is IList listY) { return listX.Cast<object>().SequenceEqual(listY.Cast<object>()); }
             return Equals(x, y);
         }
 
         /// <summary>
+        /// Whether Copy can copy a setting of this type without sharing anything between the two components: a primitive,
+        /// an enum, an AnimationCurve, a struct whose fields are all primitives or enums (copied by value), or a List of
+        /// such a struct. A list of anything else, an array, a string or a class would be shared, so isn't one.
+        /// </summary>
+        public static bool IsCopyableKind(Type type)
+        {
+            if (type.IsPrimitive || type.IsEnum || type == typeof(AnimationCurve)) { return true; }
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>)) { return IsPlainStruct(type.GetGenericArguments()[0]); }
+            return IsPlainStruct(type);
+        }
+
+        private static bool IsPlainStruct(Type type)
+        {
+            if (!type.IsValueType || type.IsPrimitive || type.IsEnum) { return false; }
+            foreach (FieldInfo field in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+            {
+                if (!(field.FieldType.IsPrimitive || field.FieldType.IsEnum)) { return false; }
+            }
+            return true;
+        }
+
+        /// <summary>
         /// Sets a setting on one component to its value on another, returning whether it changed. A curve is copied, not
-        /// shared.
+        /// shared, nor a list.
         /// </summary>
         public static bool Copy(FieldInfo setting, MovementComponent from, MovementComponent to)
         {
             if (Same(setting, from, to)) { return false; }
             object value = setting.GetValue(from);
-            setting.SetValue(to, value is AnimationCurve curve ? CopyOf(curve) : value);
+            if (value is AnimationCurve curve) { value = CopyOf(curve); }
+            else if (value is IList list)
+            {
+                // A new list of the same type, so a preset and a mode never share one (its elements are values).
+                var copy = (IList)Activator.CreateInstance(setting.FieldType);
+                foreach (object element in list) { copy.Add(element); }
+                value = copy;
+            }
+            setting.SetValue(to, value);
             return true;
         }
 

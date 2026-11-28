@@ -26,8 +26,9 @@ Checks:
  10-16. The ability conventions (docs/adding-an-ability.md), on every MovementComponent subclass in
      Assets/MeridianMotion/Runtime/Characters/MovementModes/Components, each failure naming the fix and the guide's section:
      10. Every setting (public or [SerializeField], not static, const, readonly or [NonSerialized]) has a [Tooltip].
-     11. Every setting is of a kind a tuning preset can copy: a primitive, an enum or an AnimationCurve (as
-         MovementTuningPresetTests requires, and MovementSettings.Copy can).
+     11. Every setting is of a kind a tuning preset can copy: a primitive, an enum, an AnimationCurve, a [Serializable]
+         struct of primitives and enums, or a List of one (as MovementTuningPresetTests requires, and
+         MovementSettings.Copy can).
      12. A component that overrides TakeOver overrides Traits and StateEvents.
      13. Every CharacterState in its StateEvents is set somewhere in the movement code (`state |= CharacterState.X`),
          and every state of its own it sets is in its StateEvents (unless it's an ability of a moment, declaring
@@ -462,7 +463,8 @@ NOT_AN_ABILITY = {
 NOT_YET_ON_THE_KIT = set()  # Every ability's fixture is on a kit now (tasks D18 and D19): a new one's must be.
 
 # The kinds of setting a tuning preset can copy (MovementSettings.Copy; MovementTuningPresetTests fails on any other):
-# a primitive (C#'s IsPrimitive: the numbers, bool and char), an enum, or an AnimationCurve (copied key by key).
+# a primitive (C#'s IsPrimitive: the numbers, bool and char), an enum, an AnimationCurve (copied key by key), a
+# [Serializable] struct of primitives and enums (copied by value), or a List of one (copied element by element).
 PRIMITIVE_TYPES = {"bool", "byte", "sbyte", "short", "ushort", "int", "uint", "long", "ulong", "char", "float", "double",
                    "Boolean", "Byte", "SByte", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Char", "Single",
                    "Double"}
@@ -632,6 +634,32 @@ def project_enums():
     return names
 
 
+def copyable_structs():
+    """
+    The names of the [Serializable] structs in Assets/MeridianMotion/Runtime whose fields are all primitives or enums:
+    what MovementSettings.Copy copies by value (alone, or in a List).
+    """
+    enums = project_enums() | UNITY_ENUMS
+    names = set()
+    for source in RUNTIME.rglob("*.cs"):
+        text = source.read_text(errors="replace")
+        code = blank_code(text)
+        for match in re.finditer(r"\bstruct\s+(\w+)", code):
+            before = code[max(code.rfind(";", 0, match.start()), code.rfind("{", 0, match.start()),
+                              code.rfind("}", 0, match.start())) + 1: match.start()]
+            if not re.search(r"\bSerializable\b", before):
+                continue
+            open_at = code.find("{", match.end())
+            if open_at < 0:
+                continue
+            close = matching_brace(code, open_at)
+            fields = fields_of(text, code, open_at + 1, close)
+            if all(re.sub(r"^(?:System|UnityEngine)\.", "", type_name) in PRIMITIVE_TYPES | enums
+                   for _, type_name, modifiers, _, _ in fields if not {"static", "const"} & set(modifiers)):
+                names.add(match.group(1))
+    return names
+
+
 def where(path, line=None):
     return f"{path.relative_to(ROOT)}:{line}" if line else str(path.relative_to(ROOT))
 
@@ -649,6 +677,7 @@ def check_component_settings(components):
     # Every setting (a field Unity saves, as MovementSettings.Of finds them: public or [SerializeField], not static,
     # const, readonly or [NonSerialized]) has a tooltip for the designer, and is of a kind a tuning preset can copy.
     enums = project_enums() | UNITY_ENUMS
+    structs = copyable_structs()
     for cls, (path, text, code, start, end, _) in components.items():
         for name, type_name, modifiers, attributes, line in fields_of(text, code, start, end):
             if {"static", "const", "readonly"} & set(modifiers) or re.search(r"\bNonSerialized\b", attributes):
@@ -660,10 +689,16 @@ def check_component_settings(components):
                                 f"[Tooltip(\"...\")] above it, saying for a designer what it does (its unit, and what 0 "
                                 f"does if 0 turns the ability off): {see(THE_COMPONENT)}")
             bare = re.sub(r"^(?:System|UnityEngine)\.", "", type_name)
-            if bare not in PRIMITIVE_TYPES and bare not in enums and bare != "AnimationCurve":
+            listed = re.fullmatch(r"(?:System\.Collections\.Generic\.)?List<([\w.]+)>", bare)
+            if listed:
+                copyable = listed.group(1) in structs  # A list of anything but such a struct would be shared.
+            else:
+                copyable = bare in PRIMITIVE_TYPES or bare in enums or bare == "AnimationCurve" or bare in structs
+            if not copyable:
                 problems.append(f"{where(path, line)}: {cls}.{name} is a {type_name}, which a tuning preset can't copy "
                                 f"(MovementSettings.Copy would share it between a preset and a mode): make it a number, "
-                                f"a bool, an enum or an AnimationCurve, or teach MovementSettings.Copy to copy one (and "
+                                f"a bool, an enum, an AnimationCurve, a [Serializable] struct of those (in "
+                                f"Assets/MeridianMotion/Runtime) or a List of one, or teach MovementSettings.Copy to copy one (and "
                                 f"PRIMITIVE_TYPES here, and MovementTuningPresetTests): {see(THE_COMPONENT)}")
 
 

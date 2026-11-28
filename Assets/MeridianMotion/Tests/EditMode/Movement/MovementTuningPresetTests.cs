@@ -1,10 +1,12 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text.RegularExpressions;
 using MeridianMotion.Characters;
 using NUnit.Framework;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace MeridianMotion.Tests.EditMode.Movement
 {
@@ -18,6 +20,23 @@ namespace MeridianMotion.Tests.EditMode.Movement
     [TestTiming]
     public class MovementTuningPresetTests
     {
+        /// <summary>A stand-in for a struct of settings (a jump's heights): plain floats, which a preset copies by value.</summary>
+        [Serializable]
+        private struct JumpHeightsLike { public float a, b; }
+
+        /// <summary>A struct with a string in it: not a kind a preset can copy by value.</summary>
+        [Serializable]
+        private struct StructWithString { public string name; }
+
+        /// <summary>A component with a list of structs for a setting, which no real component has yet.</summary>
+        private class ListSettingsComponent : MovementComponent
+        {
+            [SerializeField] private List<JumpHeightsLike> items = new();
+            public List<JumpHeightsLike> Items => items;
+        }
+
+        private enum SomeEnum { One, Two }
+
         private readonly List<Object> created = new();
 
         [TearDown]
@@ -51,6 +70,8 @@ namespace MeridianMotion.Tests.EditMode.Movement
                         float f => f + 1.5f,
                         int n => n + 2,
                         bool b => !b,
+                        IList list when list.GetType().IsGenericType => ChangedList(list),
+                        ValueType v when !v.GetType().IsPrimitive && !v.GetType().IsEnum => ChangedStruct(v),
                         AnimationCurve _ => new AnimationCurve(new Keyframe(0f, 0.25f, 1f, -1f), new Keyframe(0.7f, 3f)) { postWrapMode = WrapMode.Loop },
                         _ => value,
                     });
@@ -58,20 +79,57 @@ namespace MeridianMotion.Tests.EditMode.Movement
             }
         }
 
+        /// <summary>A struct with each of its float fields changed.</summary>
+        private static object ChangedStruct(object boxed)
+        {
+            foreach (FieldInfo f in boxed.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+            {
+                if (f.FieldType == typeof(float)) { f.SetValue(boxed, (float)f.GetValue(boxed) + 1.5f); }
+            }
+            return boxed;
+        }
+
+        /// <summary>A list of structs with each element changed and one more appended.</summary>
+        private static object ChangedList(IList list)
+        {
+            var changed = (IList)Activator.CreateInstance(list.GetType());
+            foreach (object element in list) { changed.Add(ChangedStruct(element)); }
+            changed.Add(Activator.CreateInstance(list.GetType().GetGenericArguments()[0]));
+            return changed;
+        }
+
+        /// <summary>The keys of a JSON object's own fields, not those of what it holds.</summary>
+        private static string[] TopLevelKeys(string json)
+        {
+            var keys = new List<string>();
+            int depth = 0;
+            for (int i = 0; i < json.Length; i++)
+            {
+                char c = json[i];
+                if (c == '{' || c == '[') { depth++; }
+                else if (c == '}' || c == ']') { depth--; }
+                else if (c == '"')
+                {
+                    int start = ++i;
+                    while (json[i] != '"') { if (json[i] == '\\') { i++; } i++; }
+                    if (depth == 1 && json[i + 1] == ':') { keys.Add(json.Substring(start, i - start)); }
+                }
+            }
+            return keys.ToArray();
+        }
+
         [Test]
         public void ASettingsFields_AreTheFieldsUnitySaves_OfKindsAPresetCopies()
         {
             foreach (MovementComponent component in New<StandardMovementMode>().Components)
             {
-                string[] saved = Regex.Matches(JsonUtility.ToJson(component), @"""(\w+)"":").Select(m => m.Groups[1].Value)
-                    .Where(key => !Regex.IsMatch(key, "^(serializedVersion|m_\\w+|time|value|inSlope|outSlope|tangentMode|weightedMode|inWeight|outWeight)$"))
-                    .ToArray();
+                string[] saved = TopLevelKeys(JsonUtility.ToJson(component));
                 string[] settings = MovementSettings.Of(component.GetType()).Select(f => f.Name).ToArray();
                 Assert.That(settings, Is.EquivalentTo(saved), $"{component.GetType().Name}'s settings should be the fields Unity saves.");
                 Assert.That(settings[0], Is.EqualTo(MovementSettings.EnabledSetting), "The on/off switch comes first.");
                 foreach (FieldInfo setting in MovementSettings.Of(component.GetType()))
                 {
-                    Assert.That(setting.FieldType.IsPrimitive || setting.FieldType.IsEnum || setting.FieldType == typeof(AnimationCurve), Is.True,
+                    Assert.That(MovementSettings.IsCopyableKind(setting.FieldType), Is.True,
                         $"{component.GetType().Name}.{setting.Name} is a {setting.FieldType.Name}: MovementSettings.Copy would share it between a preset and a mode. Teach it to copy one.");
                 }
             }
@@ -154,6 +212,45 @@ namespace MeridianMotion.Tests.EditMode.Movement
             Assert.That(inMode, Is.Not.SameAs(inPreset));
             Assert.That(curve.GetValue(preset.PartFor(typeof(Dashing)).values), Is.Not.SameAs(curve.GetValue(source.Get<Dashing>())),
                 "Saving a preset copies the mode's curves too.");
+        }
+
+        [Test]
+        public void APresetsLists_AreCopied_NotShared()
+        {
+            var from = new ListSettingsComponent();
+            from.Items.Add(new JumpHeightsLike { a = 1f, b = 2f });
+            from.Items.Add(new JumpHeightsLike { a = 3f, b = 4f });
+            var to = new ListSettingsComponent();
+            FieldInfo items = MovementSettings.Find(typeof(ListSettingsComponent), "items");
+            Assert.That(items, Is.Not.Null);
+            Assert.That(MovementSettings.Same(items, from, to), Is.False);
+
+            Assert.That(MovementSettings.Copy(items, from, to), Is.True);
+            Assert.That(to.Items, Is.Not.SameAs(from.Items));
+            CollectionAssert.AreEqual(from.Items, to.Items);
+            Assert.That(MovementSettings.Same(items, from, to), Is.True);
+            Assert.That(MovementSettings.Copy(items, from, to), Is.False, "Copying again changes nothing.");
+
+            to.Items.Add(default);
+            Assert.That(from.Items.Count, Is.EqualTo(2), "Adding to the copy leaves the original's list as it was.");
+            to.Items.RemoveAt(2);
+            Assert.That(MovementSettings.Same(items, from, to), Is.True);
+            to.Items[1] = new JumpHeightsLike { a = 9f, b = 4f };
+            Assert.That(MovementSettings.Same(items, from, to), Is.False, "Changing one element's field makes them differ.");
+        }
+
+        [Test]
+        public void IsCopyableKind_AcceptsPrimitiveStructsAndListsOfThem()
+        {
+            Assert.That(MovementSettings.IsCopyableKind(typeof(float)), Is.True);
+            Assert.That(MovementSettings.IsCopyableKind(typeof(SomeEnum)), Is.True);
+            Assert.That(MovementSettings.IsCopyableKind(typeof(AnimationCurve)), Is.True);
+            Assert.That(MovementSettings.IsCopyableKind(typeof(JumpHeightsLike)), Is.True);
+            Assert.That(MovementSettings.IsCopyableKind(typeof(List<JumpHeightsLike>)), Is.True);
+            Assert.That(MovementSettings.IsCopyableKind(typeof(Vector3[])), Is.False);
+            Assert.That(MovementSettings.IsCopyableKind(typeof(string)), Is.False);
+            Assert.That(MovementSettings.IsCopyableKind(typeof(List<string>)), Is.False);
+            Assert.That(MovementSettings.IsCopyableKind(typeof(StructWithString)), Is.False);
         }
     }
 }
