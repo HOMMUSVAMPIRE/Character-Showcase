@@ -258,9 +258,10 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>
-        /// Kicks off the wall: upward, and away from it. Gives back the character's jumps, less the one this uses, and its
-        /// air dashes, as a wall run does, but only off a different wall from the last one jumped off since landing: kicking off a
-        /// wall, jumping back onto it higher and kicking off again, the jumps given back each time climbed any wall.
+        /// Kicks off the wall: upward, and away from it. The jump is the ground jump, and gives the air jumps back (see
+        /// MovementRules.JumpOff), and its air dashes too, as a wall run does, but only off a different wall from the last one
+        /// jumped off since landing: kicking off a wall, jumping back onto it higher and kicking off again, the jumps given back
+        /// each time climbed any wall.
         /// Air steering comes back gradually, as after a wall run's jump.
         /// </summary>
         private void WallSlideJump(MovementStep step, MMotionMotor motor, Vector3 normal)

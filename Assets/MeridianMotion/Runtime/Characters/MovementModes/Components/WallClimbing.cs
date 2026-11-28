@@ -389,8 +389,8 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>
-        /// Kicks off the surface: upward, and away from it. Gives back the character's jumps, less the one this uses, and
-        /// takes away air steering for a moment, as jumping off a wall run does.
+        /// Kicks off the surface: upward, and away from it. The jump is the ground jump, and gives the air jumps back (see
+        /// MovementRules.JumpOff). It also takes away air steering for a moment, as jumping off a wall run does.
         /// </summary>
         private void WallClimbJump(MovementStep step, MMotionMotor motor, Vector3 normal)
         {

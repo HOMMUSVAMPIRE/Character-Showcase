@@ -5,7 +5,8 @@ namespace MeridianMotion.Characters
 {
     /// <summary>
     /// Small pieces of movement maths and rules shared by movement modes and their components (see MovementComponent):
-    /// nothing here reads settings, and what it changes is the character's own state (on its MMotionMotor).
+    /// the only settings read are Jumping's (Coyote Time, Ground Jump and Air Jumps), through the character's movement mode;
+    /// what it changes is the character's own state (on its MMotionMotor).
     /// </summary>
     public static class MovementRules
     {

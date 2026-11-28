@@ -56,7 +56,7 @@ The character has one ground jump (the Ground Jump's Min Jump Height and Max Jum
 
 A jump off anything the character holds or stands in (a wall run, a wall slide, a climb, a ledge, a rope, a zipline, a bounce pad, water) is the ground jump, with the launch that surface gives it, and it gives the air jumps back (except a kick off the same wall as last time). Letting go of one of them without jumping gives no Coyote Time. Bumping a ceiling ends the rise.
 
-All of it is in the StandardMovementMode asset's Jumping component, Coyote Time included; turning it off, or a Ground Jump Max Jump Height of 0, turns jumping off, air jumps with it. A Jumping component newly added to a movement mode jumps from the ground at once, with a Ground Jump out of the box (it used to have no jumps until Max Jumps was set). An air jump's Max Jump Height of 0 ends the air jumps at that place in the list.
+All of it is in the StandardMovementMode asset's Jumping component, Coyote Time included; turning it off, or a Ground Jump Max Jump Height of 0, turns jumping off, air jumps with it. A Jumping component newly added to a movement mode jumps from the ground at once, with a Ground Jump out of the box. An air jump's Max Jump Height of 0 ends the air jumps at that place in the list.
 
 ## Dash
 Press F (keyboard) or right trigger (gamepad) to dash: a short burst in the movement direction relative to the input's look (the player's camera, for the player: see [Input](#input)), or straight ahead without input. A dash moves in a straight line, ignoring gravity and steering, and hands over to momentum when it ends instead of stopping dead.

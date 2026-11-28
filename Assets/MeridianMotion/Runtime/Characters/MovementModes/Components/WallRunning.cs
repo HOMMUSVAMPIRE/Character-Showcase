@@ -310,8 +310,9 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>
-        /// Jumps off the wall: away from it and upward, keeping the run's speed along it. Gives back the character's
-        /// jumps, less the one this uses, and takes away air steering, which comes back over the mode's wall jump steering recovery time.
+        /// Jumps off the wall: away from it and upward, keeping the run's speed along it. The jump is the ground jump, and
+        /// gives the air jumps back (see MovementRules.JumpOff). It also takes away air steering, which comes back over the
+        /// mode's wall jump steering recovery time.
         /// </summary>
         private void WallJump(MovementStep step, MMotionMotor motor, Vector3 alongWall, Vector3 normal)
         {
