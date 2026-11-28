@@ -127,7 +127,8 @@ namespace MeridianMotion.Tests.Traversal
             float highest = float.NegativeInfinity;
             yield return rig.Run(1, _ => CharacterTestRig.Jump());
             Assert.That(rig.Swimming, Is.False, "Jump should jump out of the water.");
-            Assert.That(rig.Movement.jump.remaining, Is.EqualTo(rig.MaxJumps - 1), "Jumping out should use one jump, leaving the air jumps.");
+            Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "Jumping out should leave the air jumps.");
+            Assert.That(rig.Movement.HasJumpedSinceGrounded, Is.True, "Jumping out should use the ground jump.");
             yield return rig.RunUntil(() => rig.Velocity.y <= 0f, _ => CharacterTestRig.Idle(), _ => highest = Mathf.Max(highest, rig.Position.y), timeoutSeconds: 3f);
             Assert.That(highest - water.SurfaceHeight, Is.EqualTo(JumpHeight).Within(0.05f), "The feet should rise the swim jump height above the surface.");
             Assert.That(rig.EventsRaised, Does.Contain(MovementEvents.Jumped));

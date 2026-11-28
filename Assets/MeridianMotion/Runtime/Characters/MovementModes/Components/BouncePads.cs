@@ -69,8 +69,8 @@ namespace MeridianMotion.Characters
 
             // The launch is the jump from the ground: the character's air jumps are left, and gravity is at full strength
             // from here (as after a jump, not the softer coyote gravity after walking off an edge).
-            MovementRules.GiveBackJumps(motor);
-            MovementRules.TryUseJump(motor);
+            MovementRules.GiveBackAirJumps(motor);
+            MovementRules.UseGroundJump(motor);
             if (boosted) { motor.jump.press.Use(); }
             bounce.cooldownRemaining = BounceCooldown;
             pad.NotifyLaunched();

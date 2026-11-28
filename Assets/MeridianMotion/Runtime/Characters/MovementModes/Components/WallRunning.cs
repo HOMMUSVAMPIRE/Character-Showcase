@@ -337,7 +337,7 @@ namespace MeridianMotion.Characters
         /// </summary>
         public override void MeasureCapabilities(MovementSimulation simulation, MovementCapabilities capabilities)
         {
-            if (wallRunMaxDuration <= 0f || Mode.Get<Jumping>() is not { MaxJumpHeight: > 0f, MaxJumps: > 0 }) { return; }
+            if (wallRunMaxDuration <= 0f || Mode.Get<Jumping>() is not { GroundJump: { maxJumpHeight: > 0f } }) { return; }
             (float length, float drop) = WallRun(simulation);
             capabilities.WallRunLength = length;
             capabilities.WallRunDrop = drop;

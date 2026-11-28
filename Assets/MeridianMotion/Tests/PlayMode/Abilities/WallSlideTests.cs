@@ -157,7 +157,7 @@ namespace MeridianMotion.Tests.Abilities
             int jumpsAfter = -1;
             yield return rig.Run(0.8f, step => step == 0 ? CharacterTestRig.Jump() : CharacterTestRig.Idle(), step =>
             {
-                if (step == 0) { launch = rig.Velocity; jumpsAfter = rig.Movement.jump.remaining; }
+                if (step == 0) { launch = rig.Velocity; jumpsAfter = rig.AirJumpsLeft; }
                 highest = Mathf.Max(highest, rig.Position.y);
             });
 
@@ -166,7 +166,8 @@ namespace MeridianMotion.Tests.Abilities
             Assert.That(launch.y, Is.EqualTo(up).Within(0.05f * up), "Jumping off the wall should launch upward.");
             Assert.That(-launch.z, Is.EqualTo(away).Within(0.05f * away), "Jumping off the wall should push away from it.");
             Assert.That(highest - jumpedFrom, Is.GreaterThan(0.25f * up * up / rig.Gravity), "Jumping off the wall should gain height.");
-            Assert.That(jumpsAfter, Is.EqualTo(rig.MaxJumps - 1), "Jumping off the wall should give back the character's jumps, less itself.");
+            Assert.That(jumpsAfter, Is.EqualTo(rig.AirJumpCount), "Jumping off the wall should give back the character's air jumps.");
+            Assert.That(rig.Movement.HasJumpedSinceGrounded, Is.True, "Jumping off the wall should use the ground jump.");
             Assert.That(events.Count(e => e == MovementEvents.WallJumped), Is.EqualTo(1));
             Assert.That(events.Count(e => e == MovementEvents.WallSlideEnded), Is.EqualTo(1));
         }
@@ -309,7 +310,7 @@ namespace MeridianMotion.Tests.Abilities
         {
             yield return SetUpWall(height: 20f);
             // Without air jumps of its own (however many it's tuned to have), only the kicks off the wall.
-            rig.SetMovementSetting("maxJumps", 1);
+            rig.SetAirJumpCount(0);
             // Keep steering into the wall, pressing Jump again and again: each kick carries the character away, and with
             // no jumps of its own given back, it comes back to the wall lower each time.
             var kickHeights = new List<float>();
@@ -353,18 +354,19 @@ namespace MeridianMotion.Tests.Abilities
             // Kicking straight up, so the character comes back to the same wall to slide on again.
             rig.SetMovementSetting("wallSlideJumpAwaySpeed", 0f);
             yield return SlideDown();
-            rig.Movement.dash.airDashesUsed = maxAirDashes; // As if they'd been used.
+            rig.Movement.dash.airDashesUsed = maxAirDashes; // As if they'd been used, and the air jumps.
+            rig.Movement.jump.airJumpsUsed = rig.AirJumpCount;
             yield return rig.Run(1, _ => CharacterTestRig.Jump(Vector3.forward));
-            Assert.That(rig.Movement.jump.remaining, Is.EqualTo(rig.MaxJumps - 1), "The first jump off the wall should give back jumps.");
+            Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "The first jump off the wall should give back the air jumps.");
             Assert.That(rig.Movement.dash.airDashesUsed, Is.EqualTo(0), "The first kick off a wall should give back the character's air dashes.");
 
             // Use an air jump and the air dashes, then slide down the same wall again and jump off it.
-            rig.Movement.jump.remaining = 0;
+            rig.Movement.jump.airJumpsUsed = rig.AirJumpCount;
             rig.Movement.dash.airDashesUsed = maxAirDashes;
             yield return rig.RunUntil(() => Sliding, _ => CharacterTestRig.Move(Vector3.forward), timeoutSeconds: 3f);
             Assert.That(Sliding, Is.True, "Test setup: the character should be sliding down the wall again.");
             yield return rig.Run(1, _ => CharacterTestRig.Jump(Vector3.forward));
-            Assert.That(rig.Movement.jump.remaining, Is.Zero, "Jumping off the same wall again shouldn't give back jumps.");
+            Assert.That(rig.AirJumpsLeft, Is.Zero, "Jumping off the same wall again shouldn't give back the air jumps.");
             Assert.That(rig.Movement.dash.airDashesUsed, Is.EqualTo(maxAirDashes),
                 "A kick off the same wall again shouldn't give back air dashes, as it doesn't give back jumps.");
         }

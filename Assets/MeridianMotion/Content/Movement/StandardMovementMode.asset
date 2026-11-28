@@ -239,9 +239,12 @@ MonoBehaviour:
       type: {class: Jumping, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
       data:
         enabled: 1
-        minJumpHeight: 0.5
-        maxJumpHeight: 2
-        maxJumps: 2
+        groundJump:
+          minJumpHeight: 0.5
+          maxJumpHeight: 2
+        airJumps:
+        - minJumpHeight: 0.5
+          maxJumpHeight: 2
         jumpInputBuffer: 0.1
         coyoteTime: 0.1
     - rid: 5929479656689369088

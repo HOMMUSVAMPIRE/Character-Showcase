@@ -273,8 +273,16 @@ namespace MeridianMotion.Tests
         public float WalkSpeed => Component<WalkingAndRunning>().WalkSpeed * Movement.SpeedScale;
         /// <summary>The character's sprinting speed (its run speed) at its current size.</summary>
         public float RunSpeed => Component<WalkingAndRunning>().RunSpeed * Movement.SpeedScale;
-        /// <summary>How many jumps the character gets before landing (its Jumping's Max Jumps; 0 with Jumping turned off).</summary>
-        public int MaxJumps => MovementRules.MaxJumps(Movement);
+        /// <summary>
+        /// How many air jumps the character gets before landing (the length of its Jumping's Air Jumps; 0 with Jumping
+        /// turned off, or its Ground Jump's Max Jump Height 0).
+        /// </summary>
+        public int AirJumpCount => Movement.movementMode is AbilityMovementMode mode && mode.Get<Jumping>() is { GroundJump: { maxJumpHeight: > 0f } } jumping
+            ? jumping.AirJumps.Count : 0;
+        /// <summary>How many air jumps the character has left before landing (see MovementRules.AirJumpsLeft).</summary>
+        public int AirJumpsLeft => MovementRules.AirJumpsLeft(Movement);
+        /// <summary>The heights of the character's ground jump (its Jumping's Ground Jump, turned on or not).</summary>
+        public JumpHeights GroundJump => Component<Jumping>().GroundJump;
         /// <summary>Seconds to walk the given distance at full stick, plus a margin for speeding up and settling.</summary>
         public float SecondsToWalk(float metres, float margin = 0.5f) => metres / WalkSpeed + margin;
 

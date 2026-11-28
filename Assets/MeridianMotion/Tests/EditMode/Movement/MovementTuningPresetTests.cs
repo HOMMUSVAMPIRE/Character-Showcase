@@ -155,9 +155,9 @@ namespace MeridianMotion.Tests.EditMode.Movement
         public void APresetOfSomeSettings_ChangesOnlyThose()
         {
             var preset = New<MovementTuningPreset>();
-            preset.Include(typeof(Jumping), "maxJumps", true);
-            preset.PartFor(typeof(Jumping)).values.GetType().GetField("maxJumps", BindingFlags.Instance | BindingFlags.NonPublic)
-                .SetValue(preset.PartFor(typeof(Jumping)).values, 5);
+            preset.Include(typeof(Jumping), "airJumps", true);
+            preset.PartFor(typeof(Jumping)).values.GetType().GetField("airJumps", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(preset.PartFor(typeof(Jumping)).values, Enumerable.Repeat(new JumpHeights(0.5f, 2f), 5).ToList());
             preset.Include(typeof(Ziplines), MovementSettings.EnabledSetting, true);
             preset.PartFor(typeof(Ziplines)).values.Enabled = false;
 
@@ -166,7 +166,7 @@ namespace MeridianMotion.Tests.EditMode.Movement
             mode.Get<Ziplines>(includeDisabled: true).Enabled = true;
             string[] before = Tuning(mode);
             Assert.That(preset.ApplyTo(mode), Is.EqualTo(2));
-            Assert.That(mode.Get<Jumping>(includeDisabled: true).MaxJumps, Is.EqualTo(5));
+            Assert.That(mode.Get<Jumping>(includeDisabled: true).AirJumps.Count, Is.EqualTo(5));
             Assert.That(mode.Get<Ziplines>(includeDisabled: true).Enabled, Is.False);
             string[] after = Tuning(mode);
             for (int i = 0; i < before.Length; i++)

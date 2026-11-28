@@ -25,7 +25,10 @@ namespace MeridianMotion.Tests.Movement
 
         protected override StepInputs InputsFor(int step) => step == 0 ? CharacterTestRig.Jump() : CharacterTestRig.Idle();
 
-        protected override string OffSetting => "maxJumpHeight";
+        protected override string OffSetting => "groundJump";
+
+        // A Ground Jump with a Max Jump Height of 0 turns jumping off (its air jumps with it).
+        protected override void TurnOffBySetting() => rig.SetJumps(new JumpHeights(rig.GroundJump.minJumpHeight, 0f));
 
         protected override MovementEvents MomentEvent => MovementEvents.Jumped;
 
@@ -39,13 +42,13 @@ namespace MeridianMotion.Tests.Movement
                 Afterwards = () =>
                 {
                     Assert.That(leftTheGround, Is.False, "With Jumping turned off, Jump shouldn't leave the ground.");
-                    if (byToggle) { Assert.That(rig.MaxJumps, Is.EqualTo(0), "Without Jumping, the character has no jumps."); }
+                    if (byToggle) { Assert.That(rig.AirJumpCount, Is.EqualTo(0), "Without Jumping, the character has no air jumps."); }
                 },
             };
         }
 
-        private float MinHeight => rig.MovementSetting<float>("minJumpHeight") * rig.Movement.HeightScale;
-        private float MaxHeight => rig.MovementSetting<float>("maxJumpHeight") * rig.Movement.HeightScale;
+        private float MinHeight => rig.GroundJump.minJumpHeight * rig.Movement.HeightScale;
+        private float MaxHeight => rig.GroundJump.maxJumpHeight * rig.Movement.HeightScale;
 
         /// <summary>Jumps with Jump held for the given steps (from the step it's pressed), returning how high the feet rose.</summary>
         private IEnumerator JumpHolding(int heldSteps, System.Action<float> risen)
@@ -112,8 +115,7 @@ namespace MeridianMotion.Tests.Movement
         public IEnumerator TheJumpHeights_FollowTheSettings()
         {
             yield return OnTheFloor();
-            rig.SetMovementSetting("minJumpHeight", 0.4f);
-            rig.SetMovementSetting("maxJumpHeight", 3.5f);
+            rig.SetJumps(new JumpHeights(0.4f, 3.5f));
             float tap = 0f, held = 0f;
             yield return JumpHolding(1, h => tap = h);
             yield return rig.Settle();
@@ -126,7 +128,8 @@ namespace MeridianMotion.Tests.Movement
         public IEnumerator AMaxJumpHeightOfZero_TurnsJumpingOff()
         {
             yield return OnTheFloor();
-            rig.SetMovementSetting("maxJumpHeight", 0f);
+            // Its air jumps kept: a ground jump of no height turns them off too.
+            rig.SetJumps(new JumpHeights(rig.GroundJump.minJumpHeight, 0f), rig.Component<Jumping>().AirJumps.ToArray());
             float risen = 0f;
             yield return JumpHolding(1000, h => risen = h);
             Assert.That(risen, Is.LessThan(0.02f));

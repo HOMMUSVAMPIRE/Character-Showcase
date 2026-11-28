@@ -56,11 +56,11 @@ namespace MeridianMotion.Tests.Movement
         public IEnumerator TheFox_JumpsOnce_ToItsJumpHeight()
         {
             yield return SpawnFox();
-            Assume.That(rig.MaxJumps, Is.EqualTo(1), "Test setup: the fox has one jump.");
+            Assume.That(rig.AirJumpCount, Is.EqualTo(0), "Test setup: the fox has one jump (no air jumps).");
             float start = rig.Position.y, highest = start;
             // Held all the way up, then pressed again at the top: there's no second jump.
             yield return rig.Run(1.4f, step => step < 40 ? CharacterTestRig.Jump() : CharacterTestRig.Jump(), _ => highest = Mathf.Max(highest, rig.Position.y));
-            float jumpHeight = rig.MovementSetting<float>("maxJumpHeight") * rig.Movement.HeightScale;
+            float jumpHeight = rig.GroundJump.maxJumpHeight * rig.Movement.HeightScale;
             Assert.That(highest - start, Is.EqualTo(jumpHeight).Within(0.1f), "Held, the jump should rise the fox's jump height, and only once.");
         }
 

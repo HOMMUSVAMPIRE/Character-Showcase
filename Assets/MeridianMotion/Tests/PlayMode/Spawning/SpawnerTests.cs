@@ -303,13 +303,13 @@ namespace MeridianMotion.Tests.Spawning
             Assert.AreSame(prefab.GetComponent<CharacterModelSlot>().ModelSource, character.GetComponent<CharacterModelSlot>().ModelSource);
         }
 
-        /// <summary>A preset that sets only Jumping's Max Jumps, to one.</summary>
+        /// <summary>A preset that sets only Jumping's Air Jumps, to none (one jump, from the ground).</summary>
         private MovementTuningPreset OneJumpPreset()
         {
             var preset = Track(ScriptableObject.CreateInstance<MovementTuningPreset>());
             preset.name = "One Jump";
-            preset.Include(typeof(Jumping), "maxJumps", true);
-            ((Jumping)preset.PartFor(typeof(Jumping)).values).MaxJumps = 1;
+            preset.Include(typeof(Jumping), "airJumps", true);
+            ((Jumping)preset.PartFor(typeof(Jumping)).values).AirJumps = new List<JumpHeights>();
             return preset;
         }
 
@@ -321,8 +321,8 @@ namespace MeridianMotion.Tests.Spawning
             using var rig = new CharacterTestRig();
             GameObject prefab = CharacterTestRig.CharacterPrefab();
             var shared = (AbilityMovementMode)prefab.GetComponent<MMotionMotor>().movementMode;
-            int sharedJumps = shared.Get<Jumping>().MaxJumps;
-            Assume.That(sharedJumps, Is.Not.EqualTo(1), "Test setup: the shared mode should have another number of jumps than the preset sets.");
+            int sharedAirJumps = shared.Get<Jumping>().AirJumps.Count;
+            Assume.That(sharedAirJumps, Is.Not.EqualTo(0), "Test setup: the shared mode should have another number of air jumps than the preset sets.");
             CharacterSpawner spawner = Spawner(prefab, new SpawnPoint(Vector3.zero, Quaternion.identity));
             spawner.TuningPreset = OneJumpPreset();
 
@@ -330,8 +330,8 @@ namespace MeridianMotion.Tests.Spawning
 
             AbilityMovementMode own = ModeOf(character);
             Assert.AreNotSame(shared, own, "The character should move with its own copy of the mode.");
-            Assert.AreEqual(1, own.Get<Jumping>().MaxJumps, "Its copy should have the preset's tuning.");
-            Assert.AreEqual(sharedJumps, shared.Get<Jumping>().MaxJumps, "The shared mode should be left as it was.");
+            Assert.AreEqual(0, own.Get<Jumping>().AirJumps.Count, "Its copy should have the preset's tuning.");
+            Assert.AreEqual(sharedAirJumps, shared.Get<Jumping>().AirJumps.Count, "The shared mode should be left as it was.");
         }
 
         [Test]

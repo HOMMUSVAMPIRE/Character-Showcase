@@ -271,9 +271,8 @@ namespace MeridianMotion.Showcase.Pipeline
             }
             Set<WalkingAndRunning>(mode, "walkSpeed", 3.5f);
             Set<WalkingAndRunning>(mode, "runSpeed", 10f);
-            Set<Jumping>(mode, "maxJumps", 1);
-            Set<Jumping>(mode, "minJumpHeight", 0.5f);
-            Set<Jumping>(mode, "maxJumpHeight", 1.4f);
+            Set<Jumping>(mode, "groundJump", new JumpHeights(0.5f, 1.4f));
+            Set<Jumping>(mode, "airJumps", new List<JumpHeights>());
             Set<Crouching>(mode, "crouchSpeed", 1f);
             Set<Crouching>(mode, "crouchHeight", 0.65f);
             Set<Crouching>(mode, "canSlide", false);

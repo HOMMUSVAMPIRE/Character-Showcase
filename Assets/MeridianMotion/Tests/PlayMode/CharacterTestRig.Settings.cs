@@ -79,6 +79,24 @@ namespace MeridianMotion.Tests
             return component;
         }
 
+        /// <summary>
+        /// Sets the character's jumps, for this test only: its Jumping's Ground Jump, and its Air Jumps, in order (none
+        /// if none are given). A ground jump with a Max Jump Height of 0 turns jumping off.
+        /// </summary>
+        public void SetJumps(JumpHeights ground, params JumpHeights[] air)
+        {
+            Jumping jumping = Component<Jumping>();
+            jumping.GroundJump = ground;
+            jumping.AirJumps = new List<JumpHeights>(air);
+        }
+
+        /// <summary>Gives the character this many air jumps, each with its ground jump's heights, for this test only.</summary>
+        public void SetAirJumpCount(int count)
+        {
+            Jumping jumping = Component<Jumping>();
+            jumping.AirJumps = Enumerable.Repeat(jumping.GroundJump, count).ToList();
+        }
+
         /// <summary>The rig's own copy of the character's movement mode, as one made of components (ignores the test if it isn't).</summary>
         public AbilityMovementMode ComposedMode => Mode<AbilityMovementMode>();
     }

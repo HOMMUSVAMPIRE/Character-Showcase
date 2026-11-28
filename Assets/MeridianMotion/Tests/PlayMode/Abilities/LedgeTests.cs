@@ -252,12 +252,12 @@ namespace MeridianMotion.Tests.Abilities
         {
             yield return SetUpLedge();
             int maxAirDashes = rig.MovementSetting<int>("maxAirDashes");
-            // Never on the ground yet (no jumps), and as if its air dashes had been used.
+            // Never on the ground yet, and as if its air jumps and air dashes had been used.
             rig.Movement.dash.airDashesUsed = maxAirDashes;
-            rig.Movement.jump.remaining = 0;
+            rig.Movement.jump.airJumpsUsed = rig.AirJumpCount;
             yield return GrabAndHang();
             Assert.That(rig.Movement.dash.airDashesUsed, Is.EqualTo(0), "Grabbing a ledge should give back the character's air dashes.");
-            Assert.That(rig.Movement.jump.remaining, Is.EqualTo(rig.MaxJumps), "Grabbing a ledge should give back the character's jumps.");
+            Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "Grabbing a ledge should give back the character's air jumps.");
         }
     }
 }

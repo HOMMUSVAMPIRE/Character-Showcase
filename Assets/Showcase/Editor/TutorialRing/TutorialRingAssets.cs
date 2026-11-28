@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using MeridianMotion.Characters;
 using MeridianMotion.EditorTools;
 using MeridianMotion.UI;
@@ -14,7 +15,7 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
     /// <summary>
     /// Makes the Tutorial Ring's assets where they're missing (Tools > Meridian Motion > Showcase > Tutorial Ring > Create
     /// Tutorial Ring Assets, or CreateFromCommandLine): its lessons (Tutorial Lessons.asset: the eighteen lessons, their
-    /// prompts and what does each), its character's tuning (Tutorial No Air Jumps.asset: Jumping's Max Jumps at 1, applied
+    /// prompts and what does each), its character's tuning (Tutorial No Air Jumps.asset: Jumping's Air Jumps emptied, applied
     /// by the spawner to the character's own copy of its movement), and its Lesson Prompt window. Made once, they're
     /// hand-edited; given -rebuild, the Lesson Prompt is remade in place, as Rebuild UI Assets remakes the UI's.
     /// </summary>
@@ -171,12 +172,12 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
             return catalog;
         }
 
-        /// <summary>The tutorial character's tuning: Jumping's Max Jumps at 1, nothing else.</summary>
+        /// <summary>The tutorial character's tuning: Jumping's Air Jumps emptied (the ground jump alone), nothing else.</summary>
         public static MovementTuningPreset MakePreset()
         {
             var preset = ScriptableObject.CreateInstance<MovementTuningPreset>();
-            preset.Include(typeof(Jumping), "maxJumps", true);
-            ((Jumping)preset.PartFor(typeof(Jumping)).values).MaxJumps = 1;
+            preset.Include(typeof(Jumping), "airJumps", true);
+            ((Jumping)preset.PartFor(typeof(Jumping)).values).AirJumps = new List<JumpHeights>();
             var fields = new SerializedObject(preset);
             fields.FindProperty("notes").stringValue = "The Tutorial Ring's character: one jump, no air jumps (its lessons and course are sized for it). " +
                                                        "Applied by its spawner's Tuning Preset to the character's own copy of its movement.";

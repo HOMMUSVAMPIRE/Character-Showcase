@@ -67,14 +67,16 @@ namespace MeridianMotion.Tests.Movement
             {
                 highest = Mathf.Max(highest, rig.Position.y);
                 if (rig.Position.y > headroom - 0.03f) { stepsAtCeiling++; }
-                fewestJumps = Mathf.Min(fewestJumps, rig.Movement.jump.remaining);
+                fewestJumps = Mathf.Min(fewestJumps, rig.AirJumpsLeft);
             });
 
             Assert.That(highest, Is.LessThanOrEqualTo(headroom + 0.01f), "Character pushed into the ceiling.");
             Assert.That(highest, Is.GreaterThan(headroom - 0.05f), "Jump should reach the ceiling.");
             Assert.That(stepsAtCeiling, Is.LessThanOrEqualTo(3), "Character stuck to the ceiling instead of falling away from it.");
-            Assert.That(fewestJumps, Is.EqualTo(rig.MaxJumps - 1),
-                "The press that bumped the ceiling started another jump (it should only ever start one).");
+            Assert.That(fewestJumps, Is.EqualTo(rig.AirJumpCount),
+                "The press that bumped the ceiling started an air jump (it should only ever start one jump).");
+            Assert.That(rig.Count(MovementEvents.Jumped) + rig.Count(MovementEvents.AirJumped), Is.EqualTo(1),
+                "The press that bumped the ceiling should start one jump, and only one.");
         }
 
         [UnityTest]

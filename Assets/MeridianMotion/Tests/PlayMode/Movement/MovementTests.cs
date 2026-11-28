@@ -210,35 +210,39 @@ namespace MeridianMotion.Tests.Movement
             rig.Floor();
             rig.SpawnCharacter(new Vector3(0f, 0.05f, 0f));
             yield return rig.Settle();
-            int maxJumps = rig.Component<Jumping>().MaxJumps;
 
             // A one-step tap, released while still inside the coyote window.
             yield return rig.Run(1, _ => CharacterTestRig.Jump());
             yield return rig.Run(CharacterTestRig.StepsFor(rig.MovementSetting<float>("coyoteTime")), _ => CharacterTestRig.Idle());
 
             Assert.That(rig.Grounded, Is.False, "Test setup: the character should be in the air.");
-            Assert.That(rig.Movement.jump.remaining, Is.EqualTo(maxJumps - 1), "The jump just used should stay used.");
+            Assert.That(MovementRules.GroundJumpAvailable(rig.Movement.lastStep, rig.Movement), Is.False, "The ground jump just used should stay used.");
+            Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "The air jumps should all be left.");
         }
 
         [UnityTest]
-        public IEnumerator WalkingOffLedge_KeepsCoyoteJump()
+        public IEnumerator WalkingOffLedge_KeepsTheGroundJumpForCoyoteTime()
         {
             rig.Box("Ledge", new Vector3(0f, -0.5f, -10f), new Vector3(10f, 1f, 20f));
             rig.Floor(-5f);
             rig.SpawnCharacter(new Vector3(0f, 0.05f, -0.8f));
             yield return rig.Settle();
-            int maxJumps = rig.Component<Jumping>().MaxJumps;
+            Assume.That(rig.MovementSetting<float>("coyoteTime"), Is.GreaterThan(2f * Time.fixedDeltaTime), "Test setup: the character should have coyote time.");
 
             // Walk off, then check the jumps just after leaving the ground.
             int airborneSteps = 0;
-            int jumpsShortlyAfterLeaving = -1;
+            bool groundJumpShortlyAfterLeaving = false;
+            int airJumpsShortlyAfterLeaving = -1;
             yield return rig.Run(rig.SecondsToWalk(0.8f, 0.3f), _ => CharacterTestRig.Move(Vector3.forward), _ =>
             {
                 if (rig.Grounded) { return; }
-                if (++airborneSteps == 2) { jumpsShortlyAfterLeaving = rig.Movement.jump.remaining; }
+                if (++airborneSteps != 2) { return; }
+                groundJumpShortlyAfterLeaving = MovementRules.GroundJumpAvailable(rig.Movement.lastStep, rig.Movement);
+                airJumpsShortlyAfterLeaving = rig.AirJumpsLeft;
             });
 
-            Assert.That(jumpsShortlyAfterLeaving, Is.EqualTo(maxJumps), "Walking off a ledge should keep every jump.");
+            Assert.That(groundJumpShortlyAfterLeaving, Is.True, "Just after walking off a ledge, the ground jump should still be there (coyote time).");
+            Assert.That(airJumpsShortlyAfterLeaving, Is.EqualTo(rig.AirJumpCount), "Walking off a ledge should keep every air jump.");
         }
 
         [UnityTest]
@@ -275,7 +279,7 @@ namespace MeridianMotion.Tests.Movement
             rig.SpawnCharacter(new Vector3(0f, 0.05f, 0f));
             yield return rig.Settle();
             // Use up every jump, so the buffered press can only be honoured by landing.
-            int jumps = rig.Component<Jumping>().MaxJumps;
+            int jumps = 1 + rig.AirJumpCount;
             for (int i = 0; i < jumps; i++)
             {
                 if (i > 0) { yield return rig.Run(2, _ => CharacterTestRig.Idle()); }

@@ -81,7 +81,7 @@ namespace MeridianMotion.Tests.Movement
         public IEnumerator NoJumps_NeverLeavesTheGround()
         {
             yield return Settle();
-            rig.SetMovementSetting("maxJumps", 0);
+            rig.SetJumps(new JumpHeights(rig.GroundJump.minJumpHeight, 0f));
 
             float highest = 0f;
             for (int press = 0; press < 3; press++)
@@ -99,12 +99,12 @@ namespace MeridianMotion.Tests.Movement
         public IEnumerator ManyJumps_GivesExactlyThatMany()
         {
             yield return Settle();
-            const int maxJumps = 6;
-            rig.SetMovementSetting("maxJumps", maxJumps);
+            const int airJumps = 5;
+            rig.SetAirJumpCount(airJumps);
             // Light gravity, so the character stays up through every press rather than landing and getting its jumps back.
             rig.SetMovementSetting("gravity", rig.MovementSetting<float>("gravity") * 0.05f);
 
-            const int presses = maxJumps + 3;
+            const int presses = airJumps + 4;
             for (int press = 0; press < presses; press++)
             {
                 yield return rig.Run(0.1f, i => CharacterTestRig.Jump());
@@ -113,8 +113,8 @@ namespace MeridianMotion.Tests.Movement
 
             Assert.That(rig.Grounded, Is.False, "Test setup: the character should still be in the air.");
             Assert.That(rig.Count(MovementEvents.Jumped), Is.EqualTo(1), "The first jump should be from the ground.");
-            Assert.That(rig.Count(MovementEvents.AirJumped), Is.EqualTo(maxJumps - 1), $"{presses} presses should give exactly {maxJumps} jumps.");
-            Assert.That(rig.Movement.jump.remaining, Is.EqualTo(0));
+            Assert.That(rig.Count(MovementEvents.AirJumped), Is.EqualTo(airJumps), $"{presses} presses should give exactly {airJumps} air jumps.");
+            Assert.That(rig.AirJumpsLeft, Is.EqualTo(0));
         }
 
         // ---- Gravity ----
@@ -306,7 +306,7 @@ namespace MeridianMotion.Tests.Movement
         {
             yield return Settle();
             rig.SetMovementSetting("jumpInputBuffer", 0f);
-            rig.SetMovementSetting("maxJumps", 1);
+            rig.SetAirJumpCount(0);
 
             // A jump, let go, then Jump pressed again in the air (where, with no air jumps, it can't jump) and held down
             // onto the ground: the press was made steps before it could jump, outside a buffer of 0, so it doesn't jump
@@ -330,7 +330,7 @@ namespace MeridianMotion.Tests.Movement
             rig.Floor(-5f);
             rig.SpawnCharacter(new Vector3(0f, 0.05f, -0.8f));
             rig.SetMovementSetting("coyoteTime", 0f);
-            if (rig.Component<Jumping>().MaxJumps < 2) { rig.SetMovementSetting("maxJumps", 2); }
+            if (rig.AirJumpCount < 1) { rig.SetAirJumpCount(1); }
             yield return rig.Settle();
 
             // Walk off, and press jump two steps after leaving the ground.

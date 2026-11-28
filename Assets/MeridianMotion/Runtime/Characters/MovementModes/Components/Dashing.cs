@@ -105,8 +105,10 @@ namespace MeridianMotion.Characters
             float topSpeed = dashSpeed * motor.SpeedScale;
             float dashElapsed = duration - dash.timeRemaining;
             bool jumpPressedDuringDash = Mode.HasFreshJumpPress(inputs, motor) && inputs.jump.holdDuration < dashElapsed;
-            // Not while crouched with no room to stand up for the jump (it's skipped then, so the dash would just stop).
-            bool hasJump = (step.initialGrounded || motor.jump.remaining > 0) && !motor.crouch.IsCrouched;
+            // Only with a jump to make (the ground jump, still there within coyote time of dashing off an edge, or an air
+            // jump left), and not while crouched with no room to stand up for the jump (it's skipped then, so the dash
+            // would just stop).
+            bool hasJump = MovementRules.HasJumpLeft(step, motor) && !motor.crouch.IsCrouched;
             if (jumpPressedDuringDash && hasJump)
             {
                 dash.timeRemaining = 0f;

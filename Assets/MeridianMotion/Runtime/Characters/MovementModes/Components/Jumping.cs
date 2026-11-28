@@ -1,43 +1,80 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MeridianMotion.Characters
 {
     /// <summary>
-    /// Jumping: a fresh press of Jump on the ground (or just after walking off it), or with a jump left in mid-air,
-    /// launches the character up to a height between the min jump height (a tap) and the max (held). It runs once the
-    /// character has walked and dashed (see MovementComponent.AfterLocomotion), and not while it's dashing or crouched with
-    /// no room to stand. Other abilities jump through it (a jump out of a slide: see Crouching).
+    /// How high one jump rises: the least (a tap of Jump) and the most (Jump held to the top), at the character's
+    /// authored size. Jumping's Ground Jump is one, and each of its Air Jumps another.
+    /// </summary>
+    [Serializable]
+    public struct JumpHeights
+    {
+        [Tooltip("How high (m) the character's feet rise on the shortest jump, a tap of Jump, at its authored size (it scales " +
+                 "with size). Letting go of Jump partway up cuts the rise short, but never below this")]
+        [Min(0f)] public float minJumpHeight;
+        [Tooltip("How high (m) the character's feet rise with Jump held to the top of the jump, at its authored size (it scales " +
+                 "with size). 0 turns this jump off")]
+        [Min(0f)] public float maxJumpHeight;
+
+        /// <summary>A jump rising min metres on a tap, and up to max held.</summary>
+        public JumpHeights(float min, float max)
+        {
+            minJumpHeight = min;
+            maxJumpHeight = max;
+        }
+    }
+
+    /// <summary>
+    /// Jumping: a fresh press of Jump makes the ground jump on the ground (or within Coyote Time of walking or dashing off
+    /// it, if the character hasn't jumped since), else the next of its air jumps, if it has one left, launching the
+    /// character up to a height between that jump's min jump height (a tap) and its max (held). A jump off something (a
+    /// wall, a rope, a zipline, a bounce pad, water) is the ground jump too, with its own launch: see MovementRules.JumpOff.
+    /// The air jumps come back on landing, or on catching hold of something (MovementRules.GiveBackAirMoves). It runs once
+    /// the character has walked and dashed (see MovementComponent.AfterLocomotion), and not while it's dashing or crouched
+    /// with no room to stand. Other abilities jump through it (a jump out of a slide: see Crouching).
     /// </summary>
     [Serializable]
     public class Jumping : MovementComponent
     {
-        [Tooltip("How high (m) the character's feet rise on the shortest jump, a tap of Jump, at its authored size (it scales " +
-                 "with size). Letting go of Jump partway up cuts the rise short, but never below this")]
-        [Min(0f)] [SerializeField] private float minJumpHeight = 0.63f;
-        [Tooltip("How high (m) the character's feet rise with Jump held to the top of the jump, at its authored size (it scales " +
-                 "with size). 0 turns jumping off")]
-        [Min(0f)] [SerializeField] private float maxJumpHeight = 1.81f;
-        [Tooltip("How many jumps the character can make before landing again: 1 jumps from the ground only, 2 adds a jump in mid-air")]
-        [SerializeField] private int maxJumps;
+        [Tooltip("The jump from the ground, or off a wall, rope, zipline, bounce pad or water (whose launches are their own: " +
+                 "it's used up all the same). A Max Jump Height of 0 turns jumping off")]
+        [SerializeField] private JumpHeights groundJump = new(0.63f, 1.81f);
+        [Tooltip("The jumps in mid-air, in order, after the ground jump is used or lost (by leaving the ground without jumping, " +
+                 "past Coyote Time); their number is the list's length. They come back on landing or catching hold of something. " +
+                 "One with a Max Jump Height of 0 ends them")]
+        [SerializeField] private List<JumpHeights> airJumps = new();
         [Tooltip("A jump starts if the button was pressed at most this many seconds ago, so a press just before landing still jumps. Holding the button doesn't start new jumps.")]
         [SerializeField] private float jumpInputBuffer = 0.1f;
-        [Tooltip("How long after being grounded the player can still jump as if grounded")]
+        [Tooltip("How long (s) after walking or dashing off an edge the character can still make the ground jump, as if on the " +
+                 "ground; for the ground jump only. Letting go of a wall, rope or zipline without jumping gives none")]
         [SerializeField] private float coyoteTime;
 
-        /// <summary>How long (s) after leaving the ground a jump still counts as from the ground (Coyote Time).</summary>
+        /// <summary>How long (s) after walking or dashing off an edge the ground jump can still be made (Coyote Time).</summary>
         public float CoyoteTime => coyoteTime;
-        /// <summary>How many jumps the character can make before landing again (1 = from the ground only).</summary>
-        public int MaxJumps { get => maxJumps; set => maxJumps = value; }
-        /// <summary>How high (m) the shortest jump (a tap) rises, at the character's authored size.</summary>
-        public float MinJumpHeight { get => minJumpHeight; set => minJumpHeight = value; }
-        /// <summary>How high (m) a jump held to its top rises, at the character's authored size. 0 turns jumping off.</summary>
-        public float MaxJumpHeight { get => maxJumpHeight; set => maxJumpHeight = value; }
+        /// <summary>The ground jump's heights. A Max Jump Height of 0 turns jumping off.</summary>
+        public JumpHeights GroundJump { get => groundJump; set => groundJump = value; }
+        /// <summary>The air jumps' heights, in the order they're used (never null).</summary>
+        public List<JumpHeights> AirJumps
+        {
+            get => airJumps ??= new List<JumpHeights>();
+            set => airJumps = value ?? new List<JumpHeights>();
+        }
         /// <summary>How long (s) a press of Jump counts for, after it's made.</summary>
         public float JumpInputBuffer => jumpInputBuffer;
 
         /// <summary>The events of a moment it raises (see MovementComponent.OneOffEvents): a jump from the ground (or in its coyote time), and one in the air.</summary>
         public override MovementEvents OneOffEvents => MovementEvents.Jumped | MovementEvents.AirJumped;
+
+        /// <summary>
+        /// Gives back the air jumps on the ground, every step, including while another ability has the character (a roll
+        /// or a slide on the ground gives them back as standing does).
+        /// </summary>
+        public override void AdvanceTimers(MovementStep step, StepInputs inputs, MMotionMotor motor)
+        {
+            if (step.initialGrounded) { MovementRules.GiveBackAirJumps(motor); }
+        }
 
         /// <summary>
         /// Jumps once the character has walked and dashed: not while dashing (including the dash's last step, where its
@@ -51,44 +88,44 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>
-        /// Jumps: a fresh press of Jump, on the ground (or just after walking off it: coyote time) or with a jump left in
-        /// mid-air, launches the character straight up fast enough that its feet would rise the max jump height, under
-        /// its gravity (worked out for the physics steps, so the height is exact; see LaunchSpeedFor). Held, the jump
-        /// rises all the way; let go of while rising, it's cut short, to what's left of the min jump height above where it
-        /// started (or straight to falling, if it's already past that), so a tap rises the min jump height and a press
-        /// held longer anything up to the max. Bumping a ceiling ends the rise (the collision takes its momentum).
-        /// Heights scale with the character's size, and with the square of the MMotionMotor's jump strength
-        /// modifier (a multiplier on the launch speed).
+        /// Jumps: a fresh press of Jump makes the ground jump, if it's there to make (on the ground, or within Coyote Time
+        /// of walking or dashing off it without jumping: see MovementRules.GroundJumpAvailable), else the next air jump,
+        /// if there's one left (MovementRules.TryUseAirJump). It launches the character straight up fast enough that its
+        /// feet would rise that jump's max jump height, under its gravity (worked out for the physics steps, so the
+        /// height is exact; see LaunchSpeedFor). Held, the jump rises all the way; let go of while rising, it's cut short,
+        /// to what's left of that jump's min jump height above where it started (or straight to falling, if it's already
+        /// past that), so a tap rises the min jump height and a press held longer anything up to the max. Bumping a
+        /// ceiling ends the rise (the collision takes its momentum). Heights scale with the character's size, and with
+        /// the square of the MMotionMotor's jump strength modifier (a multiplier on the launch speed).
         /// </summary>
         public void Jump(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
-            // If we're on the ground, or just walked off it (coyote time), and not already in a jump, reset the number of
-            // jumps available to us. Not if we left the ground by jumping, though: a quick tap jump would otherwise land
-            // back inside the coyote window and get its jump refunded.
-            if (!step.previousState.HasAny(CharacterState.Jumping) && (step.timeSinceGrounded <= coyoteTime)
-                && (step.initialGrounded || !motor.HasJumpedSinceGrounded))
-            {
-                MovementRules.GiveBackJumps(motor);
-            }
-
             float g = Mode.GravityAcceleration(motor);
             float heightScale = motor.HeightScale * motor.jumpSpeedMultiplier * motor.jumpSpeedMultiplier;
-            // A jump from the ground or within coyote time, rather than in mid-air (checked before the jump is used)
-            bool fromGround = step.initialGrounded || (step.timeSinceGrounded <= coyoteTime && !motor.HasJumpedSinceGrounded);
-            // Check the jump has height first, since starting one uses up a jump.
-            bool startingJump = maxJumpHeight > 0f && Mode.HasFreshJumpPress(inputs, motor) && MovementRules.TryUseJump(motor);
             Vector3 inertia = step.initialInertia;
-            if (startingJump)
+            if (Mode.HasFreshJumpPress(inputs, motor))
             {
-                motor.jump.press.Use();
-                motor.jump.startHeight = step.initialPosition.y;
-                step.events |= fromGround ? MovementEvents.Jumped : MovementEvents.AirJumped;
-                // The launch speed outright, replacing whatever the character was rising or falling at (horizontal
-                // momentum is carried into the air by the movement controller as it leaves the ground).
-                float launch = JumpSpeedFor(maxJumpHeight * heightScale, g, step.deltaTime);
-                step.velocityChange = new Vector3(step.velocityChange.x, launch - inertia.y, step.velocityChange.z);
-                step.state = (step.state | CharacterState.Jumping) & ~CharacterState.Grounded;
-                return;
+                // The ground jump if it's there (checked before it's used: using it records the jump, which ends its
+                // coyote time), else the next air jump. A quick tap jump that lands back inside the coyote window has
+                // jumped since leaving the ground, so it doesn't get the ground jump again.
+                bool fromGround = MovementRules.GroundJumpAvailable(step, motor);
+                JumpHeights heights = groundJump;
+                if (fromGround) { MovementRules.UseGroundJump(motor); }
+                bool startingJump = fromGround || MovementRules.TryUseAirJump(motor, out heights);
+                if (startingJump)
+                {
+                    JumpState jump = motor.jump;
+                    jump.press.Use();
+                    jump.startHeight = step.initialPosition.y;
+                    jump.current = heights;
+                    step.events |= fromGround ? MovementEvents.Jumped : MovementEvents.AirJumped;
+                    // The launch speed outright, replacing whatever the character was rising or falling at (horizontal
+                    // momentum is carried into the air by the movement controller as it leaves the ground).
+                    float launch = JumpSpeedFor(heights.maxJumpHeight * heightScale, g, step.deltaTime);
+                    step.velocityChange = new Vector3(step.velocityChange.x, launch - inertia.y, step.velocityChange.z);
+                    step.state = (step.state | CharacterState.Jumping) & ~CharacterState.Grounded;
+                    return;
+                }
             }
 
             // Still rising from a jump (not stopped by a ceiling): it carries on, under gravity (applied already).
@@ -98,10 +135,10 @@ namespace MeridianMotion.Characters
             step.state |= CharacterState.Jumping;
             if (inputs.jump != null && inputs.jump.held) { return; }
 
-            // Let go of: no faster than it takes to rise the rest of the min jump height. Once cut, the rise under
+            // Let go of: no faster than it takes to rise the rest of the jump's min jump height. Once cut, the rise under
             // gravity keeps to that from step to step on its own (see LaunchSpeedFor), so this changes it only once.
             float risen = step.initialPosition.y - motor.jump.startHeight;
-            float remaining = minJumpHeight * heightScale - risen;
+            float remaining = motor.jump.current.minJumpHeight * heightScale - risen;
             float cut = remaining > 0f ? JumpSpeedFor(remaining, g, step.deltaTime) : 0f;
             float rise = inertia.y + step.velocityChange.y;
             if (rise > cut)
@@ -123,18 +160,22 @@ namespace MeridianMotion.Characters
     }
 
     /// <summary>
-    /// The character's jumps: how many it has left before landing, when it last started one (and from what height, for
-    /// cutting it short), and whether the current press of Jump has started something already. Jumps off walls, ropes and
-    /// ziplines, and bounce pads, use and give back the same jumps (see MovementRules.TryUseJump and GiveBackJumps).
+    /// The character's jumps: how many air jumps it has used since landing (or catching hold of something), when it last
+    /// started a jump (which uses up the ground jump: see MMotionMotor.HasJumpedSinceGrounded), the heights of the jump
+    /// it's in and the height it started from (for cutting it short), and whether the current press of Jump has started
+    /// something already. Jumps off walls, ropes and ziplines, and bounce pads, are the ground jump (see
+    /// MovementRules.JumpOff, UseGroundJump and TryUseAirJump).
     /// </summary>
     public class JumpState
     {
-        /// <summary>How many more times the character can start a jump before landing (given back on the ground).</summary>
-        public int remaining;
+        /// <summary>How many of Jumping's Air Jumps the character has used, in order (given back on the ground).</summary>
+        public int airJumpsUsed;
         /// <summary>The step (MMotionMotor.StepIndex) the character last started a jump in (NeverTick if it never has).</summary>
         public long lastJumpTick = MMotionMotor.NeverTick;
         /// <summary>How high the character's feet were when it last started a jump (for cutting a jump short: see Jumping).</summary>
         public float startHeight;
+        /// <summary>The heights of the jump the character last started (for cutting it short: see Jumping).</summary>
+        public JumpHeights current;
         /// <summary>
         /// The press of Jump: one press starts one thing, never two (for example when a jump ends early against a ceiling
         /// while the press is still within the jump buffer), and only within Jumping's Jump Input Buffer of being made.

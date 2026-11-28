@@ -51,7 +51,7 @@ namespace MeridianMotion.Tests.Movement
         {
             rig.Floor();
             yield return SettleAndRecord(new Vector3(0f, 0.05f, 0f));
-            if (rig.Component<Jumping>().MaxJumps < 2) { Assert.Ignore("The character can't jump in mid-air."); }
+            if (rig.AirJumpCount < 1) { Assert.Ignore("The character can't jump in mid-air."); }
 
             // A tap of Jump, a step with it let go of (so the next press is a new one), then a press in mid-air: checked to
             // be in the air, so it holds however short the jump is tuned.

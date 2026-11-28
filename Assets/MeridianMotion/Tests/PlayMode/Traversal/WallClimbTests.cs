@@ -438,14 +438,15 @@ namespace MeridianMotion.Tests.Traversal
             rig.ClimbableBox("Wall", new Vector3(0f, 8f, face + 0.5f), new Vector3(10f, 16f, 1f));
             int maxAirDashes = rig.MovementSetting<int>("maxAirDashes");
             if (maxAirDashes < 1) { Assert.Ignore("The character has no air dashes."); }
-            // Never on the ground yet, and an air dash at the wall: no jumps or air dashes left.
+            // Never on the ground yet, as if its air jumps had been used, and an air dash at the wall: no jumps or air dashes left.
+            rig.Movement.jump.airJumpsUsed = rig.AirJumpCount;
             int dashesUsed = 0;
             yield return rig.Run(0.6f, step => step == 0 ? CharacterTestRig.Dash(Vector3.forward) : Up,
                 _ => dashesUsed = Mathf.Max(dashesUsed, rig.Movement.dash.airDashesUsed));
             Assert.That(dashesUsed, Is.EqualTo(1), "Test setup: the character should have used an air dash.");
             Assert.That(Climbing, Is.True, "Test setup: the character should have taken hold of the wall.");
             Assert.That(rig.Movement.dash.airDashesUsed, Is.EqualTo(0), "Taking hold of a wall should give back the character's air dashes.");
-            Assert.That(rig.Movement.jump.remaining, Is.EqualTo(rig.MaxJumps), "Taking hold of a wall should give back the character's jumps.");
+            Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "Taking hold of a wall should give back the character's air jumps.");
         }
 
         [UnityTest]

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MeridianMotion.Characters
@@ -21,15 +22,16 @@ namespace MeridianMotion.Characters
             MMotionMotor copy = simulation.Motor;
             float heightScale = copy.HeightScale * copy.jumpSpeedMultiplier * copy.jumpSpeedMultiplier;
             Jumping jumping = Get<Jumping>();
-            float maxJumpHeight = jumping != null ? jumping.MaxJumpHeight : 0f, minJumpHeight = jumping != null ? jumping.MinJumpHeight : 0f;
-            int maxJumps = jumping != null ? jumping.MaxJumps : 0;
+            JumpHeights groundJump = jumping != null ? jumping.GroundJump : default;
+            float maxJumpHeight = groundJump.maxJumpHeight, minJumpHeight = groundJump.minJumpHeight;
+            int airJumpCount = jumping != null ? jumping.AirJumps.Count : 0;
             Dashing dashing = Get<Dashing>();
             capabilities.MinJumpHeight = maxJumpHeight > 0f ? Mathf.Min(minJumpHeight, maxJumpHeight) * heightScale : float.NaN;
             capabilities.MaxJumpHeight = maxJumpHeight > 0f ? maxJumpHeight * heightScale : float.NaN;
 
-            bool canJump = maxJumpHeight > 0f && maxJumps > 0;
+            bool canJump = maxJumpHeight > 0f;
             bool canDash = dashing is { DashDuration: > 0f, MaxAirDashes: > 0 };
-            bool airJumps = canJump && maxJumps > 1;
+            bool airJumps = canJump && airJumpCount > 0;
 
             // ---- Jumps: gaps crossed at the same height ----
             if (canJump)
@@ -124,7 +126,7 @@ namespace MeridianMotion.Characters
         private float SearchDashJumpAndAirDash(MovementSimulation simulation, Jumping jumping)
         {
             StandardMovementMode single = simulation.Copy(this);
-            single.Get<Jumping>(includeDisabled: true).MaxJumps = 1;
+            single.Get<Jumping>(includeDisabled: true).AirJumps = new List<JumpHeights>();
             int coyote = Mathf.Max(0, MovementSimulation.StepsFor(jumping.CoyoteTime));
             float best = float.NaN;
             int bestAir = -1;

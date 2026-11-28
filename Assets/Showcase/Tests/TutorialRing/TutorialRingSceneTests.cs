@@ -110,7 +110,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             Assert.That(hub, Is.Not.Null);
             Assert.That(Vector3.Distance(motor.Feet, hub.Feet), Is.LessThan(1.5f), $"The player should spawn at the hub (it's at {motor.Feet}).");
             var mode = (AbilityMovementMode)motor.movementMode;
-            Assert.That(mode.Get<Jumping>().MaxJumps, Is.EqualTo(1), "The tutorial's character has one jump.");
+            Assert.That(mode.Get<Jumping>().AirJumps.Count, Is.EqualTo(0), "The tutorial's character has one jump: no air jumps.");
             Assert.That(player.GetComponent<OwnedMovementMode>(), Is.Not.Null, "It should move with its own tuned copy of the movement.");
         }
 

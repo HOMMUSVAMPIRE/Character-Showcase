@@ -168,7 +168,8 @@ namespace MeridianMotion.Tests.Abilities
             Assert.That(-velocity.x, Is.EqualTo(away).Within(0.1f * away), "A wall jump should push away from the wall.");
             Assert.That(velocity.y, Is.EqualTo(up).Within(0.1f * up), "A wall jump should launch upward.");
             Assert.That(velocity.z, Is.GreaterThan(0.5f * WallRunSpeed), "A wall jump should keep the run's speed along the wall.");
-            Assert.That(rig.Movement.jump.remaining, Is.EqualTo(rig.MaxJumps - 1), "A wall jump should give back the character's jumps, less itself.");
+            Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "A wall jump should give back the character's air jumps.");
+            Assert.That(rig.Movement.HasJumpedSinceGrounded, Is.True, "A wall jump should use the ground jump.");
             Assert.That(events.Count(e => e == MovementEvents.WallJumped), Is.EqualTo(1));
             Assert.That(events.Count(e => e == MovementEvents.WallRunEnded), Is.EqualTo(1));
         }
@@ -304,6 +305,7 @@ namespace MeridianMotion.Tests.Abilities
             yield return SetUpWall();
             int maxAirDashes = rig.MovementSetting<int>("maxAirDashes");
             if (maxAirDashes < 1) { Assert.Ignore("The character has no air dashes."); }
+            rig.Movement.jump.airJumpsUsed = rig.AirJumpCount; // As if its air jumps had been used.
             // An air dash along the wall, which carries on into a wall run once it's over.
             int dashesUsed = 0;
             yield return rig.Run(0.6f, step => step == 0 ? CharacterTestRig.Dash(Vector3.forward) : CharacterTestRig.Move(Vector3.forward),
@@ -311,7 +313,7 @@ namespace MeridianMotion.Tests.Abilities
             Assert.That(dashesUsed, Is.EqualTo(1), "Test setup: the character should have used an air dash.");
             Assert.That(WallRunning, Is.True, "Test setup: the character should be wall-running.");
             Assert.That(rig.Movement.dash.airDashesUsed, Is.EqualTo(0), "A wall run should give back the character's air dashes.");
-            Assert.That(rig.Movement.jump.remaining, Is.EqualTo(rig.MaxJumps), "A wall run should give back the character's jumps.");
+            Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "A wall run should give back the character's air jumps.");
 
             // Dropping off the wall, the character can dash again in mid-air.
             yield return rig.Run(1, _ => CharacterTestRig.Crouch(Vector3.forward));

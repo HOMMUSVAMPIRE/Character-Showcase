@@ -52,7 +52,7 @@ namespace MeridianMotion.Tests.Movement
                 "The character's jump should carry it as far as its capabilities say.");
             Assert.That(Capabilities.StepHeight, Is.EqualTo(rig.StepHeight).Within(1e-4f));
             Assert.That(Capabilities.StandHeight, Is.EqualTo(rig.StandingHeight).Within(1e-4f));
-            Assert.That(Capabilities.MaxJumpHeight, Is.EqualTo(rig.MovementSetting<float>("maxJumpHeight") * rig.Movement.HeightScale).Within(1e-4f));
+            Assert.That(Capabilities.MaxJumpHeight, Is.EqualTo(rig.GroundJump.maxJumpHeight * rig.Movement.HeightScale).Within(1e-4f));
         }
 
         [UnityTest]
@@ -63,17 +63,18 @@ namespace MeridianMotion.Tests.Movement
             Assert.That(Capabilities, Is.SameAs(first), "Asked again with nothing changed, it shouldn't measure again.");
 
             // No jumps: the same tuning WhatsTurnedOff_IsLeftOut measures, so the two share one measurement.
-            int jumps = rig.MovementSetting<int>("maxJumps");
-            rig.SetMovementSetting("maxJumps", 0);
+            JumpHeights ground = rig.GroundJump;
+            JumpHeights[] air = rig.Component<Jumping>().AirJumps.ToArray();
+            rig.SetJumps(new JumpHeights(ground.minJumpHeight, 0f));
             MovementCapabilities withoutJumps = Capabilities;
             Assert.That(withoutJumps, Is.Not.SameAs(first), "A change of tuning should be measured.");
-            rig.SetMovementSetting("maxJumps", jumps);
+            rig.SetJumps(ground, air);
             Assert.That(Capabilities, Is.SameAs(first), "Tuned back as it was, it should share the measurement made then.");
 
             // Even a tiny change of size counts. Made without jumps, which a measurement then skips (see
             // StandardMovementMode.MeasureCapabilities: the jumps and climbs are most of its cost), so the size's new
             // measurement is a quick one; the change is still only of size, from the measurement without jumps.
-            rig.SetMovementSetting("maxJumps", 0);
+            rig.SetJumps(new JumpHeights(ground.minJumpHeight, 0f));
             Assume.That(Capabilities, Is.SameAs(withoutJumps), "Test setup: tuned without jumps again, it should share that measurement.");
             rig.Controller.SetScale(new Vector3(1.002f, 1.002f, 1.002f), immediately: true);
             Assert.That(Capabilities, Is.Not.SameAs(withoutJumps), "A change of size should be measured.");
@@ -86,12 +87,12 @@ namespace MeridianMotion.Tests.Movement
             // Measured twice: only what it compares (a sprint jump, a jump to a ledge), so without the air jumps and air
             // dashes, whose timings are searched for, or sliding and wall-running, which are measured on their own.
             // None of those changes a sprint jump across a floor or a jump to a ledge.
-            rig.SetMovementSetting("maxJumps", 1);
+            rig.SetAirJumpCount(0);
             rig.SetMovementSetting("maxAirDashes", 0);
             rig.SetMovementSetting("slideMaxDuration", 0f);
             rig.SetMovementSetting("wallRunMaxDuration", 0f);
             float jump = Reach("sprint jump"), ledge = Reach("jump to the ledge");
-            rig.SetMovementSetting("maxJumpHeight", rig.MovementSetting<float>("maxJumpHeight") + 1f);
+            rig.SetJumps(new JumpHeights(rig.GroundJump.minJumpHeight, rig.GroundJump.maxJumpHeight + 1f));
             Assert.That(Reach("sprint jump"), Is.GreaterThan(jump + 0.2f), "A higher jump should carry the character further.");
             Assert.That(Reach("jump to the ledge"), Is.EqualTo(ledge + 1f).Within(0.05f), "A jump 1 m higher should reach a ledge 1 m higher.");
         }
@@ -119,7 +120,7 @@ namespace MeridianMotion.Tests.Movement
         /// </summary>
         private void WithAnAirJump_WithoutSlidingOrWallRunning()
         {
-            rig.SetMovementSetting("maxJumps", 2);
+            rig.SetAirJumpCount(1);
             rig.SetMovementSetting("slideMaxDuration", 0f);
             rig.SetMovementSetting("wallRunMaxDuration", 0f);
         }
@@ -129,10 +130,12 @@ namespace MeridianMotion.Tests.Movement
         {
             yield return OnALongFloor();
             // Without jumps first (the tuning AMeasurement_IsShared… measures too, so they share it).
-            rig.SetMovementSetting("maxJumps", 0);
+            JumpHeights ground = rig.GroundJump;
+            rig.SetJumps(new JumpHeights(ground.minJumpHeight, 0f));
             Assert.That(Capabilities.Jumps, Is.Empty, "Without jumps, nothing is jumped across.");
             Assert.That(Capabilities.Climbs.Select(c => c.Name), Is.EqualTo(new[] { "step up" }), "Without jumps, only steps are climbed.");
             // Then with jumps back, so it's wall-running off, not the jumps, that leaves out the wall run.
+            rig.SetJumps(ground);
             WithAnAirJump_WithoutSlidingOrWallRunning();
             Assume.That(Capabilities.Jumps, Is.Not.Empty, "Test setup: the character should jump again.");
             Assert.That(float.IsNaN(Capabilities.SlideLength), Is.True, "With sliding off, there's no slide length.");
@@ -226,9 +229,9 @@ namespace MeridianMotion.Tests.Movement
         public IEnumerator TheDashJumpAndAirDash_UsesNoAirJump()
         {
             yield return OnALongFloor();
-            Assume.That(rig.MovementSetting<int>("maxJumps"), Is.GreaterThan(1), "the default character has air jumps");
+            Assume.That(rig.AirJumpCount, Is.GreaterThan(0), "the default character has air jumps");
             float withAirJumps = Reach("dash, jump and air dash");
-            rig.SetMovementSetting("maxJumps", 1);
+            rig.SetAirJumpCount(0);
             Assert.That(Reach("dash, jump and air dash"), Is.EqualTo(withAirJumps).Within(1e-4f));
         }
 }

@@ -41,12 +41,12 @@ namespace MeridianMotion.Tests.Movement
             yield return rig.Run(1, _ => CharacterTestRig.Dash(Vector3.forward));
             yield return rig.RunUntil(() => !rig.Dashing, _ => CharacterTestRig.Idle(), timeoutSeconds: 2f);
             Assume.That(rig.Movement.dash.airDashesUsed, Is.GreaterThan(0), "Test setup: the character should have used an air dash.");
-            rig.Movement.jump.remaining = 0;
+            rig.Movement.jump.airJumpsUsed = rig.AirJumpCount;
 
             yield return RespawnAndSettle();
 
             Assert.That(rig.Movement.dash.airDashesUsed, Is.EqualTo(0), "Respawned on the ground, the air dashes should be back.");
-            Assert.That(rig.Movement.jump.remaining, Is.EqualTo(rig.MaxJumps), "Respawned on the ground, the jumps should be back.");
+            Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "Respawned on the ground, the air jumps should be back.");
             AssertStandingStillAtThePoint();
         }
 

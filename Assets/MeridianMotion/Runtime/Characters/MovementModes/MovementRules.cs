@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MeridianMotion.Characters
@@ -83,42 +84,88 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>
-        /// How many jumps the character gets before landing again: its movement mode's Jumping's Max Jumps, or none if it
-        /// has no Jumping turned on.
+        /// The character's movement mode's Jumping, if it's turned on and its Ground Jump has height (a Max Jump Height of
+        /// 0 turns jumping off, the air jumps with it); else null.
         /// </summary>
-        public static int MaxJumps(MMotionMotor motor) =>
-            motor.movementMode is AbilityMovementMode mode && mode.Get<Jumping>() is { } jumping ? jumping.MaxJumps : 0;
-
-        /// <summary>Gives back all of the character's jumps (see MaxJumps), as touching the ground does.</summary>
-        public static void GiveBackJumps(MMotionMotor motor) => motor.jump.remaining = MaxJumps(motor);
+        private static Jumping JumpingOf(MMotionMotor motor) =>
+            motor.movementMode is AbilityMovementMode mode && mode.Get<Jumping>() is { GroundJump: { maxJumpHeight: > 0f } } jumping
+                ? jumping : null;
 
         /// <summary>
-        /// Uses up one of the character's jumps, if it has one left, returning whether it did (and noting when, for
-        /// MMotionMotor.HasJumpedSinceGrounded). Jumps off walls, ropes and ziplines use one up too.
+        /// Whether the character can make its ground jump this step: it has jumping (see JumpingOf), and it's on the
+        /// ground, or it left the ground less than Coyote Time ago (by walking or dashing off an edge) and hasn't jumped
+        /// since (MMotionMotor.HasJumpedSinceGrounded). A jump off something (a wall, a rope, a zipline, a bounce pad,
+        /// water) records the jump (see JumpOff), and letting go of something without jumping gives no coyote time (the
+        /// time since grounded runs on from the ground, not from letting go), so neither leaves a ground jump.
         /// </summary>
-        public static bool TryUseJump(MMotionMotor motor)
+        public static bool GroundJumpAvailable(MovementStep step, MMotionMotor motor)
         {
+            Jumping jumping = JumpingOf(motor);
+            if (jumping == null) { return false; }
+            return step.initialGrounded || (step.timeSinceGrounded <= jumping.CoyoteTime && !motor.HasJumpedSinceGrounded);
+        }
+
+        /// <summary>
+        /// Uses up the ground jump: notes the step the jump started in, so it's not available again until the character
+        /// is back on the ground (see MMotionMotor.HasJumpedSinceGrounded). Jumps off walls, ropes and ziplines, bounce
+        /// pads and water use it up too, whatever their launch.
+        /// </summary>
+        public static void UseGroundJump(MMotionMotor motor) => motor.jump.lastJumpTick = motor.StepIndex;
+
+        /// <summary>
+        /// Uses up the next of the character's air jumps (Jumping's Air Jumps, in order), if it has one left with height,
+        /// giving its heights and returning whether it did (and noting when, as UseGroundJump does). False without
+        /// jumping (see JumpingOf), with none left, or if the next one's Max Jump Height is 0 (which ends the air jumps).
+        /// </summary>
+        public static bool TryUseAirJump(MMotionMotor motor, out JumpHeights heights)
+        {
+            heights = default;
+            if (AirJumpsLeft(motor) <= 0) { return false; }
             JumpState jump = motor.jump;
-            if (jump.remaining <= 0) { return false; }
-            jump.remaining--;
+            heights = JumpingOf(motor).AirJumps[jump.airJumpsUsed];
+            jump.airJumpsUsed++;
             jump.lastJumpTick = motor.StepIndex;
             return true;
         }
 
         /// <summary>
-        /// Jumps the character off whatever was holding it (a rope, a zipline, a wall): uses up the press of Jump, gives
-        /// back its jumps less the one this uses (unless givesBackJumps is false), and launches it at the given velocity,
-        /// outright, with no walking on top, raising the given event (Jumped, or WallJumped).
+        /// How many air jumps the character has left before landing: those after the ones used, up to the first with a Max
+        /// Jump Height of 0 (which ends them). None without jumping (see JumpingOf).
+        /// </summary>
+        public static int AirJumpsLeft(MMotionMotor motor)
+        {
+            Jumping jumping = JumpingOf(motor);
+            if (jumping == null) { return 0; }
+            List<JumpHeights> airJumps = jumping.AirJumps;
+            int left = 0;
+            for (int i = Mathf.Max(0, motor.jump.airJumpsUsed); i < airJumps.Count && airJumps[i].maxJumpHeight > 0f; i++) { left++; }
+            return left;
+        }
+
+        /// <summary>Gives back all of the character's air jumps, as touching the ground does.</summary>
+        public static void GiveBackAirJumps(MMotionMotor motor) => motor.jump.airJumpsUsed = 0;
+
+        /// <summary>
+        /// Whether the character has a jump to make: the ground jump (see GroundJumpAvailable), or an air jump left. For
+        /// an ability that hands a press of Jump to Jumping (Dashing's jump out of a dash).
+        /// </summary>
+        public static bool HasJumpLeft(MovementStep step, MMotionMotor motor) =>
+            GroundJumpAvailable(step, motor) || AirJumpsLeft(motor) > 0;
+
+        /// <summary>
+        /// Jumps the character off whatever was holding it (a rope, a zipline, a wall, water): uses up the press of Jump,
+        /// gives back its air jumps (unless givesBackJumps is false), and uses up the ground jump, which this is (always,
+        /// even giving nothing back: a kick off the same wall again still records the jump, or the wall jump's restart of
+        /// the time since grounded, StartWallJumpSteeringRecovery, would hand it a ground jump in coyote time). Then
+        /// launches it at the given velocity, outright, with no walking on top, raising the given event (Jumped, or
+        /// WallJumped).
         /// </summary>
         public static void JumpOff(MovementStep step, MMotionMotor motor, Vector3 velocity,
             MovementEvents jumpEvent, bool givesBackJumps = true)
         {
             motor.jump.press.Use();
-            if (givesBackJumps)
-            {
-                GiveBackJumps(motor);
-                TryUseJump(motor);
-            }
+            if (givesBackJumps) { GiveBackAirJumps(motor); }
+            UseGroundJump(motor);
             step.velocityOverride = velocity;
             step.directMovementVector = Vector3.zero;
             step.events |= jumpEvent;
@@ -140,13 +187,13 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>
-        /// Gives back the character's jumps and air dashes, as touching the ground does. For the abilities that count as
+        /// Gives back the character's air jumps and air dashes, as touching the ground does. For the abilities that count as
         /// touching it (starting a wall run, taking hold of a climbable surface, a ledge, a rope or a zipline, vaulting), and
         /// for a kick off a wall slid down that gives them back (off a different wall from the last one jumped off).
         /// </summary>
         public static void GiveBackAirMoves(MMotionMotor motor)
         {
-            GiveBackJumps(motor);
+            GiveBackAirJumps(motor);
             motor.dash.airDashesUsed = 0;
         }
 

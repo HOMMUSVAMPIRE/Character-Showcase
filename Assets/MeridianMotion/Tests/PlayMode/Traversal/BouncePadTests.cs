@@ -115,7 +115,8 @@ namespace MeridianMotion.Tests.Traversal
             yield return SetUpPad(4f);
             yield return rig.RunUntil(() => rig.Count(MovementEvents.Bounced) > 0, _ => CharacterTestRig.Idle(), timeoutSeconds: 3f);
             Assert.That(rig.Count(MovementEvents.Bounced) > 0, Is.True, "Test setup: the character should have bounced.");
-            Assert.That(rig.Movement.jump.remaining, Is.EqualTo(Mathf.Max(0, rig.Component<Jumping>().MaxJumps - 1)), "The bounce should use the ground jump and leave the air jumps.");
+            Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "The bounce should leave the air jumps.");
+            Assert.That(rig.Movement.HasJumpedSinceGrounded, Is.True, "The bounce should use the ground jump.");
         }
 
         [UnityTest]
