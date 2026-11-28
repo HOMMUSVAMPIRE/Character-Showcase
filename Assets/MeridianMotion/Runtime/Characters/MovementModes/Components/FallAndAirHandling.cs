@@ -59,8 +59,9 @@ namespace MeridianMotion.Characters
         {
             // How much gravity do we apply
             // The coyote gravity curve only applies after walking off the ground. After a jump, gravity is at full
-            // strength, so a jump ended early (a short tap, or bumping a ceiling) doesn't float at its peak.
-            float airGravity = motor.HasJumpedSinceGrounded ? 1f : coyoteTimeGravityCurve.Evaluate(step.timeSinceGrounded);
+            // strength, so a jump ended early (a short tap, or bumping a ceiling) doesn't float at its peak; only a jump
+            // held through its peak may hang there, under its Apex Hang Gravity's share (see Jumping.UpdateApexHang).
+            float airGravity = motor.HasJumpedSinceGrounded ? MovementRules.ApexHangGravity(motor) : coyoteTimeGravityCurve.Evaluate(step.timeSinceGrounded);
             // Gravity scales with the character's size as accelerations do (see MMotionMotor.AccelerationScale).
             float g = gravity * motor.AccelerationScale * (step.initialGrounded ? 0.5f : airGravity);
             // Apply gravity to the character

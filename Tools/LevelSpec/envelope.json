@@ -8,12 +8,12 @@
   "minJumpHeight": 0.5,
   "maxJumpHeight": 2,
   "jumps": [
-    {"distance": 3.3, "move": "jump"},
-    {"distance": 6.6, "move": "sprint jump"},
-    {"distance": 11.97, "move": "sprint jump and air dash"},
-    {"distance": 12.8, "move": "double jump"},
-    {"distance": 15.59, "move": "dash, jump and air dash"},
-    {"distance": 18.37, "move": "double jump and air dash"}
+    {"distance": 3.9, "move": "jump"},
+    {"distance": 7.8, "move": "sprint jump"},
+    {"distance": 13.17, "move": "sprint jump and air dash"},
+    {"distance": 15.6, "move": "double jump"},
+    {"distance": 17.29, "move": "dash, jump and air dash"},
+    {"distance": 20.97, "move": "double jump and air dash"}
   ],
   "climbs": [
     {"height": 0.35, "move": "step up"},

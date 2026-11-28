@@ -17,12 +17,29 @@ namespace MeridianMotion.Characters
         [Tooltip("How high (m) the character's feet rise with Jump held to the top of the jump, at its authored size (it scales " +
                  "with size). 0 on the Ground Jump turns jumping off (the air jumps with it); 0 on an air jump ends the air jumps there")]
         [Min(0f)] public float maxJumpHeight;
+        [Tooltip("The most time (s) this jump hangs at its peak, if Jump is still held as it starts to come down: falling " +
+                 "under only Apex Hang Gravity's share of gravity, for a little more air time. Letting go of Jump, landing, or " +
+                 "anything else taking the character (a dash, a wall run, a ledge) ends it sooner. It starts only once the " +
+                 "jump stops rising, so the jump's height is unchanged. At the character's authored size (it scales with size, " +
+                 "as other durations do). 0 for no hang")]
+        [Min(0f)] public float apexHangTime;
+        [Tooltip("The share of gravity the character falls under while this jump hangs at its peak (see Apex Hang Time): 0 " +
+                 "hovers, 1 is full gravity (no hang at all)")]
+        [Range(0f, 1f)] public float apexHangGravity;
 
-        /// <summary>A jump rising min metres on a tap, and up to max held.</summary>
-        public JumpHeights(float min, float max)
+        /// <summary>A jump rising min metres on a tap, and up to max held, with no hang at its peak.</summary>
+        public JumpHeights(float min, float max) : this(min, max, 0f, 0f) { }
+
+        /// <summary>
+        /// A jump rising min metres on a tap, and up to max held, that hangs at its peak for up to hangTime seconds under
+        /// hangGravity's share of gravity while Jump is held.
+        /// </summary>
+        public JumpHeights(float min, float max, float hangTime, float hangGravity)
         {
             minJumpHeight = min;
             maxJumpHeight = max;
+            apexHangTime = hangTime;
+            apexHangGravity = hangGravity;
         }
     }
 
@@ -33,7 +50,8 @@ namespace MeridianMotion.Characters
     /// wall, a rope, a zipline, a bounce pad, water) is the ground jump too, with its own launch: see MovementRules.JumpOff.
     /// The air jumps come back on landing, or on catching hold of something (MovementRules.GiveBackAirMoves). It runs once
     /// the character has walked and dashed (see MovementComponent.AfterLocomotion), and not while it's dashing or crouched
-    /// with no room to stand. Other abilities jump through it (a jump out of a slide: see Crouching).
+    /// with no room to stand. Other abilities jump through it (a jump out of a slide: see Crouching). A jump it starts can
+    /// hang at its peak while Jump is held (that jump's Apex Hang Time and Apex Hang Gravity: see UpdateApexHang).
     /// </summary>
     [Serializable]
     public class Jumping : MovementComponent
@@ -74,6 +92,37 @@ namespace MeridianMotion.Characters
         public override void AdvanceTimers(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
             if (step.initialGrounded) { MovementRules.GiveBackAirJumps(motor); }
+            UpdateApexHang(step, inputs, motor);
+        }
+
+        /// <summary>
+        /// Starts, carries on or ends the hang at the peak of a jump this started (see JumpState.apexHangReady), before
+        /// gravity acts (Fall &amp; Air Handling asks MovementRules.ApexHangGravity). It starts on the first step the
+        /// character isn't rising (its vertical momentum no more than 0) with Jump still held, so the jump's height, which
+        /// its launch speed is solved for under full gravity, is unchanged: the hang adds only air time. It ends, for good
+        /// until the next jump, once the jump's Apex Hang Time has passed, or Jump is let go, the character lands, bumps a
+        /// ceiling (as a jump ended early doesn't float: see Fall &amp; Air Handling), or another ability has it (a dash, a
+        /// wall run, a ledge). Run every step, whatever has the character, so an ability that took it ends the hang.
+        /// </summary>
+        private void UpdateApexHang(MovementStep step, StepInputs inputs, MMotionMotor motor)
+        {
+            JumpState jump = motor.jump;
+            if (!jump.apexHangReady && !jump.IsApexHanging) { return; }
+            bool held = inputs.jump != null && inputs.jump.held;
+            if (!held || step.initialGrounded || step.previousCollisions.HasFlag(CollisionFlags.Above) || Mode.AbilityInProgress(motor))
+            {
+                jump.EndApexHang();
+                return;
+            }
+            if (jump.apexHangReady)
+            {
+                // Still rising: not yet.
+                if (step.initialInertia.y > 0f) { return; }
+                jump.apexHangReady = false;
+                jump.apexHangStartTick = motor.StepIndex;
+            }
+            float hangTime = jump.current.apexHangTime * motor.DurationScale;
+            if (MovementRules.HasElapsed(motor.SecondsSince(jump.apexHangStartTick), hangTime, step.deltaTime)) { jump.EndApexHang(); }
         }
 
         /// <summary>
@@ -118,6 +167,10 @@ namespace MeridianMotion.Characters
                     jump.press.Use();
                     jump.startHeight = step.initialPosition.y;
                     jump.current = heights;
+                    // This jump may hang at its peak (see UpdateApexHang), unlike one off a wall, rope or bounce pad
+                    // (MovementRules.JumpOff), which ends any hang.
+                    jump.EndApexHang();
+                    jump.apexHangReady = heights.apexHangTime > 0f;
                     step.events |= fromGround ? MovementEvents.Jumped : MovementEvents.AirJumped;
                     // The launch speed outright, replacing whatever the character was rising or falling at (horizontal
                     // momentum is carried into the air by the movement controller as it leaves the ground).
@@ -162,9 +215,9 @@ namespace MeridianMotion.Characters
     /// <summary>
     /// The character's jumps: how many air jumps it has used since landing (or catching hold of something), when it last
     /// started a jump (which uses up the ground jump: see MMotionMotor.HasJumpedSinceGrounded), the heights of the jump
-    /// it's in and the height it started from (for cutting it short), and whether the current press of Jump has started
-    /// something already. Jumps off walls, ropes and ziplines, and bounce pads, are the ground jump (see
-    /// MovementRules.JumpOff, UseGroundJump and TryUseAirJump).
+    /// it's in and the height it started from (for cutting it short), its hang at the peak (see Jumping.UpdateApexHang),
+    /// and whether the current press of Jump has started something already. Jumps off walls, ropes and ziplines, and
+    /// bounce pads, are the ground jump (see MovementRules.JumpOff, UseGroundJump and TryUseAirJump).
     /// </summary>
     public class JumpState
     {
@@ -176,6 +229,23 @@ namespace MeridianMotion.Characters
         public float startHeight;
         /// <summary>The heights of the jump the character last started (for cutting it short: see Jumping).</summary>
         public JumpHeights current;
+        /// <summary>
+        /// Whether the jump the character is in may still hang at its peak: Jumping started it, with an Apex Hang Time,
+        /// and it hasn't reached its peak (or ended the hang) yet. A jump off something (MovementRules.JumpOff) never may.
+        /// </summary>
+        public bool apexHangReady;
+        /// <summary>The step (MMotionMotor.StepIndex) the hang at the jump's peak started in; NeverTick while it isn't hanging.</summary>
+        public long apexHangStartTick = MMotionMotor.NeverTick;
+
+        /// <summary>Whether the character is hanging at the peak of its jump (see Jumping.UpdateApexHang).</summary>
+        public bool IsApexHanging => apexHangStartTick != MMotionMotor.NeverTick;
+
+        /// <summary>Ends the hang at the jump's peak, or its chance of one: it won't start again until the next jump.</summary>
+        public void EndApexHang()
+        {
+            apexHangReady = false;
+            apexHangStartTick = MMotionMotor.NeverTick;
+        }
         /// <summary>
         /// The press of Jump: one press starts one thing, never two (for example when a jump ends early against a ceiling
         /// while the press is still within the jump buffer), and only within Jumping's Jump Input Buffer of being made.

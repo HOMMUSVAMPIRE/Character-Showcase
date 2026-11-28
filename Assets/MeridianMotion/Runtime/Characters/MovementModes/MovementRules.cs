@@ -5,8 +5,8 @@ namespace MeridianMotion.Characters
 {
     /// <summary>
     /// Small pieces of movement maths and rules shared by movement modes and their components (see MovementComponent):
-    /// the only settings read are Jumping's (Coyote Time, Ground Jump and Air Jumps), through the character's movement mode;
-    /// what it changes is the character's own state (on its MMotionMotor).
+    /// the only settings read are Jumping's (Coyote Time, Ground Jump and Air Jumps, and their hangs at the peak), through
+    /// the character's movement mode; what it changes is the character's own state (on its MMotionMotor).
     /// </summary>
     public static class MovementRules
     {
@@ -143,6 +143,18 @@ namespace MeridianMotion.Characters
             return left;
         }
 
+        /// <summary>
+        /// The share of gravity the character falls under this step for its jump's hang at the peak: the jump's Apex Hang
+        /// Gravity while it hangs (see Jumping.UpdateApexHang, which starts and ends it), else 1 (full gravity). Also 1
+        /// without jumping (see JumpingOf), so a hang never outlives Jumping being turned off.
+        /// </summary>
+        public static float ApexHangGravity(MMotionMotor motor)
+        {
+            JumpState jump = motor.jump;
+            if (!jump.IsApexHanging || JumpingOf(motor) == null) { return 1f; }
+            return Mathf.Clamp01(jump.current.apexHangGravity);
+        }
+
         /// <summary>Gives back all of the character's air jumps, as touching the ground does.</summary>
         public static void GiveBackAirJumps(MMotionMotor motor) => motor.jump.airJumpsUsed = 0;
 
@@ -165,6 +177,8 @@ namespace MeridianMotion.Characters
             MovementEvents jumpEvent, bool givesBackJumps = true)
         {
             motor.jump.press.Use();
+            // A jump off something never hangs at its peak (only Jumping's own do: see Jumping.UpdateApexHang).
+            motor.jump.EndApexHang();
             if (givesBackJumps) { GiveBackAirJumps(motor); }
             UseGroundJump(motor);
             step.velocityOverride = velocity;

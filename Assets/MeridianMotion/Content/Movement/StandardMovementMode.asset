@@ -242,9 +242,13 @@ MonoBehaviour:
         groundJump:
           minJumpHeight: 0.5
           maxJumpHeight: 2
+          apexHangTime: 0.125
+          apexHangGravity: 0
         airJumps:
         - minJumpHeight: 0.5
           maxJumpHeight: 2
+          apexHangTime: 0.125
+          apexHangGravity: 0
         jumpInputBuffer: 0.1
         coyoteTime: 0.1
     - rid: 5929479656689369088
