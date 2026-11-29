@@ -54,13 +54,7 @@ namespace MeridianMotion.Showcase.Grass.EditorTools
         /// The command line's way in: <c>-executeMethod MeridianMotion.Showcase.Grass.EditorTools.GrassBenchmark.MeasureFromCommandLine</c>,
         /// with <c>-scene [path]</c> for one level only, and <c>-style [path]</c> for every level's grass in that style.
         /// </summary>
-        public static void MeasureFromCommandLine()
-        {
-            int code = 0;
-            try { Measure(); }
-            catch (Exception e) { Debug.LogException(e); code = 1; }
-            EditorApplication.Exit(code);
-        }
+        public static void MeasureFromCommandLine() => MeridianMotion.EditorTools.CommandLine.Run(() => { Measure(); });
 
         /// <summary>Measures every level in Scenes, and writes the report: its path.</summary>
         public static string Measure()

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -6,10 +7,10 @@ using UnityEngine;
 namespace MeridianMotion.EditorTools
 {
     /// <summary>
-    /// For the tools run with -executeMethod: reading their arguments, and finishing the run. Each editor assembly has its
-    /// own (this one's tools can't reference the other's).
+    /// For the tools run with -executeMethod: reading their arguments, running the tool, and finishing the run. Every
+    /// editor assembly that references this one uses it; the level builders, which can't, have a copy of their own.
     /// </summary>
-    internal static class CommandLine
+    public static class CommandLine
     {
         /// <summary>The value given after name on Unity's command line (-scene [path], say), or null if it isn't there.</summary>
         public static string Argument(string name)
@@ -17,6 +18,15 @@ namespace MeridianMotion.EditorTools
             string[] args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, name);
             return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
+
+        /// <summary>Every value given after name on Unity's command line (each -scene [path], say), in order.</summary>
+        public static List<string> All(string name)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            var values = new List<string>();
+            for (int i = 0; i < args.Length - 1; i++) { if (args[i] == name) { values.Add(args[i + 1]); } }
+            return values;
         }
 
         /// <summary>Whether name (-force, say) is on Unity's command line.</summary>
@@ -31,5 +41,24 @@ namespace MeridianMotion.EditorTools
         {
             if (Application.isBatchMode) { EditorApplication.Exit(succeeded ? 0 : 1); }
         }
+
+        /// <summary>
+        /// Runs a command-line tool (its work returning whether it went well), logging what it throws as a failure, then
+        /// Finish: what an -executeMethod entry point does.
+        /// </summary>
+        public static void Run(Func<bool> work)
+        {
+            bool succeeded;
+            try { succeeded = work(); }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                succeeded = false;
+            }
+            Finish(succeeded);
+        }
+
+        /// <summary>Runs a command-line tool that succeeds unless it throws (see Run).</summary>
+        public static void Run(Action work) => Run(() => { work(); return true; });
     }
 }

@@ -93,15 +93,9 @@ namespace MeridianMotion.Showcase.HUD
         /// <summary>Shows the minimap over the level's map (once; none without a map, a prefab or a UI Manager).</summary>
         public void ShowMinimap(LevelMap map)
         {
-            if (Minimap != null || map == null || map.Picture == null || minimapPrefab == null) { return; }
-            if (UIManager.instance == null || UIManager.instance.defaultCanvas == null) { return; }
-            Minimap = Instantiate(minimapPrefab, UIManager.instance.defaultCanvas, false);
-            if (Minimap.transform is RectTransform rect)
-            {
-                rect.anchorMin = rect.anchorMax = rect.pivot = minimapAnchor;
-                rect.anchoredPosition = minimapOffset;
-            }
-            Minimap.Source = new LevelMapSource(map);
+            if (Minimap != null || map == null || map.Picture == null) { return; }
+            Minimap = UIUtility.PlaceOnDefaultCanvas(minimapPrefab, minimapAnchor, minimapOffset);
+            if (Minimap != null) { Minimap.Source = new LevelMapSource(map); }
         }
 
         // The compass, made on the default canvas the first time there's a camera to read, turned to the main camera's heading.
@@ -109,16 +103,8 @@ namespace MeridianMotion.Showcase.HUD
         {
             Camera main = Camera.main;
             if (compassPrefab == null || main == null) { return; }
-            if (Compass == null)
-            {
-                if (UIManager.instance.defaultCanvas == null) { return; }
-                Compass = Instantiate(compassPrefab, UIManager.instance.defaultCanvas, false);
-                if (Compass.transform is RectTransform rect)
-                {
-                    rect.anchorMin = rect.anchorMax = rect.pivot = compassAnchor;
-                    rect.anchoredPosition = compassOffset;
-                }
-            }
+            if (Compass == null) { Compass = UIUtility.PlaceOnDefaultCanvas(compassPrefab, compassAnchor, compassOffset); }
+            if (Compass == null) { return; }
             float heading = UICompass.HeadingOf(main.transform.forward);
             if (!Mathf.Approximately(heading, Compass.Heading)) { Compass.Heading = heading; }
         }

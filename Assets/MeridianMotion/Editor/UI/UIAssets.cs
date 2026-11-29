@@ -127,17 +127,7 @@ namespace MeridianMotion.UI.EditorTools
         public static void CreateFromMenu() => Create();
 
         /// <summary>For -executeMethod: Create (Rebuild UI Assets, given -rebuild), then exits (code 1 if it couldn't).</summary>
-        public static void CreateFromCommandLine()
-        {
-            bool made;
-            try { made = Create(Array.IndexOf(Environment.GetCommandLineArgs(), "-rebuild") >= 0); }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                made = false;
-            }
-            if (Application.isBatchMode) { EditorApplication.Exit(made ? 0 : 1); }
-        }
+        public static void CreateFromCommandLine() => CommandLine.Run(() => Create(CommandLine.Has("-rebuild")));
 
         /// <summary>
         /// Makes whichever of the UI's prefabs are missing (see the class), or, rebuilding, remakes every one but the UI
@@ -281,10 +271,18 @@ namespace MeridianMotion.UI.EditorTools
 
         // The prefab at path, made with make (then saved and the scene's copy destroyed) if there's none; rebuilding, the
         // one there remade in place (ReplaceContents), so its GUID and root's file ID stay.
-        private static GameObject PrefabAt(string path, Func<GameObject> make, bool rebuildable = true)
+        private static GameObject PrefabAt(string path, Func<GameObject> make, bool rebuildable = true) =>
+            MakeOrRebuildPrefab(path, make, rebuilding && rebuildable);
+
+        /// <summary>
+        /// The prefab at path, made with make (then saved, and what make made destroyed) where there's none; with rebuild,
+        /// the one there remade in place (ReplaceContents), so its GUID and root's file ID stay and what refers to it keeps
+        /// working. What Create UI Assets does for each of its prefabs, for other asset makers to do the same.
+        /// </summary>
+        public static GameObject MakeOrRebuildPrefab(string path, Func<GameObject> make, bool rebuild)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if (prefab != null && !(rebuilding && rebuildable)) { return prefab; }
+            if (prefab != null && !rebuild) { return prefab; }
             AssetFolders.Ensure(System.IO.Path.GetDirectoryName(path)?.Replace('\\', '/'));
             GameObject made = make();
             try

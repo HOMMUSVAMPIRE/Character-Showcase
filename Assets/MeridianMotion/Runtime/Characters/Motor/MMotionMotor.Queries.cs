@@ -75,7 +75,18 @@ namespace MeridianMotion.Characters
         /// An object's physics pose (its Rigidbody's, if it has one, rather than its possibly interpolated transform), for
         /// following things that move, such as a ledge on a moving platform.
         /// </summary>
-        public static void GetPhysicsPose(Transform target, out Vector3 position, out Quaternion rotation) =>
-            GetGroundPose(target, out position, out rotation);
+        public static void GetPhysicsPose(Transform target, out Vector3 position, out Quaternion rotation)
+        {
+            if (target.TryGetComponent(out Rigidbody body))
+            {
+                position = body.position;
+                rotation = body.rotation;
+            }
+            else
+            {
+                position = target.position;
+                rotation = target.rotation;
+            }
+        }
     }
 }

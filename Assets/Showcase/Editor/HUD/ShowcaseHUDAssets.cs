@@ -1,4 +1,3 @@
-using System;
 using MeridianMotion.EditorTools;
 using MeridianMotion.UI;
 using MeridianMotion.UI.EditorTools;
@@ -33,49 +32,22 @@ namespace MeridianMotion.Showcase.HUD.EditorTools
         public static void CreateFromMenu() => Create();
 
         /// <summary>For -executeMethod: Create, then exits (code 1 if it threw).</summary>
-        public static void CreateFromCommandLine()
-        {
-            bool made = true;
-            try { Create(Array.IndexOf(Environment.GetCommandLineArgs(), "-rebuild") >= 0); }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                made = false;
-            }
-            if (Application.isBatchMode) { EditorApplication.Exit(made ? 0 : 1); }
-        }
+        public static void CreateFromCommandLine() => MeridianMotion.EditorTools.CommandLine.Run(() => Create(MeridianMotion.EditorTools.CommandLine.Has("-rebuild")));
 
         /// <summary>Makes whichever of the HUD's prefabs are missing (rebuilding, remakes the NPC Label in place).</summary>
         public static void Create(bool rebuild = false)
         {
             AssetFolders.Ensure("Assets/Showcase/HUD");
             UIThemeFallback.Set();
-            var label = AssetDatabase.LoadAssetAtPath<GameObject>(NpcLabelPath);
-            if (label == null) { label = Save(NpcLabel(), NpcLabelPath); }
-            else if (rebuild)
-            {
-                GameObject made = NpcLabel();
-                try
-                {
-                    using var editing = new PrefabUtility.EditPrefabContentsScope(NpcLabelPath);
-                    UIAssets.ReplaceContents(editing.prefabContentsRoot, made);
-                }
-                finally { UnityEngine.Object.DestroyImmediate(made); }
-            }
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(HUDPath) == null)
+            GameObject label = UIAssets.MakeOrRebuildPrefab(NpcLabelPath, NpcLabel, rebuild);
+            UIAssets.MakeOrRebuildPrefab(HUDPath, () =>
             {
                 var hud = new GameObject("Showcase HUD").AddComponent<ShowcaseHUD>();
                 hud.NpcLabelPrefab = label;
-                Save(hud.gameObject, HUDPath);
-            }
+                return hud.gameObject;
+            }, rebuild: false);
             AssetDatabase.SaveAssets();
             Debug.Log($"[ShowcaseHUDAssets] The showcase HUD is ready: '{HUDPath}'.");
-        }
-
-        private static GameObject Save(GameObject made, string path)
-        {
-            try { return PrefabUtility.SaveAsPrefabAsset(made, path); }
-            finally { UnityEngine.Object.DestroyImmediate(made); }
         }
 
         private static GameObject NpcLabel()

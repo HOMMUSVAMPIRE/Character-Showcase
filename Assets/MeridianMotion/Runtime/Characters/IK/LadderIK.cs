@@ -100,7 +100,7 @@ namespace MeridianMotion.Characters
             float feet = ladder.HeightOf(animator.transform.position);
             bool still = !float.IsNaN(lastFeet) && DeltaTime > 0f && Mathf.Abs(feet - lastFeet) / DeltaTime <= stillSpeed * size;
             lastFeet = feet;
-            settle = settleTime > 0f ? Mathf.MoveTowards(settle, still ? 1f : 0f, DeltaTime / settleTime) : still ? 1f : 0f;
+            settle = Ease(settle, still ? 1f : 0f, settleTime);
 
             // The body in close to the ladder.
             Vector3 body = animator.bodyPosition;
@@ -117,7 +117,7 @@ namespace MeridianMotion.Characters
             // Sliding down the rails (WallClimbing's "Ladder Slide"), eased in and out: the hands hold the rails at a fixed
             // reach above the feet, rather than taking turns on the rungs, and the feet are off the rungs, against the rails.
             float sliding = state.onLadder && state.abilityValues != null && state.abilityValues.TryGet(LadderSlideValue, out float s) && s > 0f ? 1f : 0f;
-            slide = slideFadeTime > 0f ? Mathf.MoveTowards(slide, sliding, DeltaTime / slideFadeTime) : sliding;
+            slide = Ease(slide, sliding, slideFadeTime);
             float railSide = Mathf.Max(0f, 0.5f * ladder.width - 0.5f * ladder.depth);
             Vector3 Rail(float side, float height, float outFront) =>
                 ladder.frontBottom + ladder.right * side + ladder.up * height + ladder.forward * outFront;

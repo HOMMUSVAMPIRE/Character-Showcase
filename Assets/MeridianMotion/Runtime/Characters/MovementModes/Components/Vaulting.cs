@@ -156,9 +156,7 @@ namespace MeridianMotion.Characters
         {
             VaultState vault = motor.vault;
             Vector3 edge = obstaclePosition + obstacleRotation * vault.localEdge;
-            Vector3 wallNormal = obstacleRotation * vault.localWallNormal;
-            wallNormal.y = 0f;
-            wallNormal = NormalizedOr(wallNormal, -Facing(step));
+            Vector3 wallNormal = FlatNormal(obstacleRotation * vault.localWallNormal, step);
             Vector3 feet = step.initialPosition;
             float rise = edge.y + VaultClearance(motor) - feet.y;
             float past = Vector3.Dot(feet - edge, -wallNormal);
@@ -419,13 +417,7 @@ namespace MeridianMotion.Characters
         public bool TryGetEdge(out Vector3 edge, out Vector3 wallNormal)
         {
             edge = wallNormal = Vector3.zero;
-            if (!IsActive || obstacle == null) { return false; }
-            edge = obstacle.position + obstacle.rotation * localEdge;
-            wallNormal = obstacle.rotation * localWallNormal;
-            wallNormal.y = 0f;
-            if (wallNormal.sqrMagnitude < 1e-6f) { return false; }
-            wallNormal.Normalize();
-            return true;
+            return IsActive && MovementRules.TryGetEdge(obstacle, localEdge, localWallNormal, out edge, out wallNormal);
         }
     }
 

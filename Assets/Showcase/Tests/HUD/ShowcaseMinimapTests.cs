@@ -18,26 +18,15 @@ namespace MeridianMotion.Showcase.Tests.HUD
     [TestTiming]
     public class ShowcaseMinimapTests
     {
-        private const string ManagerGuid = "c7a565a23b671483b87cbdcbf55b7a3b", MinimapGuid = "8e8a4fea50b894a4bbf699ea6d95dddc",
-            CompassGuid = "7b96ac7476f6a4cd08e331a28bddc256";
         private GameObject root;
         private ShowcaseHUD hud;
-
-        private static T Load<T>(string guid) where T : Object
-        {
-#if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<T>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
-#else
-            return null;
-#endif
-        }
 
         [SetUp]
         public void SetUp()
         {
-            var manager = Load<GameObject>(ManagerGuid);
-            var minimap = Load<MinimapView>(MinimapGuid);
-            if (manager == null || minimap == null) { Assert.Ignore("There's no UI Manager or Minimap prefab (the package's UI content) here."); }
+            var minimap = PackageContent.LoadOrIgnore<MinimapView>(PackageContent.MinimapGuid, "Minimap prefab");
+            // Loaded (or the test skipped) before anything is made, so a skipped test leaves nothing behind.
+            var manager = PackageContent.LoadOrIgnore<GameObject>(PackageContent.UIManagerGuid, "UI Manager prefab");
             root = new GameObject("Showcase Minimap Tests");
             Object.Instantiate(manager, root.transform);
             hud = new GameObject("Showcase HUD").AddComponent<ShowcaseHUD>();
@@ -70,8 +59,7 @@ namespace MeridianMotion.Showcase.Tests.HUD
         [UnityTest]
         public IEnumerator TheCompass_TurnsWithTheMainCamera()
         {
-            var compass = Load<UICompass>(CompassGuid);
-            if (compass == null) { Assert.Ignore("There's no Compass prefab (the package's UI content) here."); }
+            var compass = PackageContent.LoadOrIgnore<UICompass>(PackageContent.CompassGuid, "Compass prefab");
             hud.CompassPrefab = compass;
             var camera = new GameObject("Main Camera", typeof(Camera)) { tag = "MainCamera" };
             camera.transform.SetParent(root.transform, false);

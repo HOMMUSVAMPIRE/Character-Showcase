@@ -53,6 +53,18 @@ namespace MeridianMotion.Levels
         /// <summary>Its rotation (it doesn't turn).</summary>
         public Quaternion Rotation => body != null ? body.rotation : transform.rotation;
 
+        private static readonly System.Collections.Generic.List<PushableBlock> active = new();
+
+        /// <summary>Every enabled pushable block, in Play mode (for the level's saved state: the snapshot finds its moving parts here).</summary>
+        public static System.Collections.Generic.IReadOnlyList<PushableBlock> All => active;
+
+        private void OnEnable()
+        {
+            if (!active.Contains(this)) { active.Add(this); }
+        }
+
+        private void OnDisable() => active.Remove(this);
+
         private void Awake()
         {
             body = GetComponent<Rigidbody>();

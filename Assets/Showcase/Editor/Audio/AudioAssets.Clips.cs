@@ -59,13 +59,7 @@ namespace MeridianMotion.Showcase.Audio.EditorTools
         }
 
         /// <summary>For -executeMethod: assigns the generated clips (see AssignGeneratedClips), then exits.</summary>
-        public static void AssignClipsFromCommandLine()
-        {
-            int code = 0;
-            try { AssignFromMenu(); }
-            catch (Exception e) { Debug.LogException(e); code = 1; }
-            if (Application.isBatchMode) { EditorApplication.Exit(code); }
-        }
+        public static void AssignClipsFromCommandLine() => MeridianMotion.EditorTools.CommandLine.Run(AssignFromMenu);
 
         /// <summary>
         /// Gives each of the character's Sound Events with no clips the clips Tools/Audio/make_sfx.py generated for it (in

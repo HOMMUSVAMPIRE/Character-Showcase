@@ -212,25 +212,13 @@ namespace MeridianMotion.Levels
             drawnDirection = down;
             drawnRotation = transform.rotation;
             if (!buildMesh) { return; }
-            if (!TryGetComponent(out MeshFilter filter)) { filter = gameObject.AddComponent<MeshFilter>(); }
-            if (!TryGetComponent(out MeshRenderer renderer)) { renderer = gameObject.AddComponent<MeshRenderer>(); }
-            if (mesh == null)
-            {
-                // Made from the settings, and again as it swings, so not saved with the scene.
-                mesh = new Mesh { name = "Rope", hideFlags = HideFlags.DontSave };
-                mesh.MarkDynamic();
-            }
+            // Made from the settings, and again as it swings.
+            OwnedMesh.Prepare(this, ref mesh, "Rope", material, out MeshRenderer renderer, dynamic: true);
             LineMesh.Build(mesh, transform, Anchor, Anchor + down * length, thickness);
-            filter.sharedMesh = mesh;
-            if (material != null) { renderer.sharedMaterial = material; }
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         }
 
-        private void OnDestroy()
-        {
-            if (mesh == null) { return; }
-            if (Application.isPlaying) { Destroy(mesh); } else { DestroyImmediate(mesh); }
-        }
+        private void OnDestroy() => OwnedMesh.Release(ref mesh);
 
         private void OnDrawGizmosSelected()
         {

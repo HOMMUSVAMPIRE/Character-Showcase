@@ -145,15 +145,13 @@ namespace MeridianMotion.Showcase.Levels
         /// <summary>For -executeMethod: pictures each scene given by -scene [path] (several allowed) as it is, saves it, and exits.</summary>
         public static void BakeFromCommandLine()
         {
-            string[] args = System.Environment.GetCommandLineArgs();
             bool ok = true;
-            for (int i = 0; i < args.Length - 1; i++)
+            foreach (string path in CommandLine.All("-scene"))
             {
-                if (args[i] != "-scene") { continue; }
-                Scene scene = EditorSceneManager.OpenScene(args[i + 1], OpenSceneMode.Single);
+                Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                 bool baked = Bake(scene, scene.path);
                 if (baked) { EditorSceneManager.SaveScene(scene); }
-                Debug.Log($"[Level Map] {(baked ? "Pictured" : "Nothing to map in")} '{args[i + 1]}'.");
+                Debug.Log($"[Level Map] {(baked ? "Pictured" : "Nothing to map in")} '{path}'.");
                 ok &= baked;
             }
             AssetDatabase.SaveAssets();

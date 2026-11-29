@@ -48,14 +48,9 @@ namespace MeridianMotion.UI
 
         private void Make()
         {
-            if (Instance != null || prefab == null || UIManager.instance == null || UIManager.instance.defaultCanvas == null) { return; }
-            Instance = Instantiate(prefab, UIManager.instance.defaultCanvas, false);
-            if (Instance.transform is RectTransform rect)
-            {
-                rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
-                rect.anchoredPosition = offset;
-            }
-            Instance.SetActive(shown);
+            if (Instance != null) { return; }
+            Instance = UIUtility.PlaceOnDefaultCanvas(prefab, anchor, offset);
+            if (Instance != null) { Instance.SetActive(shown); }
         }
     }
 }

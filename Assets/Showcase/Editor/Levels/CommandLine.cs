@@ -6,8 +6,8 @@ using UnityEngine;
 namespace MeridianMotion.Showcase.Levels
 {
     /// <summary>
-    /// For the tools run with -executeMethod: reading their arguments, and finishing the run. Each editor assembly has its
-    /// own (this one's tools can't reference the other's).
+    /// For the tools run with -executeMethod: reading their arguments, and finishing the run. The level builders' own copy
+    /// of MeridianMotion.EditorTools' CommandLine, which they can't reference (they reference only the level elements').
     /// </summary>
     internal static class CommandLine
     {
@@ -17,6 +17,15 @@ namespace MeridianMotion.Showcase.Levels
             string[] args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, name);
             return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
+
+        /// <summary>Every value given after name on Unity's command line (each -scene [path], say), in order.</summary>
+        public static System.Collections.Generic.List<string> All(string name)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            var values = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < args.Length - 1; i++) { if (args[i] == name) { values.Add(args[i + 1]); } }
+            return values;
         }
 
         /// <summary>Whether name (-force, say) is on Unity's command line.</summary>

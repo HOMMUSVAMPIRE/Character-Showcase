@@ -33,7 +33,7 @@ namespace MeridianMotion.EditorTools
         public static void CreateFromMenu() => Create();
 
         /// <summary>For -executeMethod: makes what's missing, then exits (1 if it couldn't).</summary>
-        public static void CreateFromCommandLine() => EditorApplication.Exit(Create() ? 0 : 1);
+        public static void CreateFromCommandLine() => CommandLine.Run(Create);
 
         /// <summary>Makes the default effects that are missing and gives them to the Character prefab. Returns whether it could.</summary>
         public static bool Create()

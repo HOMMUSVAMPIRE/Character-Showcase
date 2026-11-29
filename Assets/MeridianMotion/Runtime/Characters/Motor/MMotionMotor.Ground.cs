@@ -39,7 +39,7 @@ namespace MeridianMotion.Characters
 
             if (moveWithGround && carrierGround != null)
             {
-                GetGroundPose(carrierGround, out Vector3 groundPosition, out Quaternion groundRotation);
+                GetPhysicsPose(carrierGround, out Vector3 groundPosition, out Quaternion groundRotation);
                 carry = groundPosition + groundRotation * carrierLocalPosition - data.initialPosition;
                 if (rotateWithGround) { turn = YawOnly(groundRotation * Quaternion.Inverse(carrierRotation)); }
                 if (carry.sqrMagnitude > maxGroundCarryPerStep * maxGroundCarryPerStep)
@@ -184,28 +184,10 @@ namespace MeridianMotion.Characters
             carrierGround = data.initialGrounded ? groundTransform : null;
             if (carrierGround == null) { return; }
 
-            GetGroundPose(carrierGround, out Vector3 groundPosition, out Quaternion groundRotation);
+            GetPhysicsPose(carrierGround, out Vector3 groundPosition, out Quaternion groundRotation);
             Vector3 finalPosition = data.initialPosition + data.finalMovementVector;
             carrierLocalPosition = Quaternion.Inverse(groundRotation) * (finalPosition - groundPosition);
             carrierRotation = groundRotation;
-        }
-
-        /// <summary>
-        /// The ground's physics pose. For ground with a Rigidbody, use the body's pose rather than its transform, which
-        /// may be an interpolated render pose that lags the simulation.
-        /// </summary>
-        private static void GetGroundPose(Transform ground, out Vector3 position, out Quaternion rotation)
-        {
-            if (ground.TryGetComponent(out Rigidbody body))
-            {
-                position = body.position;
-                rotation = body.rotation;
-            }
-            else
-            {
-                position = ground.position;
-                rotation = ground.rotation;
-            }
         }
 
         /// <summary>The part of a rotation that turns about the world up axis.</summary>

@@ -121,3 +121,22 @@ def pieces(spec):
     for p, part in enumerate(spec.get("parts", [])):
         for i, piece in enumerate(part.get("pieces", [])):
             yield p, i, part.get("name", ""), piece
+
+
+class SpecWriter:
+    """A level spec being written by a script, part by part (part) and piece by piece (add: a piece's settings, those
+    left as None left out), as the levels' scripts (Tools/LevelSpec/examples) write theirs. Its spec is the JSON object."""
+
+    def __init__(self, name, scene):
+        self.spec = {"format": "character-showcase-level", "version": 1, "name": name, "scene": scene, "parts": []}
+        self.pieces = None
+
+    def part(self, name):
+        self.pieces = []
+        self.spec["parts"].append({"name": name, "pieces": self.pieces})
+
+    def add(self, piece, **settings):
+        entry = {"piece": piece}
+        entry.update({k: v for k, v in settings.items() if v is not None})
+        self.pieces.append(entry)
+        return entry

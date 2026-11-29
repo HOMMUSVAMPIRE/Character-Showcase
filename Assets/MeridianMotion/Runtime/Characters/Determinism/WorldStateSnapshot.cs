@@ -21,7 +21,7 @@ namespace MeridianMotion.Characters
         {
             var found = new List<MonoBehaviour>();
             foreach (SwingRope rope in SwingRope.All) { if (rope != null) { found.Add(rope); } }
-            foreach (PushableBlock pushable in Object.FindObjectsByType<PushableBlock>()) { if (pushable.isActiveAndEnabled) { found.Add(pushable); } }
+            foreach (PushableBlock pushable in PushableBlock.All) { if (pushable != null) { found.Add(pushable); } }
             foreach (ShortcutGate gate in ShortcutGate.All) { if (gate != null) { found.Add(gate); } }
             found.Sort((a, b) => StableId.Of(a.transform).CompareTo(StableId.Of(b.transform)));
             return found;
@@ -38,9 +38,8 @@ namespace MeridianMotion.Characters
             foreach (MonoBehaviour part in MovingParts())
             {
                 if (include != null && !include(part)) { continue; }
-                Rigidbody body = part.GetComponent<Rigidbody>();
-                snapshot.parts.Add((part, ObjectGraphSnapshot.Capture(part, typeof(MonoBehaviour)),
-                    body != null ? body.position : part.transform.position, body != null ? body.rotation : part.transform.rotation));
+                MMotionMotor.GetPhysicsPose(part.transform, out Vector3 position, out Quaternion rotation);
+                snapshot.parts.Add((part, ObjectGraphSnapshot.Capture(part, typeof(MonoBehaviour)), position, rotation));
             }
             return snapshot;
         }

@@ -61,13 +61,7 @@ namespace MeridianMotion.Showcase.Audio.EditorTools
         }
 
         /// <summary>For -executeMethod: makes what's missing (see the class), then exits.</summary>
-        public static void CreateFromCommandLine()
-        {
-            int code = 0;
-            try { CreateFromMenu(); }
-            catch (Exception e) { Debug.LogException(e); code = 1; }
-            if (Application.isBatchMode) { EditorApplication.Exit(code); }
-        }
+        public static void CreateFromCommandLine() => MeridianMotion.EditorTools.CommandLine.Run(CreateFromMenu);
 
         private static int made;
 

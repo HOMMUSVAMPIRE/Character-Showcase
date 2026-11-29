@@ -102,6 +102,9 @@ namespace MeridianMotion.Characters
             LastSavedPath = null;
         }
 
+        // The spawner it listens to for the player's character (found as it starts), to stop listening as it goes.
+        private CharacterSpawner spawner;
+
         private void Awake() => recordingWanted = recordOnStart;
 
         private void Start()
@@ -111,7 +114,7 @@ namespace MeridianMotion.Characters
                 Attach(character);
                 return;
             }
-            var spawner = FindAnyObjectByType<CharacterSpawner>();
+            spawner = FindAnyObjectByType<CharacterSpawner>();
             if (spawner == null) { return; }
             spawner.CharacterSpawned += OnSpawned;
             if (spawner.PlayerCharacter != null) { OnSpawned(spawner.PlayerCharacter); }
@@ -119,7 +122,6 @@ namespace MeridianMotion.Characters
 
         private void OnDestroy()
         {
-            var spawner = FindAnyObjectByType<CharacterSpawner>();
             if (spawner != null) { spawner.CharacterSpawned -= OnSpawned; }
             Detach();
             ReplayClock.Remove();

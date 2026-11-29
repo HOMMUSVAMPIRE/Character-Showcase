@@ -54,13 +54,7 @@ namespace MeridianMotion.Showcase.Grass.EditorTools
         }
 
         /// <summary>For -executeMethod: see the class.</summary>
-        public static void PictureFromCommandLine()
-        {
-            int code = 0;
-            try { Picture(); }
-            catch (Exception e) { Debug.LogException(e); code = 1; }
-            EditorApplication.Exit(code);
-        }
+        public static void PictureFromCommandLine() => MeridianMotion.EditorTools.CommandLine.Run(() => { Picture(); });
 
         public static string Picture()
         {

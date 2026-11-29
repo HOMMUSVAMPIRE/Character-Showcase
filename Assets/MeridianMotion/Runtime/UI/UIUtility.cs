@@ -34,10 +34,36 @@ namespace MeridianMotion.UI
         {
             if (camera == null || canvasRect == null) { return Vector2.zero; }
             Vector3 screen = camera.WorldToScreenPoint(worldPosition);
-            Canvas canvas = canvasRect.GetComponentInParent<Canvas>();
-            Camera canvasCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, canvasCamera, out Vector2 local);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, CanvasCamera(canvasRect), out Vector2 local);
             return local;
+        }
+
+        /// <summary>
+        /// The camera a canvas is drawn by (the one under transform), for turning screen points into its space: none (null)
+        /// for an overlay canvas, or without one.
+        /// </summary>
+        public static Camera CanvasCamera(Transform transform)
+        {
+            Canvas canvas = transform != null ? transform.GetComponentInParent<Canvas>() : null;
+            return canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        }
+
+        /// <summary>
+        /// A copy of a HUD widget's prefab on the UI Manager's Default Canvas, its anchor and pivot at anchor (0 to 1 across
+        /// the screen) and offset from there (the canvas's units), since the widgets have no place of their own. Null
+        /// without the prefab or a UI Manager.
+        /// </summary>
+        public static T PlaceOnDefaultCanvas<T>(T prefab, Vector2 anchor, Vector2 offset) where T : Object
+        {
+            if (prefab == null || UIManager.instance == null || UIManager.instance.defaultCanvas == null) { return null; }
+            T placed = Object.Instantiate(prefab, UIManager.instance.defaultCanvas, false);
+            Transform at = placed is GameObject go ? go.transform : (placed as Component)?.transform;
+            if (at is RectTransform rect)
+            {
+                rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+                rect.anchoredPosition = offset;
+            }
+            return placed;
         }
 
         /// <summary>Whether a world position is in front of the camera (where WorldToCanvas means something).</summary>

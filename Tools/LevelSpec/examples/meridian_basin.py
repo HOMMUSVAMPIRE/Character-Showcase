@@ -41,6 +41,7 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import levelspec  # noqa: E402
+from levelspec.model import SpecWriter  # noqa: E402
 from levelspec.rings import T, corner, half, octagon, r, ccw as _ccw  # noqa: E402,F401
 
 FACES = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]  # Face k faces 45k degrees clockwise from north.
@@ -140,22 +141,6 @@ def subtract(box, voids):
     return out
 
 
-class Spec:
-    def __init__(self, name, scene):
-        self.spec = {"format": "character-showcase-level", "version": 1, "name": name, "scene": scene, "parts": []}
-        self.pieces = None
-
-    def part(self, name):
-        self.pieces = []
-        self.spec["parts"].append({"name": name, "pieces": self.pieces})
-
-    def add(self, piece, **settings):
-        entry = {"piece": piece}
-        entry.update({k: v for k, v in settings.items() if v is not None})
-        self.pieces.append(entry)
-        return entry
-
-
 def room_width(k):
     """Half the width of a room under terrace k+1: a metre of wall left either side of it in the terrace's rectangle."""
     return r(half(EDGE[k + 1]) - 1.5)
@@ -243,7 +228,7 @@ def check_layout():
 
 def build():
     check_layout()
-    s = Spec("Meridian Basin", "Assets/Showcase/Scenes/MeridianBasin/MeridianBasin.unity")
+    s = SpecWriter("Meridian Basin", "Assets/Showcase/Scenes/MeridianBasin/MeridianBasin.unity")
     A = s.add
 
     def turned(parent, name, k):

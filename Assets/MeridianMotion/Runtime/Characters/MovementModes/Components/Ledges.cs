@@ -105,9 +105,7 @@ namespace MeridianMotion.Characters
             }
 
             MMotionMotor.GetPhysicsPose(ledge.ledge, out Vector3 ledgePosition, out Quaternion ledgeRotation);
-            Vector3 wallNormal = ledgeRotation * ledge.localWallNormal;
-            wallNormal.y = 0f;
-            wallNormal = NormalizedOr(wallNormal, -Facing(step));
+            Vector3 wallNormal = FlatNormal(ledgeRotation * ledge.localWallNormal, step);
             step.directMovementVector = Vector3.zero;
             step.targetRotation = Quaternion.LookRotation(-wallNormal, Vector3.up);
 
@@ -457,13 +455,7 @@ namespace MeridianMotion.Characters
         public bool TryGetEdge(out Vector3 edge, out Vector3 wallNormal)
         {
             edge = wallNormal = Vector3.zero;
-            if (!IsActive || ledge == null) { return false; }
-            edge = ledge.position + ledge.rotation * localEdge;
-            wallNormal = ledge.rotation * localWallNormal;
-            wallNormal.y = 0f;
-            if (wallNormal.sqrMagnitude < 1e-6f) { return false; }
-            wallNormal.Normalize();
-            return true;
+            return IsActive && MovementRules.TryGetEdge(ledge, localEdge, localWallNormal, out edge, out wallNormal);
         }
         /// <summary>Whether the character is hanging from a ledge.</summary>
         public bool IsHanging => phase == Phase.Hanging;

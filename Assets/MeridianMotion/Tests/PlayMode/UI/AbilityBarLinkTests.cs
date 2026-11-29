@@ -18,26 +18,14 @@ namespace MeridianMotion.Tests.UI
     [Category(TestArea.UI)]
     public class AbilityBarLinkTests : CharacterRigFixture
     {
-        private const string ManagerGuid = "c7a565a23b671483b87cbdcbf55b7a3b", BarGuid = "5bdeba5b77e9743ac9669e127175db4b";
         private GameObject managerObject;
         private AbilityBarLink link;
-
-        private static T Load<T>(string guid) where T : Object
-        {
-#if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<T>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
-#else
-            return null;
-#endif
-        }
 
         // (Not a UnitySetUp: that runs before the rig's made, in the base fixture's SetUp.)
         private IEnumerator Ready()
         {
-            var manager = Load<GameObject>(ManagerGuid);
-            var bar = Load<AbilityBar>(BarGuid);
-            if (manager == null || bar == null) { Assert.Ignore("There's no UI Manager or Ability Bar prefab (the package's UI content) here."); }
-            managerObject = Object.Instantiate(manager);
+            var bar = PackageContent.LoadOrIgnore<AbilityBar>(PackageContent.AbilityBarGuid, "Ability Bar prefab");
+            managerObject = PackageContent.InstantiateUIManager();
             rig.Floor();
             yield return rig.SpawnSettled(new Vector3(0f, 0.05f, 0f));
             link = rig.Track(new GameObject("Ability Bar Link")).AddComponent<AbilityBarLink>();

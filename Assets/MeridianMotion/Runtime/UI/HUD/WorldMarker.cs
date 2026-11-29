@@ -57,6 +57,7 @@ namespace MeridianMotion.UI
         {
             position = place;
             fixedPosition = true;
+            distanceShown = float.NaN;
             markerCamera = camera;
             destroyOnFollowTargetNull = false;
             Initialize(null, camera);
@@ -67,6 +68,7 @@ namespace MeridianMotion.UI
         {
             fixedPosition = false;
             markerCamera = camera;
+            distanceShown = float.NaN;
             Initialize(target, camera);
         }
 
@@ -105,8 +107,7 @@ namespace MeridianMotion.UI
             Vector3 viewport = camera.WorldToViewportPoint(world);
             bool behind = viewport.z < 0f;
             Vector2 screen = new(viewport.x * camera.pixelWidth + camera.pixelRect.x, viewport.y * camera.pixelHeight + camera.pixelRect.y);
-            Canvas root = canvas.GetComponentInParent<Canvas>();
-            Camera canvasCamera = root != null && root.renderMode != RenderMode.ScreenSpaceOverlay ? root.worldCamera : null;
+            Camera canvasCamera = UIUtility.CanvasCamera(canvas);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, screen, canvasCamera, out Vector2 point);
             Rect safe = SafeArea(canvas, canvasCamera);
             Vector2 at = EdgePoint(point + uiPositionOffset, safe, behind, out bool clamped, out float angle);
@@ -120,8 +121,16 @@ namespace MeridianMotion.UI
             }
             Vector3 from = DistanceFrom != null ? DistanceFrom.position : camera.transform.position;
             Distance = Vector3.Distance(from, world);
-            if (distanceText != null) { distanceText.text = string.Format(distanceFormat, Distance); }
+            // Written again only when the distance has changed: a string each frame, standing still, would be garbage.
+            if (distanceText != null && Distance != distanceShown)
+            {
+                distanceShown = Distance;
+                distanceText.text = string.Format(distanceFormat, Distance);
+            }
         }
+
+        // The distance its text was last written for (NaN: never).
+        private float distanceShown = float.NaN;
 
         // The screen's safe area in the canvas's space, less the padding.
         private Rect SafeArea(RectTransform canvas, Camera canvasCamera)

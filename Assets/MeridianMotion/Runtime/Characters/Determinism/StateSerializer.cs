@@ -42,9 +42,9 @@ namespace MeridianMotion.Characters
                 writer.Write(FormatVersion);
                 var graph = new GraphWriter(writer, character.transform);
                 foreach (object root in Roots(character)) { graph.WriteRoot(root, typeof(MonoBehaviour)); }
-                Rigidbody body = character.GetComponent<Rigidbody>();
-                GraphWriter.Write(writer, body != null ? body.position : character.transform.position);
-                GraphWriter.Write(writer, body != null ? body.rotation : character.transform.rotation);
+                MMotionMotor.GetPhysicsPose(character.transform, out Vector3 position, out Quaternion rotation);
+                GraphWriter.Write(writer, position);
+                GraphWriter.Write(writer, rotation);
             }
             return stream.ToArray();
         }
@@ -116,9 +116,9 @@ namespace MeridianMotion.Characters
                     writer.Write(StableId.Of(part.transform));
                     writer.Write((byte)KindOf(part));
                     graph.WriteRoot(part, typeof(MonoBehaviour));
-                    Rigidbody body = part.GetComponent<Rigidbody>();
-                    GraphWriter.Write(writer, body != null ? body.position : part.transform.position);
-                    GraphWriter.Write(writer, body != null ? body.rotation : part.transform.rotation);
+                    MMotionMotor.GetPhysicsPose(part.transform, out Vector3 position, out Quaternion rotation);
+                    GraphWriter.Write(writer, position);
+                    GraphWriter.Write(writer, rotation);
                 }
             }
             return stream.ToArray();

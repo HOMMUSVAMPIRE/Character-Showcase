@@ -521,13 +521,6 @@ namespace MeridianMotion.Characters
             return onSurface.normalized * amount;
         }
 
-        /// <summary>A surface's normal, flattened onto the ground (unit length; the character's facing reversed if it's flat).</summary>
-        private static Vector3 FlatNormal(Vector3 normal, MovementStep step)
-        {
-            Vector3 flat = Flat(normal);
-            return NormalizedOr(flat, -Facing(step));
-        }
-
         /// <summary>How far the surface being climbed has moved the character since the last step (zero if it's still).</summary>
         private static Vector3 WallClimbCarry(MovementStep step, MMotionMotor motor)
         {

@@ -20,18 +20,12 @@ namespace MeridianMotion.Tests.UI
     [TestTiming]
     public class UIContentTests
     {
-        private const string ManagerGuid = "c7a565a23b671483b87cbdcbf55b7a3b";
         private GameObject managerObject;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            GameObject prefab = null;
-#if UNITY_EDITOR
-            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(UnityEditor.AssetDatabase.GUIDToAssetPath(ManagerGuid));
-#endif
-            if (prefab == null) { Assert.Ignore("There's no UI Manager prefab (the package's UI content) here."); }
-            managerObject = Object.Instantiate(prefab);
+            managerObject = PackageContent.InstantiateUIManager();
             yield return null;
         }
 

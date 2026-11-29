@@ -107,20 +107,12 @@ namespace MeridianMotion.Levels
         {
             dirty = false;
             if (!buildMesh) { return; }
-            if (!TryGetComponent(out MeshFilter filter)) { filter = gameObject.AddComponent<MeshFilter>(); }
-            if (!TryGetComponent(out MeshRenderer renderer)) { renderer = gameObject.AddComponent<MeshRenderer>(); }
             // Made from the settings whenever the zipline loads, so not saved with the scene.
-            if (mesh == null) { mesh = new Mesh { name = "Zipline Cable", hideFlags = HideFlags.DontSave }; }
+            OwnedMesh.Prepare(this, ref mesh, "Zipline Cable", material, out _);
             LineMesh.Build(mesh, transform, Start, End, thickness);
-            filter.sharedMesh = mesh;
-            if (material != null) { renderer.sharedMaterial = material; }
         }
 
-        private void OnDestroy()
-        {
-            if (mesh == null) { return; }
-            if (Application.isPlaying) { Destroy(mesh); } else { DestroyImmediate(mesh); }
-        }
+        private void OnDestroy() => OwnedMesh.Release(ref mesh);
 
         private void OnDrawGizmosSelected()
         {

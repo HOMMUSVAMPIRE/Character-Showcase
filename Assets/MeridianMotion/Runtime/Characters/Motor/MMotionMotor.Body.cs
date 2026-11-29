@@ -211,7 +211,7 @@ namespace MeridianMotion.Characters
         /// Where the character's feet are in the physics simulation: its Rigidbody's position, which the transform lags
         /// behind while it's interpolated. What anything deciding how to move it (an AI input source) should read.
         /// </summary>
-        public Vector3 PhysicsPosition => rb != null ? rb.position : transform.position;
+        public Vector3 PhysicsPosition => Feet;
 
         // Set while collision resolves a step: the way the body faces as it moves (the step's turn, as far as it has room),
         // and how far it's pitched.

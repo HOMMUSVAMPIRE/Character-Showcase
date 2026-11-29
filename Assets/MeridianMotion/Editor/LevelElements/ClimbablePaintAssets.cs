@@ -141,7 +141,7 @@ namespace MeridianMotion.Levels.EditorTools
             Object.DestroyImmediate(probe);
             cube.name = "Cube (UV2)";
             Unwrapping.GenerateSecondaryUVSet(cube);
-            EnsureFolder(Folder);
+            LevelAssetFolders.Ensure(Folder);
             AssetDatabase.CreateAsset(cube, CubePath);
             return cube;
         }
@@ -152,16 +152,8 @@ namespace MeridianMotion.Levels.EditorTools
             string scene = component.gameObject.scene.IsValid() && !string.IsNullOrEmpty(component.gameObject.scene.name)
                 ? component.gameObject.scene.name : "Untitled";
             string folder = $"{Folder}/{Safe(scene)}";
-            EnsureFolder(folder);
+            LevelAssetFolders.Ensure(folder);
             return folder;
-        }
-
-        private static void EnsureFolder(string folder)
-        {
-            if (AssetDatabase.IsValidFolder(folder)) { return; }
-            string parent = Path.GetDirectoryName(folder)?.Replace('\\', '/');
-            if (!string.IsNullOrEmpty(parent)) { EnsureFolder(parent); }
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
         }
 
         private static string Safe(string name)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using MeridianMotion.EditorTools;
 using MeridianMotion.UI;
 using TMPro;
 using UnityEditor;
@@ -61,17 +62,7 @@ namespace MeridianMotion.UI.EditorTools
         }
 
         /// <summary>For -executeMethod: renders every page to Logs/UIGallery/[page].png, then exits (code 1 if it couldn't).</summary>
-        public static void CaptureFromCommandLine()
-        {
-            bool captured;
-            try { captured = Capture(); }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                captured = false;
-            }
-            if (Application.isBatchMode) { EditorApplication.Exit(captured ? 0 : 1); }
-        }
+        public static void CaptureFromCommandLine() => CommandLine.Run(Capture);
 
         /// <summary>Renders every page to a PNG in Logs/UIGallery, in a new scene (not saved). False if it couldn't.</summary>
         public static bool Capture()

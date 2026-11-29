@@ -76,17 +76,7 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
         public static void CreateFromMenu() => Create();
 
         /// <summary>For -executeMethod: Create (-rebuild remakes the Lesson Prompt in place), then exits (code 1 if it threw).</summary>
-        public static void CreateFromCommandLine()
-        {
-            bool made = true;
-            try { Create(Array.IndexOf(Environment.GetCommandLineArgs(), "-rebuild") >= 0); }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                made = false;
-            }
-            if (Application.isBatchMode) { EditorApplication.Exit(made ? 0 : 1); }
-        }
+        public static void CreateFromCommandLine() => MeridianMotion.EditorTools.CommandLine.Run(() => Create(MeridianMotion.EditorTools.CommandLine.Has("-rebuild")));
 
         /// <summary>Makes whichever of the tutorial's assets are missing (rebuilding, remakes the Lesson Prompt in place).</summary>
         public static void Create(bool rebuild = false)
@@ -96,22 +86,7 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
             UIThemeFallback.Set();
             if (AssetDatabase.LoadAssetAtPath<TutorialLessonCatalog>(CatalogPath) == null) { AssetDatabase.CreateAsset(MakeCatalog(), CatalogPath); }
             if (AssetDatabase.LoadAssetAtPath<MovementTuningPreset>(PresetPath) == null) { AssetDatabase.CreateAsset(MakePreset(), PresetPath); }
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(PromptPath) == null)
-            {
-                GameObject made = PromptWindow();
-                try { PrefabUtility.SaveAsPrefabAsset(made, PromptPath); }
-                finally { UnityEngine.Object.DestroyImmediate(made); }
-            }
-            else if (rebuild)
-            {
-                GameObject made = PromptWindow();
-                try
-                {
-                    using var editing = new PrefabUtility.EditPrefabContentsScope(PromptPath);
-                    UIAssets.ReplaceContents(editing.prefabContentsRoot, made);
-                }
-                finally { UnityEngine.Object.DestroyImmediate(made); }
-            }
+            UIAssets.MakeOrRebuildPrefab(PromptPath, PromptWindow, rebuild);
             InstallHeightShade();
             MakeGhostMaterial();
             ListGhosts();

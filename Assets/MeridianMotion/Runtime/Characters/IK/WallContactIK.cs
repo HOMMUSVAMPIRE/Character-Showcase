@@ -119,7 +119,7 @@ namespace MeridianMotion.Characters
                 wallPoint = state.wallPoint;
                 wallNormal = state.wallNormal;
             }
-            climbWeight = fadeTime > 0f ? Mathf.MoveTowards(climbWeight, climbing ? weight : 0f, DeltaTime / fadeTime) : (climbing ? weight : 0f);
+            climbWeight = Ease(climbWeight, climbing ? weight : 0f, fadeTime);
             if (climbWeight <= 0f || wallNormal == Vector3.zero)
             {
                 hasClimbShift = false;
@@ -156,7 +156,7 @@ namespace MeridianMotion.Characters
                 runWallNormal = state.wallNormal;
             }
             float goal = running ? weight : 0f;
-            wallRunWeight = fadeTime > 0f ? Mathf.MoveTowards(wallRunWeight, goal, DeltaTime / fadeTime) : goal;
+            wallRunWeight = Ease(wallRunWeight, goal, fadeTime);
             if (wallRunWeight <= 0f || runWallNormal == Vector3.zero) { return; }
 
             float size = state.scale.y > 0f ? state.scale.y : 1f;

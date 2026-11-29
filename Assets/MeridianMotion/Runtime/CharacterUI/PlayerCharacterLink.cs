@@ -54,16 +54,7 @@ namespace MeridianMotion.CharacterUI
         /// The prefab's instance on the UI Manager's default canvas, its anchor and pivot at anchor (0 to 1 across the
         /// screen) and offset from there (in the canvas's units); null without a prefab or a UI Manager.
         /// </summary>
-        protected static T Place<T>(T prefab, Vector2 anchor, Vector2 offset) where T : Component
-        {
-            if (prefab == null || UIManager.instance == null || UIManager.instance.defaultCanvas == null) { return null; }
-            T placed = Instantiate(prefab, UIManager.instance.defaultCanvas, false);
-            if (placed.transform is RectTransform rect)
-            {
-                rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
-                rect.anchoredPosition = offset;
-            }
-            return placed;
-        }
+        protected static T Place<T>(T prefab, Vector2 anchor, Vector2 offset) where T : Component =>
+            UIUtility.PlaceOnDefaultCanvas(prefab, anchor, offset);
     }
 }

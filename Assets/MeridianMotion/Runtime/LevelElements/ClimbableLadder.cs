@@ -116,17 +116,9 @@ namespace MeridianMotion.Levels
         {
             dirty = false;
             if (!buildMesh) { return; }
-            if (!TryGetComponent(out MeshFilter filter)) { filter = gameObject.AddComponent<MeshFilter>(); }
-            if (!TryGetComponent(out MeshRenderer renderer)) { renderer = gameObject.AddComponent<MeshRenderer>(); }
+            OwnedMesh.Prepare(this, ref mesh, "Ladder", material, out _);
             if (!TryGetComponent(out BoxCollider box)) { box = gameObject.AddComponent<BoxCollider>(); }
-            if (mesh == null)
-            {
-                // Made from the settings whenever the ladder loads, so not saved with the scene.
-                mesh = new Mesh { name = "Ladder", hideFlags = HideFlags.DontSave };
-            }
             BuildMesh(mesh, height, width, rungSpacing, railDepth, rungSize);
-            filter.sharedMesh = mesh;
-            if (material != null) { renderer.sharedMaterial = material; }
             box.center = new Vector3(0f, height / 2f, 0f);
             box.size = new Vector3(width, height, railDepth);
         }
@@ -170,10 +162,6 @@ namespace MeridianMotion.Levels
             mesh.RecalculateBounds();
         }
 
-        private void OnDestroy()
-        {
-            if (mesh == null) { return; }
-            if (Application.isPlaying) { Destroy(mesh); } else { DestroyImmediate(mesh); }
-        }
+        private void OnDestroy() => OwnedMesh.Release(ref mesh);
     }
 }

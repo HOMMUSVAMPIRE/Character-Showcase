@@ -19,20 +19,16 @@ namespace MeridianMotion.Showcase.Tests.HUD
     [TestTiming]
     public class CourseGateMarkerTests
     {
-        private const string ManagerGuid = "c7a565a23b671483b87cbdcbf55b7a3b";
         private GameObject root;
         private ShowcaseHUD hud;
 
         [SetUp]
         public void SetUp()
         {
-            GameObject prefab = null;
-#if UNITY_EDITOR
-            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(UnityEditor.AssetDatabase.GUIDToAssetPath(ManagerGuid));
-#endif
-            if (prefab == null) { Assert.Ignore("There's no UI Manager prefab (the package's UI content) here."); }
+            // Loaded (or the test skipped) before anything is made, so a skipped test leaves nothing behind.
+            var manager = PackageContent.LoadOrIgnore<GameObject>(PackageContent.UIManagerGuid, "UI Manager prefab");
             root = new GameObject("Course Gate Marker Tests");
-            Object.Instantiate(prefab, root.transform);
+            Object.Instantiate(manager, root.transform);
             hud = new GameObject("Showcase HUD").AddComponent<ShowcaseHUD>();
             hud.transform.SetParent(root.transform, false);
         }

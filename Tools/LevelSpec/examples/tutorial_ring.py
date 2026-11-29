@@ -31,6 +31,7 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import levelspec  # noqa: E402
+from levelspec.model import SpecWriter  # noqa: E402
 from levelspec import locks  # noqa: E402
 from levelspec.locks import Crossing, LockError  # noqa: E402
 from levelspec import route as routes  # noqa: E402
@@ -190,22 +191,6 @@ def lock_gap(move, beats, landing=0.0):
         raise LockError(f"A gap for {move} that {', '.join(beats)} can't cross ({need:.2f} m) is wider than {move} crosses "
                         f"for every press of the reaction window ({w:.2f} m).")
     return need
-
-
-class Spec:
-    def __init__(self, name, scene):
-        self.spec = {"format": "character-showcase-level", "version": 1, "name": name, "scene": scene, "parts": []}
-        self.pieces = None
-
-    def part(self, name):
-        self.pieces = []
-        self.spec["parts"].append({"name": name, "pieces": self.pieces})
-
-    def add(self, piece, **settings):
-        entry = {"piece": piece}
-        entry.update({k: v for k, v in settings.items() if v is not None})
-        self.pieces.append(entry)
-        return entry
 
 
 class Stretch:
@@ -1681,7 +1666,7 @@ def build():
     WALL_PLAN.clear()
     WALL_FLORA.clear()
     TOPS.clear()
-    s = Spec("Tutorial Ring", SCENE)
+    s = SpecWriter("Tutorial Ring", SCENE)
     s.spec["sky"] = SKY
     # Its post-processing is tuned by hand: a rebuild keeps it, making one only if it's missing.
     s.spec["keepPostProcessing"] = True

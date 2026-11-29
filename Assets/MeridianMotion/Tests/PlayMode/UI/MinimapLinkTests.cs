@@ -15,17 +15,7 @@ namespace MeridianMotion.Tests.UI
     [Category(TestArea.UI)]
     public class MinimapLinkTests : CharacterRigFixture
     {
-        private const string ManagerGuid = "c7a565a23b671483b87cbdcbf55b7a3b", MinimapGuid = "8e8a4fea50b894a4bbf699ea6d95dddc";
         private GameObject managerObject;
-
-        private static T Load<T>(string guid) where T : Object
-        {
-#if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<T>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
-#else
-            return null;
-#endif
-        }
 
         [UnityTearDown]
         public IEnumerator RemoveTheUI()
@@ -37,10 +27,8 @@ namespace MeridianMotion.Tests.UI
         [UnityTest]
         public IEnumerator TheMinimap_FollowsTheCharacter_AndFacesItsWay()
         {
-            var manager = Load<GameObject>(ManagerGuid);
-            var prefab = Load<MinimapView>(MinimapGuid);
-            if (manager == null || prefab == null) { Assert.Ignore("There's no UI Manager or Minimap prefab (the package's UI content) here."); }
-            managerObject = Object.Instantiate(manager);
+            var prefab = PackageContent.LoadOrIgnore<MinimapView>(PackageContent.MinimapGuid, "Minimap prefab");
+            managerObject = PackageContent.InstantiateUIManager();
             rig.Floor();
             yield return rig.SpawnSettled(new Vector3(0f, 0.05f, 0f));
             MinimapView minimap = Object.Instantiate(prefab, UIManager.instance.defaultCanvas, false);

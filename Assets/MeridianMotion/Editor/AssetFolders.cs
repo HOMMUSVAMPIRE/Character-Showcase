@@ -9,15 +9,6 @@ namespace MeridianMotion.EditorTools
         /// Makes the folder at path (Assets/MyGame/Models/Generic/Wolf, say) with every missing folder above it, so a tool works in
         /// a fresh project, where even Assets/Models may not be there. Returns path.
         /// </summary>
-        public static string Ensure(string path)
-        {
-            path = path.TrimEnd('/');
-            if (AssetDatabase.IsValidFolder(path)) { return path; }
-            int slash = path.LastIndexOf('/');
-            if (slash <= 0) { return path; }
-            string parent = Ensure(path[..slash]);
-            AssetDatabase.CreateFolder(parent, path[(slash + 1)..]);
-            return path;
-        }
+        public static string Ensure(string path) => MeridianMotion.Levels.EditorTools.LevelAssetFolders.Ensure(path);
     }
 }

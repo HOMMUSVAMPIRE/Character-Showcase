@@ -57,8 +57,11 @@ namespace MeridianMotion.Characters
         protected float DeltaTime => AnimationStateTiming.DeltaTimeOf(stateSource, timedBy);
 
         /// <summary>Eases ActiveWeight toward goal over the fade time (at once with none).</summary>
-        protected void FadeTo(float goal) =>
-            activeWeight = FadeTime > 0f ? Mathf.MoveTowards(activeWeight, goal, DeltaTime / FadeTime) : goal;
+        protected void FadeTo(float goal) => activeWeight = Ease(activeWeight, goal, FadeTime);
+
+        /// <summary>A weight eased from current toward goal, at a rate that covers 0 to 1 in time (s), this frame (at once with no time).</summary>
+        protected float Ease(float current, float goal, float time) =>
+            time > 0f ? Mathf.MoveTowards(current, goal, DeltaTime / time) : goal;
     }
 
     /// <summary>

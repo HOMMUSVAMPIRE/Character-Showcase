@@ -56,7 +56,7 @@ MonoBehaviour:
   modelHost: {fileID: 0}
   owner: 0
   inputSource: {fileID: 0}
-  scale: {x: 1, y: 1, z: 1}
+  requestedScale: {x: 1, y: 1, z: 1}
   scaleChangeDuration: 0.25
 --- !u!114 &2359205359729717119
 MonoBehaviour:
@@ -73,7 +73,7 @@ MonoBehaviour:
   character: {fileID: 8983899932423906658}
   rb: {fileID: 5209213404800541197}
   movementMode: {fileID: 11400000, guid: ee973badba204454bb67677c21875fb7, type: 2}
-  lastFrameMovementData:
+  lastStep:
     timeSinceGrounded: 0
     finalGroundTransform: {fileID: 0}
     finalGrounded: 0
@@ -89,7 +89,7 @@ MonoBehaviour:
     initialPitch: 0
     targetPitch: 0
     modelDrop: 0
-  currentMovementData:
+  currentStep:
     timeSinceGrounded: 0
     finalGroundTransform: {fileID: 0}
     finalGrounded: 0
@@ -208,6 +208,7 @@ MonoBehaviour:
   minimumHeightFraction: 0.6
   bodyFit: 2
   bodyWidthMargin: 1.4
+  hitboxLayer: CharacterHitbox
 --- !u!114 &2159346865127861795
 MonoBehaviour:
   m_ObjectHideFlags: 0

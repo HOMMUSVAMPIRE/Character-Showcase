@@ -39,11 +39,7 @@ namespace MeridianMotion.Showcase.Levels
                 cube = Object.Instantiate(builtIn);
                 cube.name = "Graybox Cube";
                 SetFaceCharts(cube);
-                string folder = System.IO.Path.GetDirectoryName(CubeMeshPath)?.Replace('\\', '/');
-                if (!string.IsNullOrEmpty(folder) && !AssetDatabase.IsValidFolder(folder))
-                {
-                    AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(folder)?.Replace('\\', '/'), System.IO.Path.GetFileName(folder));
-                }
+                MeridianMotion.Levels.EditorTools.LevelAssetFolders.Ensure(System.IO.Path.GetDirectoryName(CubeMeshPath)?.Replace('\\', '/'));
                 AssetDatabase.CreateAsset(cube, CubeMeshPath);
                 return cube;
             }

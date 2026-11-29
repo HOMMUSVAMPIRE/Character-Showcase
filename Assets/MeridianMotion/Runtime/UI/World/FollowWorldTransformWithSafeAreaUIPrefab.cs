@@ -25,8 +25,7 @@ namespace MeridianMotion.UI
             var canvas = transform.parent as RectTransform;
             var rect = (RectTransform)transform;
             if (canvas == null) { return; }
-            Canvas root = canvas.GetComponentInParent<Canvas>();
-            Camera camera = root != null && root.renderMode != RenderMode.ScreenSpaceOverlay ? root.worldCamera : null;
+            Camera camera = UIUtility.CanvasCamera(canvas);
             Rect safe = Screen.safeArea;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, safe.min, camera, out Vector2 min);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, safe.max, camera, out Vector2 max);

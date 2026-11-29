@@ -32,6 +32,22 @@ namespace MeridianMotion.Characters
             return true;
         }
 
+        /// <summary>A wall's normal flattened onto the ground and normalized, or back along the character's facing if it's nearly vertical.</summary>
+        public static Vector3 FlatNormal(Vector3 normal, MovementStep step) => NormalizedOr(Flat(normal), -Facing(step));
+
+        /// <summary>
+        /// Where an edge held in a transform's space (a ledge's, an obstacle's) is now, in world space, and the wall's
+        /// normal below it, flattened: from the transform, its rendered pose, for visuals (the hands on it). False with no
+        /// transform, or a normal with no direction across the ground.
+        /// </summary>
+        public static bool TryGetEdge(Transform on, Vector3 localEdge, Vector3 localWallNormal, out Vector3 edge, out Vector3 wallNormal)
+        {
+            edge = wallNormal = Vector3.zero;
+            if (on == null) { return false; }
+            edge = on.position + on.rotation * localEdge;
+            return TryFlatten(on.rotation * localWallNormal, out wallNormal);
+        }
+
         /// <summary>
         /// Sweeps the body from feet in direction, up to reach, for a wall: something upright (its normal within
         /// maxTiltDegrees of level, either way), as a wall run or a slide down a wall needs. Gives the hit and the wall's

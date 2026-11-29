@@ -194,7 +194,7 @@ namespace MeridianMotion.Characters
                 stepUpNormal = state.ledgeNormal;
             }
             float stepUpGoal = steppingUp || state.stepUpLag < 0f ? weight : 0f;
-            stepUpWeight = stepUpFadeTime > 0f ? Mathf.MoveTowards(stepUpWeight, stepUpGoal, dt / stepUpFadeTime) : stepUpGoal;
+            stepUpWeight = Ease(stepUpWeight, stepUpGoal, stepUpFadeTime);
             if (stepUpWeight > 0f && stepUpNormal != Vector3.zero) { activeWeight = 0f; }
 
             float animationLift = (1f - activeWeight) * (floorOffset - animatedFloorOffset) * VerticalScale;

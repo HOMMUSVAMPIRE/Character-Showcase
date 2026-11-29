@@ -1,4 +1,3 @@
-using System;
 using MeridianMotion.EditorTools;
 using TMPro;
 using UnityEditor;
@@ -34,17 +33,7 @@ namespace MeridianMotion.UI.EditorTools
         public static void RebuildFromMenu() => Rebuild();
 
         /// <summary>For -executeMethod: Rebuild, then exits (code 1 if it couldn't).</summary>
-        public static void RebuildFromCommandLine()
-        {
-            bool built;
-            try { built = Rebuild(); }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                built = false;
-            }
-            if (Application.isBatchMode) { EditorApplication.Exit(built ? 0 : 1); }
-        }
+        public static void RebuildFromCommandLine() => CommandLine.Run(Rebuild);
 
         /// <summary>Makes (or rebuilds) both font assets. False if a font file's missing or a character couldn't be added.</summary>
         public static bool Rebuild() => Build(BoldFontPath, DisplayAssetPath) != null & Build(RegularFontPath, BodyAssetPath) != null;

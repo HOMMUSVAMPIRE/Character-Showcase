@@ -17,7 +17,6 @@ namespace MeridianMotion.Tests.UI
     [Category(TestArea.UI)]
     public class InteractionPromptsTests : CharacterRigFixture
     {
-        private const string ManagerGuid = "c7a565a23b671483b87cbdcbf55b7a3b";
         private GameObject managerObject;
         private InteractionPrompts prompts;
 
@@ -25,12 +24,7 @@ namespace MeridianMotion.Tests.UI
         // before the rig's made, in the base fixture's SetUp.)
         private IEnumerator Ready()
         {
-            GameObject prefab = null;
-#if UNITY_EDITOR
-            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(UnityEditor.AssetDatabase.GUIDToAssetPath(ManagerGuid));
-#endif
-            if (prefab == null) { Assert.Ignore("There's no UI Manager prefab (the package's UI content) here."); }
-            managerObject = Object.Instantiate(prefab);
+            managerObject = PackageContent.InstantiateUIManager();
             rig.Floor();
             yield return rig.SpawnSettled(new Vector3(0f, 0.05f, 0f));
             prompts = rig.Track(new GameObject("Interaction Prompts")).AddComponent<InteractionPrompts>();

@@ -116,13 +116,9 @@ namespace MeridianMotion.Levels
         {
             dirty = false;
             if (!buildMesh) { return; }
-            if (!TryGetComponent(out MeshFilter filter)) { filter = gameObject.AddComponent<MeshFilter>(); }
-            if (!TryGetComponent(out MeshRenderer renderer)) { renderer = gameObject.AddComponent<MeshRenderer>(); }
             // Made from the settings whenever the water loads, so not saved with the scene.
-            if (mesh == null) { mesh = new Mesh { name = "Water Surface", hideFlags = HideFlags.DontSave }; }
+            OwnedMesh.Prepare(this, ref mesh, "Water Surface", material, out _);
             BuildSurface(mesh, size.x, size.z);
-            filter.sharedMesh = mesh;
-            if (material != null) { renderer.sharedMaterial = material; }
         }
 
         /// <summary>
@@ -164,11 +160,7 @@ namespace MeridianMotion.Levels
             mesh.RecalculateBounds();
         }
 
-        private void OnDestroy()
-        {
-            if (mesh == null) { return; }
-            if (Application.isPlaying) { Destroy(mesh); } else { DestroyImmediate(mesh); }
-        }
+        private void OnDestroy() => OwnedMesh.Release(ref mesh);
 
         private void OnDrawGizmosSelected()
         {

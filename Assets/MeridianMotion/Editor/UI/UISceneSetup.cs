@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using MeridianMotion.Cameras;
 using MeridianMotion.CharacterUI;
@@ -202,21 +203,19 @@ namespace MeridianMotion.UI.EditorTools
         }
 
         /// <summary>For -executeMethod: adds the Replay Recorder to each scene given by -scene [path] (several allowed), saves them, and exits (code 1 on failure).</summary>
-        public static void AddReplayRecorderFromCommandLine()
+        public static void AddReplayRecorderFromCommandLine() => CommandLine.Run(() =>
         {
-            string[] args = System.Environment.GetCommandLineArgs();
-            bool ok = true, any = false;
-            for (int i = 0; i < args.Length - 1; i++)
+            List<string> scenes = CommandLine.All("-scene");
+            if (scenes.Count == 0) { Debug.LogError("[UISceneSetup] Give the scenes with -scene [path]."); }
+            bool ok = scenes.Count > 0;
+            foreach (string path in scenes)
             {
-                if (args[i] != "-scene") { continue; }
-                any = true;
-                Scene scene = EditorSceneManager.OpenScene(args[i + 1], OpenSceneMode.Single);
+                Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                 ReplayRecorder recorder = AddReplayRecorder(scene, null, withUndo: false);
                 ok &= recorder != null && EditorSceneManager.SaveScene(scene);
-                Debug.Log($"[UISceneSetup] {(recorder != null ? "Added a Replay Recorder to" : "Couldn't add a Replay Recorder to")} '{args[i + 1]}'.");
+                Debug.Log($"[UISceneSetup] {(recorder != null ? "Added a Replay Recorder to" : "Couldn't add a Replay Recorder to")} '{path}'.");
             }
-            if (!any) { Debug.LogError("[UISceneSetup] Give the scenes with -scene [path]."); }
-            if (Application.isBatchMode) { EditorApplication.Exit(ok && any ? 0 : 1); }
-        }
+            return ok;
+        });
     }
 }
