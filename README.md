@@ -30,7 +30,7 @@ New to Unity? [Unity Basics](docs/unity-basics.md) explains the Unity words the 
 7. Open the project
 8. Open Assets/Showcase/Scenes/LevelPlayground/LevelPlayground.unity (the graybox level with every mechanic) and click "Play"
 
-The test levels are in Assets/Showcase/Scenes: the Meridian Complex and the Level Playground (see [docs/showcase/levels.md](docs/showcase/levels.md)), and the Meridian Basin, a variant of the Meridian Complex built from its level spec (Assets/Showcase/Levels/MeridianBasin.level.json, written by Tools/LevelSpec/examples/meridian_basin.py; see [docs/showcase/level-specs.md](docs/showcase/level-specs.md)). The Tutorial Ring teaches every move, one lesson each, then runs an agility course mixing them, sized from what the character can do ([docs/showcase/levels.md](docs/showcase/levels.md#the-tutorial-ring)).
+The test levels are in Assets/Showcase/Scenes: the Meridian Complex and the Level Playground (see [docs/showcase/levels.md](docs/showcase/levels.md)), and the Meridian Basin, a variant of the Meridian Complex built from its level spec (Assets/Showcase/Levels/MeridianBasin.level.json, written by Tools/LevelSpec/examples/meridian_basin.py; see [docs/showcase/level-specs.md](docs/showcase/level-specs.md)). The Tutorial Ring teaches every move, one lesson each, then runs an agility course mixing them, sized from what the character can do ([docs/showcase/tutorial-ring.md](docs/showcase/tutorial-ring.md)).
 
 ## How to see the code in this project
 The project is two folders. **Assets/MeridianMotion** is the package, what would ship: its code (Runtime/, Editor/), the assets it comes with (Content/: the prefabs, the mannequin and its animation, the water shaders) and its tests (Tests/). **Assets/Showcase** is everything else: the levels and their builders, the Blender pipeline, the fox and the sample models.
@@ -103,6 +103,7 @@ For using Meridian Motion in a project of your own: about what ships (Assets/Mer
 ### The showcase
 About this repository's own levels and tools, which don't ship with the package (Assets/Showcase, docs/showcase).
 - [Test levels](docs/showcase/levels.md): the Meridian Complex, the Level Playground, the mechanics in them
+- [The Tutorial Ring](docs/showcase/tutorial-ring.md): the tutorial and playtest level, its lessons, course and game
 - [Level specs](docs/showcase/level-specs.md): the level format, the Level Editor and the levelspec tool
 - [Adding level content](docs/showcase/adding-level-content.md): a new level mechanic, a new piece, changing a builder
 - [Audio](docs/showcase/audio.md): the music, the character's, the level's and the UI's sounds, and adding to them

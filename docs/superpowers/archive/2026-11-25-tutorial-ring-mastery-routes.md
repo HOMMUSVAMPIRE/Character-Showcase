@@ -14,7 +14,7 @@ times. Then the spec is regenerated, the level rebuilt and set up.
 
 **Tech Stack:** C# (Unity 6000.6, the movement simulation), Python 3 (the levelspec tool and generator), NUnit/unittest.
 
-**Spec:** `docs/superpowers/specs/2026-11-25-tutorial-ring-mastery-routes-design.md`
+**Spec:** `docs/superpowers/archive/2026-11-25-tutorial-ring-mastery-routes-design.md`
 
 ## Global Constraints
 

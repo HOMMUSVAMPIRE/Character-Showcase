@@ -442,14 +442,8 @@ def see(section):
 # The allow-lists: where a component legitimately differs from a convention, with why. Each entry is checked still to be
 # needed, so it comes off the list once the component keeps the convention.
 
-# Components that take the character over (TakeOver) without declaring Traits: AbilityTraits.None, the default, is what
-# they do with it. Declaring it (`public override AbilityTraits Traits => AbilityTraits.None;`) would say so outright.
-TAKEOVER_WITH_DEFAULT_TRAITS = {}  # Every takeover declares its Traits now (task D18): a new one may not leave them out.
 # The states the movement as a whole sets, not one ability: any component may set them without listing them.
 SHARED_STATES = {"Idle", "Moving", "Grounded", "Running", "Dead"}
-# Components no PlayMode fixture names (rig.Component<X>(), AbilityFixture<X> or typeof(X)) yet, though one tests them by
-# their settings' names. Each comes off as its fixture moves to the kit (AbilityFixture<X> names it).
-NOT_NAMED_BY_A_FIXTURE = {}  # Every component's fixture names it now (task D18): a new one's must.
 # Components documented in movement.md's own sections, as the character's basic movement, rather than in abilities.md or
 # traversal.md: movement.md must mention them outside its component list too.
 DOCUMENTED_IN_MOVEMENT_MD = {
@@ -466,10 +460,6 @@ NOT_AN_ABILITY = {
     "Wading": "it's where the character stands (water too shallow to swim in), not something it does: it never takes the "
               "character over, and how deep wading starts is no on-off switch",
 }
-# Components whose PlayMode fixture doesn't derive from the ability test kit (AbilityFixture<X>) yet. Every new ability
-# starts on the kit (the check fails without it); each of these comes off the list as its fixture moves to the kit (the
-# check fails if one has and is still listed). See docs/adding-an-ability.md, The ability test kit.
-NOT_YET_ON_THE_KIT = set()  # Every ability's fixture is on a kit now (tasks D18 and D19): a new one's must be.
 
 # The kinds of setting a tuning preset can copy (MovementSettings.Copy; MovementTuningPresetTests fails on any other):
 # a primitive (C#'s IsPrimitive: the numbers, bool and char), an enum, an AnimationCurve (copied key by key), a
@@ -721,7 +711,7 @@ def check_component_takeovers(components):
     for cls, (path, _, code, start, end, _) in components.items():
         if not overrides(code, start, end, r"bool", "TakeOver"):
             continue
-        if not overrides(code, start, end, r"AbilityTraits", "Traits") and cls not in TAKEOVER_WITH_DEFAULT_TRAITS:
+        if not overrides(code, start, end, r"AbilityTraits", "Traits"):
             problems.append(f"{where(path)}: {cls} overrides TakeOver but not Traits: add `public override AbilityTraits "
                             f"Traits => ...;` (Supported if the character isn't falling while it has it, Attached if it "
                             f"holds on to something, None if neither): {see(THE_COMPONENT)}")
@@ -730,16 +720,6 @@ def check_component_takeovers(components):
             problems.append(f"{where(path)}: {cls} overrides TakeOver but not StateEvents: add `public override "
                             f"StateEventPair[] StateEvents => stateEvents;` and a static array of StateEventPair(its "
                             f"CharacterState, its started event, its ended event): {see(ITS_STATE_FLAG)}")
-    for listed, why in (("TAKEOVER_WITH_DEFAULT_TRAITS", TAKEOVER_WITH_DEFAULT_TRAITS),):
-        member, name = r"AbilityTraits", "Traits"
-        for cls in why:
-            if cls not in components:
-                problems.append(f"{Path(__file__).relative_to(ROOT)}: {listed} lists {cls}, which isn't a movement component: take it off the list")
-            else:
-                path, _, code, start, end, _ = components[cls]
-                if overrides(code, start, end, member, name):
-                    problems.append(f"{where(path)}: {cls} declares {name} now: take it off {listed} in "
-                                    f"{Path(__file__).relative_to(ROOT)}")
 
 
 # Setting a state flag: `state |= ... CharacterState.X ...` or `state = ... CharacterState.X ...` (not a comparison).
@@ -811,24 +791,18 @@ def check_component_tests(components):
         qualified = rf"(?:[\w.]+\.)?{cls}"  # Character.Ziplines, or Ziplines
         named = rf"\bComponent\s*<\s*{qualified}\s*>\s*\(|\b(?:Ability|Moment)Fixture\s*<\s*{qualified}\s*>|\btypeof\s*\(\s*{qualified}\s*\)"
         is_named = any(re.search(named, code) for code in fixtures.values())
-        if not is_named and cls not in NOT_NAMED_BY_A_FIXTURE:
+        if not is_named:
             problems.append(f"{where(path)}: no PlayMode test fixture names {cls}: give it a fixture deriving "
                             f"AbilityFixture<{cls}> (or reach it with rig.Component<{cls}>()) in Assets/MeridianMotion/Tests/PlayMode/"
                             f"<Area>: {see(TESTS_AND_DOCS)}")
-        elif is_named and cls in NOT_NAMED_BY_A_FIXTURE:
-            problems.append(f"{where(path)}: a PlayMode fixture names {cls} now: take it off NOT_NAMED_BY_A_FIXTURE in {this}")
         on_kit = [p for p, code in fixtures.items() if re.search(rf"\bclass\s+\w+\s*:\s*(?:Ability|Moment)Fixture\s*<\s*{qualified}\s*>", code)]
         if cls in NOT_AN_ABILITY:
             continue
-        if not on_kit and cls not in NOT_YET_ON_THE_KIT:
+        if not on_kit:
             problems.append(f"{where(path)}: {cls} has no PlayMode fixture on the ability test kit: derive its fixture "
                             f"from AbilityFixture<{cls}> (SetUpToStart, InputsFor, OffSetting), or MomentFixture<{cls}> for an ability of a moment, as DashTests and "
                             f"ZiplineTests do: {see(TESTS_AND_DOCS)}")
-        elif on_kit and cls in NOT_YET_ON_THE_KIT:
-            problems.append(f"{where(on_kit[0])}: {cls}'s fixture is on the ability test kit now: take it off "
-                            f"NOT_YET_ON_THE_KIT in {this}")
-    for listed, entries in (("NOT_NAMED_BY_A_FIXTURE", NOT_NAMED_BY_A_FIXTURE), ("NOT_AN_ABILITY", NOT_AN_ABILITY),
-                            ("NOT_YET_ON_THE_KIT", NOT_YET_ON_THE_KIT)):
+    for listed, entries in (("NOT_AN_ABILITY", NOT_AN_ABILITY),):
         for cls in sorted(set(entries) - set(components)):
             problems.append(f"{this}: {listed} lists {cls}, which isn't a movement component: take it off the list")
 
@@ -958,7 +932,8 @@ ASSET_PATHS_ALLOWED = (
     # its assembly can't reference MeridianMotionAssets (it finds the mask by its GUID itself, on the line before).
     ("Editor/LevelElements/ClimbablePaintAssets.cs", '"Assets/ClimbablePaint"'),
     ("Editor/LevelElements/ClimbablePaintAssets.cs", "ClimbableMask_None.png"),
-    # New Ability writes into the package's own source (task F7 is to make it write into the user's).
+    # New Ability's Where: Package (-target Package) writes into the package's own source; a project's abilities go to the
+    # output folder.
     ("Editor/Movement/AbilityScaffold.cs", '"Assets/MeridianMotion/'),
     ("Editor/Movement/NewAbilityWindow.cs", '"Assets/MeridianMotion/Editor/Movement/"'),
     # What an output folder may be: Assets, or a folder in it.
@@ -989,7 +964,7 @@ def check_no_asset_paths_in_package():
             problems.append(f"Tools/CI/check_project_hygiene.py: ASSET_PATHS_ALLOWED's {allowed} matches nothing now: take it off")
 
 
-COMMAND_LINE_NAME = re.compile(r"\b((?:MeridianMotion|CharacterShowcase)(?:\.\w+)+)\.(\w+FromCommandLine)\b")
+COMMAND_LINE_NAME = re.compile(r"\b(MeridianMotion(?:\.\w+)+)\.(\w+FromCommandLine)\b")
 
 
 def check_command_line_entry_points():

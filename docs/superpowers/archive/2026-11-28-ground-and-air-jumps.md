@@ -12,7 +12,7 @@ wall, rope, zipline, pad or water is the ground jump by construction. `JumpState
 
 **Tech Stack:** Unity (C#, NUnit EditMode and PlayMode tests on `CharacterTestRig`), Python (hygiene check, levelspec).
 
-**Spec:** `docs/superpowers/specs/2026-11-28-ground-and-air-jumps-design.md`
+**Spec:** `docs/superpowers/archive/2026-11-28-ground-and-air-jumps-design.md`
 
 ## Global Constraints
 

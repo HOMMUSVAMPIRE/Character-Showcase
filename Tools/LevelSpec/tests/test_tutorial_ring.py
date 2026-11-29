@@ -281,7 +281,7 @@ if __name__ == "__main__":
 
 
 class Mastery(unittest.TestCase):
-    """The mastery routes over the agility course's long stretches (docs/superpowers/specs/2026-11-25-tutorial-ring-mastery-routes-design.md):
+    """The mastery routes over the agility course's long stretches (docs/superpowers/archive/2026-11-25-tutorial-ring-mastery-routes-design.md):
     an undercroft each, its main route slow, its roof the mastery line, every fall from it onto the main route."""
 
     @classmethod

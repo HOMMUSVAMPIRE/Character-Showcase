@@ -14,7 +14,7 @@ the level's checkpoints and timers, surfaces from tags, the grass and materials)
 **Tech Stack:** Unity (version from `ProjectSettings/ProjectVersion.txt`), built-in `AudioSource`/`AudioClip` only, uGUI,
 NUnit PlayMode tests on `CharacterTestRig`.
 
-**Spec:** `docs/superpowers/specs/2026-11-25-audio-system-design.md` (read it first; this plan argues from it).
+**Spec:** `docs/superpowers/archive/2026-11-25-audio-system-design.md` (read it first; this plan argues from it).
 
 ## Global Constraints
 

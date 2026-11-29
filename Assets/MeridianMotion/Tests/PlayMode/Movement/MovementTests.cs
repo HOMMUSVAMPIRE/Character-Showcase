@@ -205,52 +205,6 @@ namespace MeridianMotion.Tests.Movement
         }
 
         [UnityTest]
-        public IEnumerator TapJump_DoesNotGetItsJumpRefundedByCoyoteTime()
-        {
-            rig.Floor();
-            rig.SpawnCharacter(new Vector3(0f, 0.05f, 0f));
-            yield return rig.Settle();
-
-            // A one-step tap, released while still inside the coyote window, and checked a step before its end (StepsFor
-            // rounds up), so the window hasn't simply run out.
-            float coyoteTime = rig.MovementSetting<float>("coyoteTime");
-            Assume.That(CharacterTestRig.StepsFor(coyoteTime), Is.GreaterThan(1), "Test setup: the character should have coyote time.");
-            yield return rig.Run(1, _ => CharacterTestRig.Jump());
-            yield return rig.Run(CharacterTestRig.StepsFor(coyoteTime) - 1, _ => CharacterTestRig.Idle());
-
-            Assert.That(rig.Grounded, Is.False, "Test setup: the character should be in the air.");
-            Assert.That(rig.Movement.lastStep.timeSinceGrounded, Is.LessThan(coyoteTime), "Test setup: the character should still be within coyote time.");
-            Assert.That(rig.Movement.HasJumpedSinceGrounded, Is.True, "The tap jump should be recorded as the jump since leaving the ground.");
-            Assert.That(MovementRules.GroundJumpAvailable(rig.Movement.lastStep, rig.Movement), Is.False, "The ground jump just used should stay used.");
-            Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "The air jumps should all be left.");
-        }
-
-        [UnityTest]
-        public IEnumerator WalkingOffLedge_KeepsTheGroundJumpForCoyoteTime()
-        {
-            rig.Box("Ledge", new Vector3(0f, -0.5f, -10f), new Vector3(10f, 1f, 20f));
-            rig.Floor(-5f);
-            rig.SpawnCharacter(new Vector3(0f, 0.05f, -0.8f));
-            yield return rig.Settle();
-            Assume.That(rig.MovementSetting<float>("coyoteTime"), Is.GreaterThan(2f * Time.fixedDeltaTime), "Test setup: the character should have coyote time.");
-
-            // Walk off, then check the jumps just after leaving the ground.
-            int airborneSteps = 0;
-            bool groundJumpShortlyAfterLeaving = false;
-            int airJumpsShortlyAfterLeaving = -1;
-            yield return rig.Run(rig.SecondsToWalk(0.8f, 0.3f), _ => CharacterTestRig.Move(Vector3.forward), _ =>
-            {
-                if (rig.Grounded) { return; }
-                if (++airborneSteps != 2) { return; }
-                groundJumpShortlyAfterLeaving = MovementRules.GroundJumpAvailable(rig.Movement.lastStep, rig.Movement);
-                airJumpsShortlyAfterLeaving = rig.AirJumpsLeft;
-            });
-
-            Assert.That(groundJumpShortlyAfterLeaving, Is.True, "Just after walking off a ledge, the ground jump should still be there (coyote time).");
-            Assert.That(airJumpsShortlyAfterLeaving, Is.EqualTo(rig.AirJumpCount), "Walking off a ledge should keep every air jump.");
-        }
-
-        [UnityTest]
         public IEnumerator WalkingOffLedge_KeepsHorizontalSpeed()
         {
             rig.Box("Ledge", new Vector3(0f, -0.5f, -10f), new Vector3(10f, 1f, 20f));

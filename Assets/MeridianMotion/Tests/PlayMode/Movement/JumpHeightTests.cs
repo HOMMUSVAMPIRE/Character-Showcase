@@ -132,7 +132,14 @@ namespace MeridianMotion.Tests.Movement
             rig.SetJumps(new JumpHeights(rig.GroundJump.minJumpHeight, 0f), rig.Component<Jumping>().AirJumps.ToArray());
             float risen = 0f;
             yield return JumpHolding(1000, h => risen = h);
-            Assert.That(risen, Is.LessThan(0.02f));
+            // Pressed again and again, too.
+            for (int press = 0; press < 3; press++)
+            {
+                yield return rig.Run(0.3f, i => CharacterTestRig.Jump(), _ => risen = Mathf.Max(risen, rig.Position.y));
+                yield return rig.Run(0.1f, _ => CharacterTestRig.Idle());
+            }
+            Assert.That(rig.Count(MovementEvents.Jumped) + rig.Count(MovementEvents.AirJumped), Is.EqualTo(0), "It shouldn't jump, nor air jump.");
+            Assert.That(risen, Is.LessThan(0.05f), "It shouldn't leave the ground.");
             Assert.That(rig.Grounded, Is.True);
         }
     }

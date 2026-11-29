@@ -125,7 +125,7 @@ assemblies are split along that line:
   (`MeridianMotion.Showcase.Pipeline`), the level checks (`MeridianMotion.Showcase.LevelChecks`), the HUD
   (`MeridianMotion.Showcase.HUD` and its `.EditorTools`, and its tests, `.Tests.HUD`), the Tutorial Ring's game
   (`MeridianMotion.Showcase.TutorialRing`, its `.EditorTools` and its tests, `.Tests.TutorialRing`), their tests
-  (`MeridianMotion.Showcase.Tests.Levels`), and their content; `Tools/`; and their docs, `docs/showcase/` (the levels, the level specs, adding level content).
+  (`MeridianMotion.Showcase.Tests.Levels`), and their content; `Tools/`; and their docs, `docs/showcase/` (the levels, the Tutorial Ring, the level specs, adding level content).
 
 So nothing that ships may reference what doesn't. Shipped code reaches the pipeline only through a hook the pipeline
 registers with (`HumanoidModelPostprocessor.BeforePreparing`, which `MannequinRegeneration` uses); the mannequin's paths
@@ -155,7 +155,7 @@ where it's missing), and nothing that ships names Blender or the generators (the
    (or a bit number without its value, or a package flag past the package's bits), a `...FromCommandLine` entry point the docs or tools name that the code doesn't declare, a link in the docs to a page or heading that isn't there (or a `docs/….md` path named in the code that isn't), an `"Assets/..."` path in shipped code (find the asset by its GUID, `MeridianMotionAssets`, or write into the output folder), and a path in `run_tests.py`'s `CHANGE_RULES` that isn't there or an assembly with no rule there. And it holds every movement component
    to docs/adding-an-ability.md: a `[Tooltip]` on each setting, settings of kinds presets copy (numbers, bools, enums,
    curves), `Traits` and `StateEvents` on a takeover, its states set, a PlayMode fixture naming it (on the ability test
-   kit, `AbilityFixture<T>`, unless the script's `NOT_YET_ON_THE_KIT` lists it), its inspector name in movement.md's
+   kit, `AbilityFixture<T>`), its inspector name in movement.md's
    component list and abilities.md or traversal.md, and its place in `DefaultComponents`; each failure names the fix
    and the guide's section, and the script's allow-lists say where a component legitimately differs.
 2. **EditMode and PlayMode tests** need the Unity Editor. With Unity installed locally, close the editor and run

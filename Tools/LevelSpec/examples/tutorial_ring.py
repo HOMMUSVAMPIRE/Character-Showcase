@@ -1,7 +1,7 @@
 """Generates the Tutorial Ring level spec: a ring whose first arc teaches every move, one lesson each, and whose second
-arc is an agility course mixing them, harder as it goes (ReferenceAssets/Implementation Guidance/TutorialRingDocs; docs/showcase/levels.md, The
-Tutorial Ring). Every lesson's lock and course crossing is sized from what the character can do (envelope.json, without
-its air jumps: the tutorial's character has one jump) and checked by the lock check (levelspec.locks): if a crossing can
+arc is an agility course mixing them, harder as it goes (ReferenceAssets/Implementation Guidance/TutorialRingDocs;
+docs/showcase/tutorial-ring.md). Every lesson's lock and course crossing is sized from what the character can do
+(envelope.json, without its air jumps: the tutorial's character has one jump) and checked by the lock check (levelspec.locks): if a crossing can
 be passed without its intended move, or its move doesn't reach it with room to spare, nothing is written and it exits 1.
 Run it from the project folder:
 
@@ -1219,7 +1219,7 @@ def stretch_3(st, taught):
     return z + 24
 
 
-# ---- The mastery routes (docs/superpowers/specs/2026-11-25-tutorial-ring-mastery-routes-design.md) ----
+# ---- The mastery routes (docs/superpowers/archive/2026-11-25-tutorial-ring-mastery-routes-design.md) ----
 # Courses 1 to 3 end in long stretches: each becomes an undercroft, its main route slow (baffles, hurdles, a pit with a
 # ladder or a crate out), its roof a mastery line (catwalks, gaps through to the main route), entered by a ledge grab
 # from the stretch's last ledge. A miss falls onto the main route.

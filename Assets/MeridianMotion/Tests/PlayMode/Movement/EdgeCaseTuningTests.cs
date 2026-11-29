@@ -9,7 +9,7 @@ using UnityEngine;
 namespace MeridianMotion.Tests.Movement
 {
     /// <summary>
-    /// Tests of StandardMovementMode at the edges of its settings: zero speeds, no jumps or many, no gravity or a lot, speeds
+    /// Tests of StandardMovementMode at the edges of its settings: zero speeds, many jumps, no gravity or a lot, speeds
     /// fast enough to cross a wall's thickness in one physics step, dashes with no length, speed or cooldown, no air
     /// dashes, and no coyote time or input buffers. Each sets the values it needs on the rig's own copy of the
     /// character's movement mode (CharacterTestRig.SetMovementSetting), so they hold however the asset is tuned and
@@ -76,24 +76,7 @@ namespace MeridianMotion.Tests.Movement
         }
 
         // ---- Jumps ----
-
-        [UnityTest]
-        public IEnumerator NoJumps_NeverLeavesTheGround()
-        {
-            yield return Settle();
-            rig.SetJumps(new JumpHeights(rig.GroundJump.minJumpHeight, 0f));
-
-            float highest = 0f;
-            for (int press = 0; press < 3; press++)
-            {
-                yield return rig.Run(0.3f, i => CharacterTestRig.Jump(), _ => highest = Mathf.Max(highest, rig.Position.y));
-                yield return rig.Run(0.1f, _ => CharacterTestRig.Idle());
-            }
-
-            Assert.That(rig.Count(MovementEvents.Jumped) + rig.Count(MovementEvents.AirJumped), Is.EqualTo(0), "A character with no jumps jumped.");
-            Assert.That(highest, Is.LessThan(0.05f), "A character with no jumps left the ground.");
-            Assert.That(rig.Grounded, Is.True);
-        }
+        // (No jumps at all, a Max Jump Height of 0, is JumpHeightTests'.)
 
         [UnityTest]
         public IEnumerator ManyJumps_GivesExactlyThatMany()
