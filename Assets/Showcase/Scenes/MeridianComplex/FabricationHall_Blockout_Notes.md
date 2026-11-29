@@ -2,8 +2,7 @@
 
 The Fabrication Hall, the complex's industrial district, is graybox in `MeridianComplex.unity`, from the sheets
 `MeridianComplex-ZoneLayouts.png` (its detailed layout) and `MeridianComplex-RemainingAreas.png`. Level geometry only,
-in the placeholder smooth-concrete material. It's built by `Assets/Showcase/Editor/Levels/MeridianFabricationHallBuilder.cs`, as
-part of **Tools > Meridian Motion > Showcase > Levels > Build Meridian Complex**.
+in the placeholder smooth-concrete material. It's its part of the complex's spec, `Assets/Showcase/Levels/MeridianComplex.level.json`, built with **Build Level from Spec** (the C# builders it had were retired on 2026-11-29).
 
 The hall is laid out in its own coordinates (its middle at 0, +Z north) under a group at world (126, 0, 0): 120 × 100 m,
 from x 66 to 186.

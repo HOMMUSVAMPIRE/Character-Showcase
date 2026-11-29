@@ -1,6 +1,6 @@
 # Level Specs
 
-Each level can also be kept as data: a level spec (Assets/Showcase/Levels/[scene].level.json), listing the pieces it's built from in order, with their settings. A spec can be exported from a level's builder, edited in the Level Editor, written by hand or by other tools as JSON, XML or CSV, checked against what the character can do, drawn as a schematic, and built into a scene like any level.
+Each level is kept as data: a level spec (Assets/Showcase/Levels/[scene].level.json), listing the pieces it's built from in order, with their settings. A spec can be edited in the Level Editor, written by hand or by other tools as JSON, XML or CSV, checked against what the character can do, drawn as a schematic, and built into a scene like any level.
 
 **The format.** A spec is JSON, one line per piece:
 
@@ -22,18 +22,17 @@ Two more are optional, for a level's look:
 - `"sky"`: a skybox material's path (`"Assets/….mat"`), used as it is, in place of the procedural sky the build makes. It lights the level's ambient and reflections as the procedural one does. The Tutorial Ring's is `Assets/Showcase/Materials/Sky/Sky_29.mat`.
 - `"keepPostProcessing": true`: the build makes the level's post-processing profile (`Environment/[scene]_PostProcessing.asset`, beside the scene) only if there's none, and otherwise leaves it as it is, so tuning it in its inspector lasts across rebuilds. Left out, every build makes it again with the default grade (`LevelPostProcessing`). To start a kept profile over, delete it and rebuild.
 
-The whole format, every piece and its settings and defaults, is described by a JSON Schema, Tools/LevelSpec/level-spec.schema.json, written by Unity from the pieces themselves (Tools > Meridian Motion > Showcase > Levels > Specs > Write Spec Schema, or `-executeMethod MeridianMotion.Showcase.Levels.LevelSpecTools.WriteSchemaFromCommandLine`, and every export).
+The whole format, every piece and its settings and defaults, is described by a JSON Schema, Tools/LevelSpec/level-spec.schema.json, written by Unity from the pieces themselves (Tools > Meridian Motion > Showcase > Levels > Specs > Write Spec Schema, or `-executeMethod MeridianMotion.Showcase.Levels.LevelSpecTools.WriteSchemaFromCommandLine`).
 
-**The specs in Assets/Showcase/Levels:**
-- MeridianComplex.level.json and LevelPlayground.level.json are exported from those levels' builders.
-- MeridianBasin.level.json has no builder: it's written by a script, Tools/LevelSpec/examples/meridian_basin.py, an example of a spec made with code (see [The Meridian Basin](levels.md#the-meridian-basin)), and its scene is built from it.
+**The specs in Assets/Showcase/Levels** are every showcase level's source: each scene is built from its spec.
+- MeridianComplex.level.json and LevelPlayground.level.json were exported from the C# builders the two levels once had (retired on 2026-11-29, once each spec was checked to build its level object for object): edit them in the Level Editor, by hand, or with the levelspec tool.
+- MeridianBasin.level.json and TutorialRing.level.json are written by scripts, Tools/LevelSpec/examples/meridian_basin.py and tutorial_ring.py, examples of specs made with code (see [The Meridian Basin](levels.md#the-meridian-basin)): change the script and run it, not the spec.
 
-The levelspec tool's tests check every spec there (valid, and converting to every format and back unchanged), so one saved there has to stay valid; Unity's LevelSpecTests rebuild only the two with builders from their specs.
+The levelspec tool's tests check every spec there (valid, and converting to every format and back unchanged), so one saved there has to stay valid; Unity's LevelSpecTests build each of them.
 
 **In Unity** (Tools > Meridian Motion > Showcase > Levels > Specs):
-- **Export Level Specs** records each level's builder as it builds and writes its spec, then builds the level again from the spec and checks it's the same, object for object (the Meridian Complex and Level Playground both are). A spec that's been changed since it was exported (in the Level Editor, say) is only replaced if you say so.
-- **Build Level from Spec…** builds a level from a spec as its builder would: the scene the spec names, with its environment and bakes, and its mechanics set up on their markers (`LevelFixtureSetup`, as every build does), ready for Set Up Scene to add the character and camera.
-- From the command line: `-executeMethod MeridianMotion.Showcase.Levels.LevelSpecTools.ExportFromCommandLine` (optionally `-level "Level Playground"`, and `-force` to replace specs changed since they were exported; it exits with 1 if a spec doesn't build its level or was kept) and `...LevelSpecTools.BuildFromCommandLine -spec Assets/Showcase/Levels/LevelPlayground.level.json`.
+- **Build Level from Spec…** builds a level from a spec: the scene the spec names, with its environment and bakes, and its mechanics set up on their markers (`LevelFixtureSetup`, as every build does), ready for Set Up Scene to add the character and camera.
+- From the command line: `-executeMethod MeridianMotion.Showcase.Levels.LevelSpecTools.BuildFromCommandLine -spec Assets/Showcase/Levels/LevelPlayground.level.json`.
 
 **The Level Editor** (Tools > Meridian Motion > Showcase > Levels > Level Editor) edits a spec and shows it as it changes. Open a spec (or start a new level), then Preview builds it in an unsaved scene, without bakes.
 

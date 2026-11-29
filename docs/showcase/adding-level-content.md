@@ -1,5 +1,5 @@
 # Adding Level Content
-The steps for adding to the generated levels: a new mechanic, a new piece, or a change to a level's builder. How the levels and their pieces work is in [Test Levels](levels.md), the fixtures their mechanics are made from in [Level fixtures](../traversal.md#level-fixtures), and the format they're recorded in is in [Level Specs](level-specs.md).
+The steps for adding to the generated levels: a new mechanic, a new piece, or a change to a level. How the levels and their pieces work is in [Test Levels](levels.md), the fixtures their mechanics are made from in [Level fixtures](../traversal.md#level-fixtures), and the format they're recorded in is in [Level Specs](level-specs.md).
 
 The rule behind all of it: **the level builders know nothing about the character or the camera.** They make geometry, lighting and named markers, and their assembly references no project code but the level elements (`MeridianMotion.Levels`, Assets/MeridianMotion/Runtime/LevelElements, and its editor assembly, `MeridianMotion.Levels.EditorTools`, Assets/MeridianMotion/Editor/LevelElements). Each build turns its markers into the mechanics they stand for (`LevelFixtureSetup`, in the level elements' editor assembly, run as one of the build's steps, before the scene is saved), so a built level's mechanics work as it comes out of the build. What makes it playable (the character, its camera, and who's racing the courses' timers) is connected from the character's side by Set Up Scene (`CharacterSceneSetup`), which runs `LevelFixtureSetup` again (it leaves what's set up as it is) for a scene built some other way. See [Architecture](../architecture.md#what-may-know-about-what).
 
@@ -15,7 +15,7 @@ Something in the level the character uses or that moves by itself: a moving plat
 2. **A set-up step in `LevelFixtureSetup`** (Assets/MeridianMotion/Editor/LevelElements/LevelFixtureSetup.cs, namespace `MeridianMotion.Levels.EditorTools`): a constant for how its marker's name starts (beside the others, such as `RopePrefix`), a `SetUpX` that adds the runtime component from the name's settings (adding only what isn't there, so setting a level up again leaves it as it is), and a line in `SetUp` that finds its markers by that name. Match only "Name |" (`IsFixture`): "(future)" markers and placeholders are named for mechanics too, and shouldn't be made to work.
 3. **A piece that builds it** in `Graybox.Mechanics.cs`, naming its geometry "Name | key=value | ...": its settings, read back when the level is set up. Its name's start is `LevelFixtureSetup`'s constant (`Graybox`'s prefix constants are `LevelFixtureSetup`'s), so there's one name and nothing to keep in step.
 4. **A `LevelFixtureSetupTests` case** (Assets/MeridianMotion/Tests/EditMode/LevelElements), showing its settings are read from its name, and that a "(future)" marker isn't set up; and **PlayMode tests** of the mechanic itself (see [Automated Tests](../testing.md)).
-5. **An example in the Level Playground** (`LevelPlaygroundBuilder`).
+5. **An example in the Level Playground** (its spec, Assets/Showcase/Levels/LevelPlayground.level.json: in the Level Editor).
 6. **An outline in Tools/LevelSpec/levelspec/geometry.py**, so the levelspec tool's schematics and checks know its shape.
 
 If the character needs a new ability to use it, see [Adding a Movement Ability](../adding-an-ability.md).
@@ -23,7 +23,7 @@ If the character needs a new ability to use it, see [Adding a Movement Ability](
 ## A new level piece
 A new kind of thing levels are built from (a kind of stair, a railing, a prop).
 
-1. **Mark it `[Piece]`** and start it with `using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Piece), arg1, arg2, ...);`, its arguments in parameter order, so the level spec records it. Its parameters must be types `LevelSpec.Encode` and `Decode` handle.
+1. **Mark it `[Piece]`**, so a level spec can call it by its name with its settings. Its parameters must be types `LevelSpec.Encode` and `Decode` handle.
 2. **Its dimensions go in `LevelBuilderSettings`** (a field with a `[Tooltip]`), not constants, so they're tuned in Assets/Showcase/Levels/LevelBuilderSettings.asset.
 3. **Give its mesh a UV2.** `GrayboxMesh.AddTo` does, unless `uv2: false`: lighting bakes and the climbable paint use it.
 4. **If it looks at what's around it** (a railing following a deck's edge, say), it does so in `Graybox.Defer`, once everything else is placed.
@@ -31,16 +31,17 @@ A new kind of thing levels are built from (a kind of stair, a railing, a prop).
    - Visual detail never changes collision: trims have no collider, and structure gets one box around it.
    - Only solid pieces are occluders. Use `MakeStatic(obj, occluder: false)` for anything seen through.
 6. **An example in the Level Playground**, and **an outline in geometry.py**.
-7. **Export the specs** (Tools > Meridian Motion > Showcase > Levels > Specs > Export Level Specs), which also writes the schema with the new piece in it; `LevelEditorTests` checks a new piece of every kind is valid and builds.
+7. **Write the schema again** (Tools > Meridian Motion > Showcase > Levels > Specs > Write Spec Schema), so it has the new piece; `LevelEditorTests` checks a new piece of every kind is valid and builds.
 
-## Changing a level's builder
-1. **Build everything through pieces.** Never move, rename or delete what a piece made afterwards. To place a group, use `Graybox.Placed` or `Turned`.
-2. **No randomness except the seeded kind**, so a level builds the same every time. Use no `System.Random` but the seeded ones.
+## Changing a level
+Every level is built from its spec (Assets/Showcase/Levels): the Meridian Complex's and the Level Playground's are edited in the Level Editor (or by hand, or with the levelspec tool); the Meridian Basin's and the Tutorial Ring's are written by their scripts (Tools/LevelSpec/examples), so change the script and run it.
+
+1. **Build everything through pieces.** A piece's work is its own: a piece's code never moves, renames or deletes what another made. To place a group, use a `Placed` or `Turned` piece.
+2. **No randomness except the seeded kind**, so a level builds the same every time (a piece uses no `System.Random` but the seeded ones).
 3. **No `/` or `#` in the names of groups used as parents**: a spec's parents are paths, and `#` numbers groups of the same name.
 4. **Keep to what the character can do.** Stairs stay under the character's step height, and ramps under the envelope's ramp gradient (LevelBuilderSettings' Max Ramp Gradient). The Calibration Annex's deliberate tests are the exception. Prism footprints' edges run at multiples of 45°, so `FootprintBoxes` fills them exactly.
 5. **Try it in the Level Playground first**, which builds in seconds.
-6. **Rebuild the level** (Tools > Meridian Motion > Showcase > Levels > Build <Level>).
-7. **Re-export its spec:** `LevelSpecTools.ExportFromCommandLine -level "<Level>"`. A spec changed since its export (in the Level Editor, say) is only replaced with `-force`, so check first that the only differences are yours.
-8. **Run Set Up Scene on it**, since rebuilding removes its game setup (the spawner, the camera and the input manager; the level's mechanics come with the build: see [Spawning the Character](../spawning.md)).
-9. **For the Meridian Complex, update the area's notes** (the `*_Blockout_Notes.md` in Assets/Showcase/Scenes/MeridianComplex) with the builder.
-10. **Look at it.** The tests don't cover the levels' looks. Check the levelspec tool's movement findings, which grade every gap and climb against what the character can do (see [Level Specs](level-specs.md)).
+6. **Rebuild the level** (Build Level from Spec).
+7. **Run Set Up Scene on it**, since rebuilding removes its game setup (the spawner, the camera and the input manager; the level's mechanics come with the build: see [Spawning the Character](../spawning.md)).
+8. **For the Meridian Complex, update the area's notes** (the `*_Blockout_Notes.md` in Assets/Showcase/Scenes/MeridianComplex) with the change.
+9. **Look at it.** The tests don't cover the levels' looks. Check the levelspec tool's movement findings, which grade every gap and climb against what the character can do (see [Level Specs](level-specs.md)).

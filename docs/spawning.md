@@ -78,6 +78,6 @@ To change a level's model, open it and set it up again with the model you want: 
 
 ## Levels and the command line
 
-The Meridian Complex's builder places its spawn markers (see [Test Levels](showcase/levels.md)), so after rebuilding the level (which replaces its scene, setup included), open it and press Set Up to spawn there again.
+The Meridian Complex's spec places its spawn markers (see [Test Levels](showcase/levels.md)), so after rebuilding the level (which replaces its scene, setup included), open it and press Set Up to spawn there again.
 
 From the command line, with Unity closed, `-executeMethod MeridianMotion.EditorTools.CharacterSceneSetup.SetUpFromCommandLine -scene <scene path>` sets a scene up and saves it, optionally with `-prefab <path>`, `-model <a prepared model's name or source path>` and `-movementMode <asset path>`. Run after building the level, it sets that up too.

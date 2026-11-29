@@ -109,7 +109,6 @@ namespace MeridianMotion.Showcase.Levels
         public static GameObject Platform(Transform parent, string name, float x0, float x1, float z0, float z1, float y0, float top,
             GrayboxMaterial surface = GrayboxMaterial.Concrete, GrayboxMaterial coping = GrayboxMaterial.Graphite)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Platform), parent, name, x0, x1, z0, z1, y0, top, surface, coping);
             GameObject block = Block(parent, name, x0, x1, z0, z1, y0, top, surface);
             Coping(parent, $"{name} (Coping)", Rect(x0, z0, x1, z1), top, Mathf.Min(Settings.platforms.copingHeight, (top - y0) / 4f), coping);
             return block;
@@ -123,7 +122,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Coping(Transform parent, string name, Vector2[] shape, float top, float height, GrayboxMaterial surface = GrayboxMaterial.Graphite)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Coping), parent, name, shape, top, height, surface);
             float CopingDepth = Settings.platforms.copingDepth, CopingGap = Settings.platforms.copingGap;
             if (height < 2f * CopingGap) { return; }
             var mesh = new GrayboxMesh();
@@ -156,7 +154,6 @@ namespace MeridianMotion.Showcase.Levels
         public static GameObject Column(Transform parent, string name, Vector2 centre, Vector2 size, float y0, float y1, float yaw = 0f,
             GrayboxMaterial surface = GrayboxMaterial.Steel, bool accent = false, bool capped = true)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Column), parent, name, centre, size, y0, y1, yaw, surface, accent, capped);
             var column = new GameObject(name);
             column.transform.SetParent(parent, false);
             column.transform.SetLocalPositionAndRotation(new Vector3(centre.x, y0, centre.y), Quaternion.Euler(0f, yaw, 0f));

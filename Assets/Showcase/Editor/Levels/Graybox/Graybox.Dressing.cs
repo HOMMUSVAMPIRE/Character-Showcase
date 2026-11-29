@@ -17,7 +17,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Banner(Transform parent, Vector2 wallPoint, Vector2 outward, float top, float length, string number = null)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Banner), parent, wallPoint, outward, top, length, number);
             LevelBuilderSettings.DressingSettings d = Settings.dressing;
             var banner = new GameObject($"Banner{(number != null ? $" ({number})" : "")}");
             banner.transform.SetParent(parent, false);
@@ -56,7 +55,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void GuideLine(Transform parent, string name, Vector2[] points, float height, GrayboxMaterial surface, bool closed = false)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(GuideLine), parent, name, points, height, surface, closed);
             float w = Settings.dressing.guideLineWidth, t = Settings.markings.thickness;
             var mesh = new GrayboxMesh();
             int segments = closed ? points.Length : points.Length - 1;
@@ -169,7 +167,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Ruler(Transform parent, string name, Vector2 start, Vector2 direction, float length, float height, float labelEvery = 0f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Ruler), parent, name, start, direction, length, height, labelEvery);
             LevelBuilderSettings.DressingSettings d = Settings.dressing;
             float t = Settings.markings.thickness, y = height + t / 2f;
             Vector2 side = new(direction.y, -direction.x);
@@ -199,7 +196,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void TowerBands(Transform parent, float x0, float x1, float z0, float z1, float y0, float y1, params Vector2[] faces)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(TowerBands), parent, x0, x1, z0, z1, y0, y1, faces);
             Vector2 band = Settings.dressing.towerBand;
             var mesh = new GrayboxMesh();
             foreach (Vector2 f in faces)
@@ -229,7 +225,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void OverheadCrane(Transform parent, Vector2 a, Vector2 b, float railTop, float hookBottom)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(OverheadCrane), parent, a, b, railTop, hookBottom);
             float length = Vector2.Distance(a, b), half = length / 2f;
             Vector2 dir = (b - a) / length, middle = (a + b) / 2f;
             var crane = new GameObject("Overhead Crane");

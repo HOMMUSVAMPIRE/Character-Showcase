@@ -16,7 +16,6 @@ namespace MeridianMotion.Showcase.Levels
         public static void Wall(Transform parent, string name, Vector2 a, Vector2 b, float y0, float y1, float thickness,
             params (Vector2 centre, float width, float bottom, float top)[] openings)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Wall), parent, name, a, b, y0, y1, thickness, openings);
             float length = Vector2.Distance(a, b);
             if (length < 0.05f) { return; }
             Vector2 dir = (b - a) / length;
@@ -49,7 +48,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void RailAround(Transform rails, Vector2[] shape, float height, params (Vector2 centre, float width)[] gaps)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(RailAround), rails, shape, height, gaps);
             for (int i = 0; i < shape.Length; i++) { Rail(rails, shape[i], shape[(i + 1) % shape.Length], height, gaps); }
         }
 
@@ -60,7 +58,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Rail(Transform rails, Vector2 a, Vector2 b, float height, params (Vector2 centre, float width)[] gaps)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Rail), rails, a, b, height, gaps);
             float length = Vector2.Distance(a, b);
             if (length < 0.05f) { return; }
             Vector2 dir = (b - a) / length;

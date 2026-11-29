@@ -16,7 +16,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void CellUtilities(Transform parent, IEnumerable<Cell> cells)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(CellUtilities), parent, cells);
             LevelBuilderSettings.UtilitySettings u = Settings.utilities;
             foreach (Cell cell in cells)
             {
@@ -63,7 +62,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject UtilityStation(Transform parent, Vector2 wallPoint, Vector2 outward, float floor)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(UtilityStation), parent, wallPoint, outward, floor);
             LevelBuilderSettings.UtilitySettings u = Settings.utilities;
             var station = new GameObject("Utility Station");
             station.transform.SetParent(parent, false);

@@ -27,8 +27,8 @@ namespace MeridianMotion.Showcase.Levels
     /// <summary>
     /// A level as data: its name, the scene it's built into, and its parts, each a list of calls to Graybox's pieces
     /// (the [Piece] methods) with their settings by parameter name, in the order they're made. Building one calls
-    /// them in order (see Build), so a spec builds exactly what the builder it was recorded from builds (see
-    /// LevelSpecRecorder), and a hand-written or generated one builds whatever it lists.
+    /// them in order (see Build), so a spec builds exactly what it lists, written by hand, by the Level Editor or by a
+    /// level's script (Tools/LevelSpec/examples).
     ///
     /// In JSON (see ToJson, and Tools/LevelSpec/level-spec.schema.json, written by LevelSpecTools):
     /// <code>
@@ -497,82 +497,6 @@ namespace MeridianMotion.Showcase.Levels
                 at = found != null ? found : throw new FormatException($"There's nothing at '{path}' (no '{segment}' in '{PathOf(at, root)}') yet.");
             }
             return at;
-        }
-    }
-
-    /// <summary>
-    /// Records a build as a LevelSpec: each top-level call to a Graybox piece (not the pieces it makes itself), with
-    /// its settings, and a "State" entry wherever the builder's changed the stairs' or decks' dimensions. Each piece
-    /// calls Call first (with its arguments, in order); recording is only on while LevelSpecTools records a level.
-    /// </summary>
-    public static class LevelSpecRecorder
-    {
-        private static LevelSpec.Part part;
-        private static Transform root;
-        private static int depth;
-        private static float[] lastState;
-
-        /// <summary>Whether a build's being recorded.</summary>
-        public static bool Recording => part != null;
-
-        /// <summary>Starts recording into part, under root, the part starting from the generation settings' dimensions.</summary>
-        internal static void Begin(LevelSpec.Part into, Transform levelRoot, float[] startState)
-        {
-            part = into;
-            root = levelRoot;
-            depth = 0;
-            lastState = startState;
-        }
-
-        /// <summary>Stops recording.</summary>
-        internal static void End() => part = null;
-
-        /// <summary>The dimensions a "State" entry sets, as they are now.</summary>
-        internal static float[] CurrentState() => LevelSpec.StateFields.Select(f => f.get()).ToArray();
-
-        /// <summary>Ends a piece's call (disposing it), so the pieces it makes aren't recorded as well.</summary>
-        public readonly struct Scope : IDisposable
-        {
-            private readonly bool counted;
-            internal Scope(bool counted) => this.counted = counted;
-            public void Dispose()
-            {
-                if (counted) { depth--; }
-            }
-        }
-
-        /// <summary>Called by each piece as it starts, with its arguments in order: records it if it's a top-level call.</summary>
-        public static Scope Call(string piece, params object[] args)
-        {
-            if (part == null) { return default; }
-            if (depth++ > 0) { return new Scope(true); }
-
-            float[] state = CurrentState();
-            if (!state.SequenceEqual(lastState))
-            {
-                var entry = new JsonObject { ["piece"] = LevelSpec.StatePiece };
-                for (int i = 0; i < state.Length; i++) { entry[LevelSpec.StateFields[i].key] = (double)state[i]; }
-                part.Pieces.Add(entry);
-                lastState = state;
-            }
-
-            ParameterInfo[] parameters = LevelSpec.Pieces[piece].GetParameters();
-            if (args.Length != parameters.Length)
-            {
-                throw new InvalidOperationException($"{piece} records {args.Length} arguments but has {parameters.Length} parameters.");
-            }
-            var call = new JsonObject { ["piece"] = piece };
-            for (int i = 0; i < parameters.Length; i++)
-            {
-                ParameterInfo p = parameters[i];
-                object value = args[i];
-                // Settings left at their defaults are left out, so specs say only what's chosen.
-                if (p.HasDefaultValue && Equals(value, LevelSpec.DefaultOf(p))) { continue; }
-                if (p.GetCustomAttribute<ParamArrayAttribute>() != null && value is Array { Length: 0 }) { continue; }
-                call[p.Name] = LevelSpec.Encode(value, root);
-            }
-            part.Pieces.Add(call);
-            return new Scope(true);
         }
     }
 }

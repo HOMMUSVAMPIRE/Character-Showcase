@@ -60,7 +60,6 @@ namespace MeridianMotion.Showcase.Levels
         public static GameObject MovingPlatform(Transform parent, string label, Vector3 top, Vector3 size, Vector3 travel, float period,
             float pause = 0.75f, Vector3 spin = default, float phase = 0f, bool smooth = true, bool hazard = false)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(MovingPlatform), parent, label, top, size, travel, period, pause, spin, phase, smooth, hazard);
             var platform = new GameObject($"{MovingPlatformPrefix} ({label}) | travel={F(travel)} | period={F(period)} | pause={F(pause)}" +
                                           $" | spin={F(spin)} | phase={F(phase)} | smooth={(smooth ? 1 : 0)}");
             platform.transform.SetParent(parent, false);
@@ -93,7 +92,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject PushableCrate(Transform parent, Vector2 at, float floor, float size, bool canPull = true, float speed = 1f, string reset = "")
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(PushableCrate), parent, at, floor, size, canPull, speed, reset);
             var crate = new GameObject($"{PushablePrefix} | pull={(canPull ? 1 : 0)} | speed={F(speed)}{(string.IsNullOrEmpty(reset) ? "" : $" | reset={reset}")}");
             crate.transform.SetParent(parent, false);
             crate.transform.localPosition = new Vector3(at.x, floor + size / 2f, at.y);
@@ -117,7 +115,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Ladder(Transform parent, Vector2 at, float floor, float height, Vector2 facing, float width = 0.6f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Ladder), parent, at, floor, height, facing, width);
             LevelBuilderSettings.MechanicsSettings m = Settings.mechanics;
             float spacing = m.ladderRungSpacing, rail = m.ladderRail, rung = m.ladderRung;
             var ladder = new GameObject($"{LadderPrefix} | height={F(height)} | width={F(width)} | spacing={F(spacing)} | rail={F(rail)} | rung={F(rung)}");
@@ -155,7 +152,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Rope(Transform parent, Vector3 anchor, float length)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Rope), parent, anchor, length);
             LevelBuilderSettings.MechanicsSettings m = Settings.mechanics;
             float b = m.ropeBracket / 2f, t = m.ropeThickness / 2f;
             var bracket = new GameObject("Rope Bracket");
@@ -184,7 +180,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Zipline(Transform parent, Vector3 start, Vector3 end, float startFloor, float endFloor, float speed = 16f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Zipline), parent, start, end, startFloor, endFloor, speed);
             LevelBuilderSettings.MechanicsSettings m = Settings.mechanics;
             Vector3 along = end - start;
             float length = along.magnitude;
@@ -222,7 +217,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject BouncePad(Transform parent, Vector2 at, float floor, float size, float height, float keep = 1f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(BouncePad), parent, at, floor, size, height, keep);
             LevelBuilderSettings.MechanicsSettings m = Settings.mechanics;
             float h = size / 2f, tall = m.bouncePad.x, top = Mathf.Min(m.bouncePad.y, tall * 0.8f), inset = 0.1f;
             var pad = new GameObject($"{BouncePadPrefix} | height={F(height)}" + (keep < 1f ? $" | keep={F(keep)}" : ""));
@@ -261,7 +255,6 @@ namespace MeridianMotion.Showcase.Levels
         public static GameObject ConveyorBelt(Transform parent, string label, float x0, float x1, float z0, float z1, float top, float speed,
             float thickness = 0.5f, float spacing = 2f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(ConveyorBelt), parent, label, x0, x1, z0, z1, top, speed, thickness, spacing);
             float hx = Mathf.Abs(x1 - x0) / 2f, hz = Mathf.Abs(z1 - z0) / 2f, band = 0.05f;
             spacing = Mathf.Max(0.5f, spacing);
             var belt = new GameObject($"{ConveyorBeltPrefix} ({label}) | speed={F(speed)} | spacing={F(spacing)}");
@@ -308,7 +301,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Water(Transform parent, string name, Vector2 centre, Vector2 size, float bottom, float surface, float yaw = 0f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Water), parent, name, centre, size, bottom, surface, yaw);
             float depth = Mathf.Max(0f, surface - bottom);
             // At its surface's centre, as the runtime water is (its surface at its position, reaching down its depth).
             var water = new GameObject($"{WaterPrefix} | size={F(new Vector3(size.x, depth, size.y))} | label={name}");
@@ -348,7 +340,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject MarkedWall(Transform parent, string name, Vector2 a, Vector2 b, float y0, float y1, float thickness, TraversableWall.WallMove move)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(MarkedWall), parent, name, a, b, y0, y1, thickness, move);
             string prefix = LevelFixtureSetup.MarkedWallPrefix(move);
             bool run = move == TraversableWall.WallMove.WallRun;
             LevelBuilderSettings.MechanicsSettings m = Settings.mechanics;
@@ -405,7 +396,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject ClimbablePanel(Transform parent, Vector2 a, Vector2 b, float y0, float y1, Vector2 facing, float speed = 1f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(ClimbablePanel), parent, a, b, y0, y1, facing, speed);
             LevelBuilderSettings.MechanicsSettings m = Settings.mechanics;
             float width = Vector2.Distance(a, b), half = width / 2f, depth = m.climbablePanelDepth, height = y1 - y0;
             Vector2 along = width > 1e-4f ? (b - a) / width : Vector2.right;
@@ -449,7 +439,6 @@ namespace MeridianMotion.Showcase.Levels
         public static void TimingGate(Transform parent, string course, string role, Vector2 a, Vector2 b, float floor, Vector2 approach,
             float distance = 0f, bool display = false, int index = 0)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(TimingGate), parent, course, role, a, b, floor, approach, distance, display, index);
             LevelBuilderSettings.MechanicsSettings m = Settings.mechanics;
             float width = Vector2.Distance(a, b), half = width / 2f, p = m.gatePost / 2f, top = m.gateHeight;
             Vector2 middle = (a + b) / 2f, across = (b - a) / width;
@@ -504,7 +493,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void LowBeam(Transform parent, string name, Vector2 a, Vector2 b, float floor, float clear)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(LowBeam), parent, name, a, b, floor, clear);
             float depth = Settings.mechanics.lowBeamDepth, post = 0.3f;
             float length = Vector2.Distance(a, b);
             Vector2 dir = (b - a) / length, middle = (a + b) / 2f;

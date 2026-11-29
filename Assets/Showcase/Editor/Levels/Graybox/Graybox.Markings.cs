@@ -17,7 +17,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void HazardStripes(Transform parent, Vector2 a, Vector2 b, Vector2 inward, float height)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(HazardStripes), parent, a, b, inward, height);
             LevelBuilderSettings.MarkingSettings m = Settings.markings;
             float length = Vector2.Distance(a, b), width = m.hazardWidth, stripe = m.stripeWidth;
             if (length < 0.1f) { return; }
@@ -47,7 +46,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void CornerBrackets(Transform parent, float x0, float x1, float z0, float z1, float height)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(CornerBrackets), parent, x0, x1, z0, z1, height);
             LevelBuilderSettings.MarkingSettings m = Settings.markings;
             float arm = m.cornerBracket.x, w = m.cornerBracket.y, g = m.cornerGap, y1 = height + m.thickness;
             var mesh = new GrayboxMesh();
@@ -77,7 +75,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static TextMeshPro FloorLabel(Transform parent, string text, Vector2 at, float height, Vector2 facing, float size = 0f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(FloorLabel), parent, text, at, height, facing, size);
             float yaw = Mathf.Atan2(facing.x, facing.y) * Mathf.Rad2Deg;
             float lift = Settings.markings.thickness;
             float letters = size > 0f ? size : Settings.markings.labelHeight;
@@ -173,7 +170,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void AreaSign(Transform parent, Vector2 at, float bottom, Vector2 facing, string number, string name, bool freeStanding = false)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(AreaSign), parent, at, bottom, facing, number, name, freeStanding);
             LevelBuilderSettings.SignSettings s = Settings.signs;
             float yaw = Mathf.Atan2(-facing.x, -facing.y) * Mathf.Rad2Deg;
             var sign = new GameObject($"Area Sign ({number} {name})");

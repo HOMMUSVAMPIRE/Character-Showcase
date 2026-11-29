@@ -20,7 +20,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void CellLighting(Transform lighting, IEnumerable<Cell> cells)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(CellLighting), lighting, cells);
             LevelBuilderSettings.LightSettings lights = Settings.lights;
             LevelBuilderSettings.FixtureSettings fixtures = Settings.fixtures;
             foreach (Cell cell in cells)
@@ -124,7 +123,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Bollards(Transform parent, Vector2[] shape, float floor, params (Vector2 centre, float width)[] gaps)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Bollards), parent, shape, floor, gaps);
             Transform group = Group(parent, "Bollards");
             for (int i = 0; i < shape.Length; i++)
             {
@@ -145,7 +143,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Bollard(Transform parent, Vector2 at, float floor)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Bollard), parent, at, floor);
             var bollard = new GameObject("Bollard");
             bollard.transform.SetParent(parent, false);
             bollard.transform.localPosition = new Vector3(at.x, floor, at.y);
@@ -172,7 +169,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Floodlight(Transform parent, Vector2 at, float floor, Vector2 facing)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Floodlight), parent, at, floor, facing);
             float yaw = Mathf.Atan2(facing.x, facing.y) * Mathf.Rad2Deg;
             var flood = new GameObject("Floodlight");
             flood.transform.SetParent(parent, false);
@@ -201,7 +197,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void AccentPost(Transform parent, Vector2 at, float height)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(AccentPost), parent, at, height);
             var post = new GameObject("Accent Post (Cyan)");
             post.transform.SetParent(parent, false);
             post.transform.localPosition = new Vector3(at.x, height, at.y);

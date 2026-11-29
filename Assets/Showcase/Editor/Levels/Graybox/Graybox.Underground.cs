@@ -15,7 +15,6 @@ namespace MeridianMotion.Showcase.Levels
         public static void SlabWithHoles(Transform parent, string name, UnityEngine.Rect area, IEnumerable<UnityEngine.Rect> holes,
             float y0, float y1, GrayboxMaterial surface = GrayboxMaterial.Concrete)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(SlabWithHoles), parent, name, area, holes, y0, y1, surface);
             var cuts = new List<UnityEngine.Rect>();
             foreach (UnityEngine.Rect hole in holes) { if (hole.Overlaps(area)) { cuts.Add(hole); } }
             var zs = new SortedSet<float> { area.yMin, area.yMax };
@@ -66,7 +65,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Ground(Transform parent, float half, IEnumerable<UnityEngine.Rect> openings)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Ground), parent, half, openings);
             SlabWithHoles(Group(parent, "Ground (placeholder)"), "Ground", UnityEngine.Rect.MinMaxRect(-half, -half, half, half), openings, -1f, 0f, GrayboxMaterial.Ground);
         }
 
@@ -113,7 +111,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Cells(Transform parent, IList<Cell> cells, IList<UnityEngine.Rect> portals, float openTop, float thickness = 0.5f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Cells), parent, cells, portals, openTop, thickness);
             const float slab = 0.5f, eps = 0.01f;
             bool Inside(Vector2 p)
             {
@@ -198,7 +195,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void ShaftWalls(Transform parent, string name, float x0, float z0, float x1, float z1, float y0, float y1, float thickness = 0.5f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(ShaftWalls), parent, name, x0, z0, x1, z1, y0, y1, thickness);
             Transform shaft = Group(parent, name);
             float t = thickness;
             Block(shaft, "Wall (North)", x0 - t, x1 + t, z1, z1 + t, y0, y1, GrayboxMaterial.Panel);

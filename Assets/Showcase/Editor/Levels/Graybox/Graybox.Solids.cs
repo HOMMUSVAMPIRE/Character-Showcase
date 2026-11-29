@@ -14,7 +14,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Prism(Transform parent, string name, Vector2[] shape, float y0, float y1, GrayboxMaterial surface = GrayboxMaterial.Concrete)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Prism), parent, name, shape, y0, y1, surface);
             var vertices = new List<Vector3>();
             var triangles = new List<int>();
             Vector3 centroid = Vector3.zero;

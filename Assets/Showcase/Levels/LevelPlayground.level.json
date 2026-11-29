@@ -83,7 +83,9 @@
         {"piece": "UtilityStation", "parent": "Building/Objects", "wallPoint": [33.5, -22], "outward": [-1, 0], "floor": 0},
         {"piece": "Block", "parent": "Building/Objects", "name": "Shelf", "x0": 17, "x1": 23, "z0": -34.5, "z1": -33, "y0": 0, "y1": 2.5, "surface": "Graphite"},
         {"piece": "AreaSign", "parent": "Building", "at": [13.5, -30.5], "bottom": 1.2, "facing": [-1, 0], "number": "00", "name": "Level Playground"},
-        {"piece": "Banner", "parent": "Building", "wallPoint": [19.5, -15.5], "outward": [0, 1], "top": 5.6, "length": 3.6, "number": "00"}
+        {"piece": "Banner", "parent": "Building", "wallPoint": [19.5, -15.5], "outward": [0, 1], "top": 5.6, "length": 3.6, "number": "00"},
+        {"piece": "Ivy", "parent": "Building", "a": [34.5, -36.5], "b": [34.5, -15.5], "outward": [1, 0], "y0": 0, "y1": 6, "salt": 1},
+        {"piece": "Vines", "parent": "Building", "a": [34.5, -36.5], "b": [34.5, -15.5], "outward": [1, 0], "top": 6, "drop": 2.5, "salt": 1}
       ]
     },
     {
@@ -132,7 +134,7 @@
         {"piece": "HazardStripes", "parent": "Movement Tests", "a": [-24, -40], "b": [-24, -36], "inward": [1, 0], "height": 4},
         {"piece": "Flight", "parent": "Movement Tests", "name": "Stair (Beam Start)", "basePoint": [-36, -30.4], "direction": [0, -1], "width": 4, "y0": 0, "y1": 4},
         {"piece": "Ruler", "parent": "Movement Tests", "name": "Ruler (Beam)", "start": [-33.5, -35.2], "direction": [1, 0], "length": 9, "height": 0},
-        {"piece": "Block", "parent": "Movement Tests", "name": "Wall-Run Wall (+8)", "x0": -33, "x1": -23, "z0": -33, "z1": -32, "y0": 0, "y1": 8, "surface": "Panel"}
+        {"piece": "MarkedWall", "parent": "Movement Tests", "name": "+8", "a": [-33, -32.5], "b": [-23, -32.5], "y0": 0, "y1": 8, "thickness": 1, "move": "WallRun"}
       ]
     },
     {

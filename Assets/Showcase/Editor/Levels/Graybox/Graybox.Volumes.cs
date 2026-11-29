@@ -28,7 +28,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Checkpoint(Transform parent, string id, Vector3 feet, float yaw, Vector3 size, bool start = false, bool marked = true)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Checkpoint), parent, id, feet, yaw, size, start, marked);
             var checkpoint = new GameObject($"{CheckpointPrefix} | id={id} | start={(start ? 1 : 0)} | size={F(size)}");
             checkpoint.transform.SetParent(parent, false);
             checkpoint.transform.SetLocalPositionAndRotation(feet, Quaternion.Euler(0f, yaw, 0f));
@@ -47,7 +46,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject HazardVolume(Transform parent, string name, Vector3 centre, Vector3 size)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(HazardVolume), parent, name, centre, size);
             var hazard = new GameObject($"{HazardPrefix} ({name}) | size={F(size)}");
             hazard.transform.SetParent(parent, false);
             hazard.transform.localPosition = centre;
@@ -58,7 +56,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject LessonZone(Transform parent, string lesson, Vector3 centre, Vector3 size, float yaw = 0f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(LessonZone), parent, lesson, centre, size, yaw);
             var zone = new GameObject($"{LessonZonePrefix} | lesson={lesson} | size={F(size)}");
             zone.transform.SetParent(parent, false);
             zone.transform.SetLocalPositionAndRotation(centre, Quaternion.Euler(0f, yaw, 0f));
@@ -72,7 +69,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject ShortcutGate(Transform parent, string id, Vector3 centre, Vector3 size, Vector3 travel, float time, float yaw = 0f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(ShortcutGate), parent, id, centre, size, travel, time, yaw);
             var gate = new GameObject($"{ShortcutGatePrefix} | id={id} | travel={F(travel)} | time={F(time)}");
             gate.transform.SetParent(parent, false);
             gate.transform.SetLocalPositionAndRotation(centre, Quaternion.Euler(0f, yaw, 0f));
@@ -93,7 +89,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject ShortcutTrigger(Transform parent, string gate, Vector3 centre, Vector3 size, float yaw = 0f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(ShortcutTrigger), parent, gate, centre, size, yaw);
             var trigger = new GameObject($"{ShortcutTriggerPrefix} | gate={gate} | size={F(size)}");
             trigger.transform.SetParent(parent, false);
             trigger.transform.SetLocalPositionAndRotation(centre, Quaternion.Euler(0f, yaw, 0f));

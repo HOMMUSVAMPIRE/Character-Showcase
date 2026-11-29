@@ -27,7 +27,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Ivy(Transform parent, Vector2 a, Vector2 b, Vector2 outward, float y0, float y1, int salt, float cover = 0.6f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Ivy), parent, a, b, outward, y0, y1, salt, cover);
             Defer(() =>
             {
                 IvyGrowth.Settings settings = Settings.foliage.ivyGrowth;
@@ -120,7 +119,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Vines(Transform parent, Vector2 a, Vector2 b, Vector2 outward, float top, float drop, int salt, float cover = 0.5f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Vines), parent, a, b, outward, top, drop, salt, cover);
             Defer(() =>
             {
                 IvyGrowth.Settings settings = Settings.foliage.vineGrowth;

@@ -188,7 +188,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Marker(Transform parent, string name, Vector2 at, float height)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Marker), parent, name, at, height);
             var marker = new GameObject(name);
             marker.transform.SetParent(parent, false);
             marker.transform.localPosition = new Vector3(at.x, height, at.y);
@@ -208,7 +207,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void SpawnMarker(Transform parent, string name, Vector2 at, float height, float yaw)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(SpawnMarker), parent, name, at, height, yaw);
             var marker = new GameObject($"{SpawnMarkerPrefix} ({name})");
             marker.transform.SetParent(parent, false);
             marker.transform.localPosition = new Vector3(at.x, height, at.y);
@@ -269,7 +267,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static Transform Group(Transform parent, string name)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Group), parent, name);
             var group = new GameObject(name).transform;
             group.SetParent(parent, false);
             return group;
@@ -279,7 +276,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static Transform Turned(Transform parent, string name, float yaw)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Turned), parent, name, yaw);
             Transform group = Group(parent, name);
             group.localRotation = Quaternion.Euler(0f, yaw, 0f);
             return group;
@@ -292,7 +288,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static Transform Placed(Transform parent, string name, Vector3 position, float yaw = 0f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Placed), parent, name, position, yaw);
             Transform group = Group(parent, name);
             group.SetLocalPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
             return group;
@@ -305,7 +300,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Box(Transform parent, string name, Vector3 localCentre, Vector3 size, float yaw = 0f, GrayboxMaterial surface = GrayboxMaterial.Concrete)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Box), parent, name, localCentre, size, yaw, surface);
             GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             box.name = name;
             box.transform.SetParent(parent, false);
@@ -322,7 +316,6 @@ namespace MeridianMotion.Showcase.Levels
         public static GameObject BoxXZ(Transform parent, string name, Vector2 centre, Vector2 size, float y0, float y1, float yaw = 0f,
             GrayboxMaterial surface = GrayboxMaterial.Concrete)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(BoxXZ), parent, name, centre, size, y0, y1, yaw, surface);
             return Box(parent, name, new Vector3(centre.x, (y0 + y1) / 2f, centre.y), new Vector3(size.x, y1 - y0, size.y), yaw, surface);
         }
 
@@ -330,7 +323,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Trim(Transform parent, string name, Vector2 centre, Vector2 size, float y0, float y1, float yaw, GrayboxMaterial surface)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Trim), parent, name, centre, size, y0, y1, yaw, surface);
             GameObject trim = BoxXZ(parent, name, centre, size, y0, y1, yaw, surface);
             Object.DestroyImmediate(trim.GetComponent<BoxCollider>());
             MakeStatic(trim, occluder: false);
@@ -342,7 +334,6 @@ namespace MeridianMotion.Showcase.Levels
         public static GameObject Block(Transform parent, string name, float x0, float x1, float z0, float z1, float y0, float y1,
             GrayboxMaterial surface = GrayboxMaterial.Concrete)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Block), parent, name, x0, x1, z0, z1, y0, y1, surface);
             return BoxXZ(parent, name, new Vector2((x0 + x1) / 2f, (z0 + z1) / 2f), new Vector2(x1 - x0, z1 - z0), y0, y1, 0f, surface);
         }
 

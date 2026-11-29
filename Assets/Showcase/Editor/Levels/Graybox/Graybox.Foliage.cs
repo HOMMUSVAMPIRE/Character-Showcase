@@ -24,7 +24,6 @@ namespace MeridianMotion.Showcase.Levels
         {
             // A seed of its own, drawn from the random it was given, so a level spec can record it (see SeededRandom).
             if (random is not SeededRandom) { random = new SeededRandom(random.Next()); }
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Tree), parent, at, floor, random);
             LevelBuilderSettings.FoliageSettings f = Settings.foliage;
             float Range(Vector2 range) => Mathf.Lerp(range.x, range.y, (float)random.NextDouble());
             float trunk = Range(f.trunkHeight), radius = Range(f.canopyRadius), turn = (float)random.NextDouble() * 360f;
@@ -78,7 +77,6 @@ namespace MeridianMotion.Showcase.Levels
         {
             // A seed of its own, drawn from the random it was given, so a level spec can record it (see SeededRandom).
             if (random is not SeededRandom) { random = new SeededRandom(random.Next()); }
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Planter), parent, name, x0, x1, z0, z1, floor, tree, random);
             float h = Settings.foliage.planterHeight, rim = 0.15f, soil = h - 0.12f;
             var planter = new GameObject(name);
             planter.transform.SetParent(parent, false);
@@ -117,7 +115,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void ScatterTrees(Transform parent, UnityEngine.Rect area, float floor, int salt, float spread = 1f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(ScatterTrees), parent, area, floor, salt, spread);
             Defer(() =>
             {
                 LevelBuilderSettings.FoliageSettings f = Settings.foliage;
@@ -154,7 +151,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Lawns(Transform parent, UnityEngine.Rect area, float[] floors, int salt, float spacing = 1f, float density = 1f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Lawns), parent, area, floors, salt, spacing, density);
             Defer(() =>
             {
                 LevelBuilderSettings.FoliageSettings f = Settings.foliage;

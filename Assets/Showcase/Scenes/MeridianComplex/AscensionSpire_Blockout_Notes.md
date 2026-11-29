@@ -2,8 +2,7 @@
 
 The Ascension Spire, the complex's vertical-traversal district, is graybox in `MeridianComplex.unity`, from the sheets
 `MeridianComplex-ZoneLayouts.png` (its detailed layout) and `MeridianComplex-RemainingAreas.png`. Level geometry only,
-in the placeholder smooth-concrete material. It's built by `Assets/Showcase/Editor/Levels/MeridianAscensionSpireBuilder.cs`, as
-part of **Tools > Meridian Motion > Showcase > Levels > Build Meridian Complex**.
+in the placeholder smooth-concrete material. It's its part of the complex's spec, `Assets/Showcase/Levels/MeridianComplex.level.json`, built with **Build Level from Spec** (the C# builders it had were retired on 2026-11-29).
 
 The spire is laid out in its own coordinates, centred on the central core, under a group at world (48, 0, 148).
 

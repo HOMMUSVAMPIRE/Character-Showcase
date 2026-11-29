@@ -2,8 +2,7 @@
 
 The Service Network, the complex's underground maintenance level, is graybox in `MeridianComplex.unity`, from the
 sheet `MeridianComplex-RemainingAreas.png`. Level geometry only, in the placeholder smooth-concrete material, plus
-simple lighting (below). It's built by `Assets/Showcase/Editor/Levels/MeridianServiceNetworkBuilder.cs`, as part of **Tools >
-Meridian Motion > Showcase > Levels > Build Meridian Complex**. It's laid out in world coordinates.
+simple lighting (below). It's its part of the complex's spec, `Assets/Showcase/Levels/MeridianComplex.level.json`, built with **Build Level from Spec** (the C# builders it had were retired on 2026-11-29). It's laid out in world coordinates.
 
 ## Where it is, and how it joins
 

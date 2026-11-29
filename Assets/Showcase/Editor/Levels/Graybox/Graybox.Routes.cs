@@ -19,7 +19,6 @@ namespace MeridianMotion.Showcase.Levels
         public static float Flight(Transform parent, string name, Vector2 basePoint, Vector2 direction, float width, float y0, float y1,
             float floor = 0f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Flight), parent, name, basePoint, direction, width, y0, y1, floor);
             int steps = Mathf.CeilToInt((y1 - y0) / StepRise - 1e-4f);
             float rise = (y1 - y0) / steps;
             float yaw = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
@@ -103,7 +102,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Ramp(Transform parent, string name, Vector2 start, Vector2 direction, float width, float length, float y0, float y1)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Ramp), parent, name, start, direction, width, length, y0, y1);
             Transform ramp = Group(parent, name);
             float yaw = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
             float slope = Mathf.Atan2(y0 - y1, length) * Mathf.Rad2Deg;
@@ -137,7 +135,6 @@ namespace MeridianMotion.Showcase.Levels
         public static void Bridge(Transform bridges, Transform rails, Transform connections, string name, Vector2 start, Vector2 direction,
             float width, float height)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Bridge), bridges, rails, connections, name, start, direction, width, height);
             Transform bridge = Group(bridges, name.Replace("To ", "Bridge to ").Replace("Future Connection", "Bridge"));
             Vector2 end = Walkway(bridge, rails, start, direction, BridgeLength, width, height);
             Marker(connections, name, end, height);
@@ -162,7 +159,6 @@ namespace MeridianMotion.Showcase.Levels
         public static Vector2 Walkway(Transform parent, Transform rails, Vector2 start, Vector2 direction, float length, float width,
             float height, bool suspended = false)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Walkway), parent, rails, start, direction, length, width, height, suspended);
             float yaw = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
             Vector2 end = start + direction * length, side = new Vector2(direction.y, -direction.x) * (width / 2f);
             BoxXZ(parent, "Deck", start + direction * (length / 2f), new Vector2(width, length), height - Deck, height, yaw);

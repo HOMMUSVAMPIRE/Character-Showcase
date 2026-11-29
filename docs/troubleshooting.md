@@ -119,11 +119,8 @@ The mannequin, the model prefabs, the level scenes, the level specs, the climbab
 **A level has no character, camera or spawn points after rebuilding it.**
 A build attaches the level's mechanics (moving platforms, ropes, water, course timers) itself, but makes a new scene, without its game setup. Run Set Up Scene on it again, which also tells the course timers who's racing (see [Spawning the Character](spawning.md)).
 
-**A fixture doesn't work in a scene that wasn't built by a builder.**
+**A fixture doesn't work in a scene that wasn't built from a spec.**
 Its name has to start with one of `LevelFixtureSetup`'s names, with its settings after it ("Rope | length=m"): Set Up Scene runs `LevelFixtureSetup`, which sets up what matches and leaves the rest (see [Adding Level Content](showcase/adding-level-content.md)).
-
-**Exporting a level's spec refuses to replace it.**
-The spec has changed since it was exported (in the Level Editor, say). Check that only your changes differ, then export with `-force` (see [Level Specs](showcase/level-specs.md)).
 
 ## The grass
 **A lawn has no grass, only its flat colour.**

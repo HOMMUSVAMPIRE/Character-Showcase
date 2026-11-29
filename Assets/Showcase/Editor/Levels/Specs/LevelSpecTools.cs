@@ -13,57 +13,40 @@ using Object = UnityEngine.Object;
 namespace MeridianMotion.Showcase.Levels
 {
     /// <summary>
-    /// Level specs (LevelSpec) from the levels' builders and back: exports each level as a spec (recording its build:
-    /// LevelSpecRecorder) and checks the spec builds the same level, object for object; builds a level from a spec,
-    /// like a builder (the build window, or -executeMethod); and writes the specs' JSON Schema for other tools.
+    /// Level specs (LevelSpec), every showcase level's source: builds a level from its spec (the build window, or
+    /// -executeMethod), compares two builds object for object (Snapshot, Compare), and writes the specs' JSON Schema for
+    /// other tools.
     ///
     /// Menu: Tools > Meridian Motion > Showcase > Levels > Specs. Command line (Unity closed):
-    /// <c>-executeMethod MeridianMotion.Showcase.Levels.LevelSpecTools.ExportFromCommandLine [-level "Level Playground"]</c>,
-    /// <c>...LevelSpecTools.BuildFromCommandLine -spec Assets/Showcase/Levels/LevelPlayground.level.json</c> and
-    /// <c>...LevelSpecTools.WriteSchemaFromCommandLine</c>.
+    /// <c>-executeMethod MeridianMotion.Showcase.Levels.LevelSpecTools.BuildFromCommandLine -spec Assets/Showcase/Levels/LevelPlayground.level.json</c>
+    /// and <c>...LevelSpecTools.WriteSchemaFromCommandLine</c>.
     /// </summary>
     public static class LevelSpecTools
     {
-        /// <summary>Where exported specs go: "[scene file name].level.json".</summary>
+        /// <summary>Where the levels' specs are: "[scene file name].level.json".</summary>
         public const string SpecFolder = "Assets/Showcase/Levels";
         /// <summary>The specs' JSON Schema, for tools outside Unity (relative to the project folder).</summary>
         public const string SchemaPath = "Tools/LevelSpec/level-spec.schema.json";
 
-        private static readonly Dictionary<string, Func<LevelDefinition>> Levels = new()
-        {
-            ["Meridian Complex"] = () => MeridianComplexBuilder.Scene,
-            ["Level Playground"] = () => LevelPlaygroundBuilder.Scene,
-        };
-
-        /// <summary>The levels that have builders, which can be exported as specs.</summary>
-        public static IReadOnlyList<string> LevelNames => Levels.Keys.ToList();
-
-        /// <summary>Where a level's spec is exported to.</summary>
-        public static string SpecPathFor(string scenePath) => $"{SpecFolder}/{Path.GetFileNameWithoutExtension(scenePath)}.level.json";
-
-        // ---- Recording and building ----
+        // ---- Building ----
 
         /// <summary>
         /// Builds parts in a new scene (replacing what's open) under a root named name, in the levels' palette, as
-        /// LevelDefinition does up to its environment (no environment, saving or bakes), with each part's recording
-        /// started and ended by around (null: none). Returns the root.
+        /// LevelDefinition does up to its environment (no environment, saving or bakes). Returns the root.
         /// </summary>
-        private static Transform BuildParts(string name, IEnumerable<(string name, Action<Transform, Material> build)> parts,
-            Action<string, Transform> before = null, Action after = null)
+        private static Transform BuildParts(string name, IEnumerable<(string name, Action<Transform, Material> build)> parts)
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Material[] palette = LevelDefinition.Palette();
             Material concrete = palette[(int)Graybox.GrayboxMaterial.Concrete];
             Transform root = new GameObject(name).transform;
             Graybox.ClearDeferred();
-            foreach ((string partName, Action<Transform, Material> build) in parts)
+            foreach ((string _, Action<Transform, Material> build) in parts)
             {
                 Graybox.UsePalette(palette);
                 // Each part starts from the generation settings' dimensions, as a spec's parts are built.
                 Graybox.Begin(concrete);
-                before?.Invoke(partName, root);
-                try { build(root, concrete); }
-                finally { after?.Invoke(); }
+                build(root, concrete);
             }
             Graybox.UsePalette(palette);
             Graybox.Begin(concrete);
@@ -71,23 +54,7 @@ namespace MeridianMotion.Showcase.Levels
             return root;
         }
 
-        /// <summary>Records a level's build as a spec. The level's left built in the open scene; returns its root too.</summary>
-        internal static LevelSpec Record(LevelDefinition level, out Transform root)
-        {
-            var spec = new LevelSpec { Name = level.Name, Scene = level.ScenePath, FloraSeed = level.FloraSeed };
-            Graybox.FloraSeed = level.FloraSeed;
-            root = BuildParts(level.Name, level.Parts,
-                (partName, levelRoot) =>
-                {
-                    var part = new LevelSpec.Part { Name = partName };
-                    spec.Parts.Add(part);
-                    LevelSpecRecorder.Begin(part, levelRoot, LevelSpecRecorder.CurrentState());
-                },
-                LevelSpecRecorder.End);
-            return spec;
-        }
-
-        /// <summary>A level built from a spec, as the builders' levels are (LevelDefinition: its steps, environment and bakes).</summary>
+        /// <summary>The level a spec builds: its parts, in order, each built from its pieces; its flora seed, sky and post-processing.</summary>
         internal static LevelDefinition SceneFor(LevelSpec spec) => new(spec.Name, spec.Scene,
             spec.Parts.Select(part => (part.Name, (Action<Transform, Material>)((root, material) =>
             {
@@ -96,28 +63,6 @@ namespace MeridianMotion.Showcase.Levels
                 Graybox.FloraSeed = spec.FloraSeed;
                 LevelSpec.Build(part, root);
             }))).ToArray()) { FloraSeed = spec.FloraSeed, SkyPath = spec.Sky, KeepPostProcessing = spec.KeepPostProcessing };
-
-        /// <summary>
-        /// Records a level as a spec, writes it out and reads it back, and builds that: returns the spec, and how what
-        /// it built differs from what the builder built (empty if it's the same, object for object).
-        /// </summary>
-        internal static LevelSpec RecordAndCheck(LevelDefinition level, out List<string> differences)
-        {
-            LevelSpec spec = Record(level, out Transform built);
-            List<string> expected = Snapshot(built);
-            LevelSpec read = LevelSpec.FromJson(spec.ToJson());
-            Transform rebuilt = BuildParts(read.Name, SceneFor(read).Parts);
-            differences = Compare(expected, Snapshot(rebuilt));
-            return spec;
-        }
-
-        /// <summary>For tests: how a level rebuilt from its own spec (round-tripped through JSON) differs from the level (empty: none).</summary>
-        public static List<string> CheckRoundTrip(string levelName)
-        {
-            RecordAndCheck(Levels[levelName](), out List<string> differences);
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            return differences;
-        }
 
         /// <summary>For tests: builds a spec's parts (as JSON text) in a new scene, without its environment or bakes; returns the root.</summary>
         public static Transform BuildForTest(string json)
@@ -196,82 +141,6 @@ namespace MeridianMotion.Showcase.Levels
         }
 
         // ---- Exporting ----
-
-        /// <summary>
-        /// Exports levels (by name) as specs in Assets/Showcase/Levels, each checked by building it again from the spec; writes
-        /// the schema too. Leaves an empty scene open. Returns whether every spec built its level exactly.
-        /// </summary>
-        public static bool Export(IEnumerable<string> levelNames, Func<string, string, bool> replaceChanged = null)
-        {
-            bool allSame = true;
-            Directory.CreateDirectory(SpecFolder);
-            foreach (string name in levelNames)
-            {
-                LevelDefinition level = Levels[name]();
-                var timer = System.Diagnostics.Stopwatch.StartNew();
-                LevelSpec spec = RecordAndCheck(level, out List<string> differences);
-                string path = SpecPathFor(level.ScenePath);
-                string json = spec.ToJson();
-                // A spec that's changed since it was exported (in the Level Editor, say) is only replaced if asked.
-                if (File.Exists(path) && File.ReadAllText(path) != json && (replaceChanged == null || !replaceChanged(name, path)))
-                {
-                    Debug.LogWarning($"[Level specs] Kept '{path}': it isn't what the {name}'s builder builds (edited since it was exported?). " +
-                                     "Export it with -force (or say Replace) to replace it with the builder's.");
-                    allSame = false;
-                    continue;
-                }
-                File.WriteAllText(path, json);
-                int pieces = spec.Parts.Sum(p => p.Pieces.Count);
-                if (differences.Count == 0)
-                {
-                    Debug.Log($"[Level specs] Exported '{name}' to '{path}': {spec.Parts.Count} parts, {pieces} pieces; it builds the same level ({timer.Elapsed.TotalSeconds:0.0} s).");
-                }
-                else
-                {
-                    allSame = false;
-                    Debug.LogError($"[Level specs] Exported '{name}' to '{path}', but it doesn't build the same level:\n{string.Join("\n", differences)}");
-                }
-            }
-            WriteSchema();
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            AssetDatabase.Refresh();
-            return allSame;
-        }
-
-        [MenuItem("Tools/Meridian Motion/Showcase/Levels/Specs/Export Level Specs", priority = 120)]
-        private static void ExportFromMenu()
-        {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) { return; }
-            string open = EditorSceneManager.GetActiveScene().path;
-            try
-            {
-                Export(LevelNames, (name, path) => EditorUtility.DisplayDialog("Export Level Specs",
-                    $"'{path}' isn't what the {name}'s builder builds: it's been edited since it was exported (in the Level Editor?), or the builder's changed.\n\n" +
-                    "Replace it with the builder's? Edits made to the spec will be lost.", "Replace", "Keep the Spec"));
-            }
-            finally
-            {
-                if (!string.IsNullOrEmpty(open)) { EditorSceneManager.OpenScene(open); }
-            }
-        }
-
-        /// <summary>
-        /// For -executeMethod: exports every level's spec, or the one named by -level; exits 1 if a spec doesn't build
-        /// its level, or one's been changed since it was exported (kept unless -force is given).
-        /// </summary>
-        public static void ExportFromCommandLine()
-        {
-            string level = CommandLine.Argument("-level");
-            if (level != null && !Levels.ContainsKey(level))
-            {
-                Debug.LogError($"[Level specs] There's no level '{level}': {string.Join(", ", LevelNames)}.");
-                CommandLine.Finish(false);
-                return;
-            }
-            bool force = CommandLine.Has("-force");
-            bool ok = Export(level != null ? new[] { level } : LevelNames, (_, _) => force);
-            CommandLine.Finish(ok);
-        }
 
         // ---- Building from a spec ----
 

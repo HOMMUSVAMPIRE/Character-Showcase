@@ -15,7 +15,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject IBeamColumn(Transform parent, string name, Vector2 centre, Vector2 size, float y0, float y1, float yaw = 0f)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(IBeamColumn), parent, name, centre, size, y0, y1, yaw);
             var column = new GameObject(name);
             column.transform.SetParent(parent, false);
             column.transform.SetLocalPositionAndRotation(new Vector3(centre.x, y0, centre.y), Quaternion.Euler(0f, yaw, 0f));
@@ -42,7 +41,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject Truss(Transform parent, string name, Vector2 a, Vector2 b, float y0, float y1)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Truss), parent, name, a, b, y0, y1);
             float thickness = Settings.structure.trussThickness, chord = Settings.structure.trussChord;
             float length = Vector2.Distance(a, b), half = length / 2f, t = thickness / 2f;
             Vector2 dir = (b - a) / length, middle = (a + b) / 2f;
@@ -84,7 +82,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static GameObject BracedFrame(Transform parent, string name, Vector2 a, Vector2 b, float y0, float y1)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(BracedFrame), parent, name, a, b, y0, y1);
             float post = Settings.structure.framePost, brace = Settings.structure.frameBrace;
             float length = Vector2.Distance(a, b), half = length / 2f, p = post / 2f;
             Vector2 dir = (b - a) / length, middle = (a + b) / 2f;
@@ -114,7 +111,6 @@ namespace MeridianMotion.Showcase.Levels
         [Piece]
         public static void Bracket(Transform parent, Vector2 wallPoint, Vector2 outward, float underside)
         {
-            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(Bracket), parent, wallPoint, outward, underside);
             float size = Settings.structure.bracketSize;
             var bracket = new GameObject("Bracket");
             bracket.transform.SetParent(parent, false);

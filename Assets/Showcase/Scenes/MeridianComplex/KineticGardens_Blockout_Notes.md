@@ -2,8 +2,8 @@
 
 The Kinetic Gardens, the complex's open-air traversal district, is graybox in `MeridianComplex.unity`, alongside the
 Concourse, from the blockout plan `MeridianComplex-KineticGardens.png`. Level geometry only, in the placeholder smooth-concrete material (see Concourse_Blockout_Notes.md). The
-scene is built by **Tools > Meridian Motion > Showcase > Levels > Build Meridian Complex**, which builds the gardens with
-`Assets/Showcase/Editor/Levels/MeridianKineticGardensBuilder.cs`; rebuilding replaces the scene. The gardens share the
+scene is built from the complex's spec, `Assets/Showcase/Levels/MeridianComplex.level.json` (the gardens are its
+second part), with **Build Level from Spec**; rebuilding replaces the scene. The gardens share the
 Concourse's world coordinates.
 
 ## Where it is, and how it joins the Concourse
@@ -20,8 +20,8 @@ the entrance (44 × 24 m, at ±0):
 
 - **Gentle route (the main way in).** From a gap in the Concourse's north-west guardrail at +8, just north-east of
   its +20 terrace, down a 1:6 ramp (the plan's beginner grade, about 9.5°) to a landing at +4, and another 1:6 ramp
-  to the forecourt: 8 m wide, 52 m long, no stairs. Its position and width are set in MeridianConcourseBuilder
-  (GardensRouteStart and GardensRouteWidth), which leaves the gap in the guardrail for it.
+  to the forecourt: 8 m wide, 52 m long, no stairs. Its position and width were the Concourse builder's
+  (GardensRouteStart and GardensRouteWidth), and are now in the spec's pieces, with the gap in the guardrail for it.
 - **High route.** Stairs down from the end of the Concourse's north-west bridge at +20 (the exit the Concourse plan
   gives for the gardens), with landings at +14 and +8, in the Concourse's stair profile. Coming this way you go up to
   +20 and down into the gardens; it's also the "return" climb from the gardens' +20 viewpoint.
