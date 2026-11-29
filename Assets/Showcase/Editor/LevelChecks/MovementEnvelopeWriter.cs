@@ -91,14 +91,34 @@ namespace MeridianMotion.Showcase.LevelChecks
             // A single jump's widest gaps between decks (stepping up; and catching the far lip), where they're measured.
             string Gaps(MovementCapabilities.Move m) => float.IsNaN(m.WidestGap) ? ""
                 : $", \"widestGap\": {N(m.WidestGap)}, \"widestGapCatchingLip\": {N(m.WidestGapCatchingLip)}";
+            string P(float v) => float.IsNaN(v) ? "null" : v.ToString("0.###", CultureInfo.InvariantCulture);
+            // A single jump's reaction window: its three moments, each with when Jump is pressed (s from leaving the lip),
+            // the widest gap crossed to a far deck at each landing offset, and its path ([s, along, up, along speed, up
+            // speed, body's low, body's high] every sample).
+            string Window(MovementCapabilities.Window w)
+            {
+                var widest = new StringBuilder();
+                for (int i = 0; i < w.Widest.Count; i++)
+                {
+                    if (i > 0) { widest.Append(", "); }
+                    widest.Append($"\"{P(MovementCapabilities.Window.LandingOffsets[i])}\": {N(w.Widest[i])}");
+                }
+                string path = string.Join(", ", w.Path.Select(s => $"[{P(s.Time)}, {P(s.Along)}, {P(s.Up)}, {P(s.AlongSpeed)}, {P(s.UpSpeed)}, {P(s.Low)}, {P(s.High)}]"));
+                return $"{{\"moment\": \"{w.Moment}\", \"pressSeconds\": {P(w.PressSeconds)}, \"widest\": {{{widest}}}, \"path\": [{path}]}}";
+            }
+            string Windows(MovementCapabilities.Move m) => m.Windows.Count == 0 ? ""
+                : $", \"windows\": [\n      {string.Join(",\n      ", m.Windows.Select(Window))}\n    ]";
             string Moves(IEnumerable<MovementCapabilities.Move> moves, string key) =>
-                string.Join(",\n", moves.Select(m => $"    {{\"{key}\": {N(m.Reach)}{Gaps(m)}, \"move\": \"{m.Name}\"}}"));
+                string.Join(",\n", moves.Select(m => $"    {{\"{key}\": {N(m.Reach)}{Gaps(m)}, \"move\": \"{m.Name}\"{Windows(m)}}}"));
             var sb = new StringBuilder();
             sb.Append("{\n");
             sb.Append("  \"about\": \"What the showcase's character can do (the Character prefab, with the body the showcase's model gives it: ShowcaseCharacterModel), measured by running its movement " +
                       "(MMotionMotor.Capabilities): the limits the movement checks hold a level's gaps, climbs, stairs, ramps and clearances to. " +
                       "A jump's distance is on a floor; a single jump's widestGap is the widest gap it crosses between decks (off the lip in coyote time, landing a step low and stepping up), " +
                       "and widestGapCatchingLip that or catching the far deck's lip (a vault onto it, or a ledge grab); wallRunGap is the widest gap a wall run crosses. " +
+                      "A single jump's windows are a player's reaction window (" + MovementCapabilities.Window.ReactionTime + " s) off a lip: Jump at its start, middle and end (the last step a jump still counts from the ground, in coyote time), " +
+                      "each with pressSeconds (from the feet leaving the lip), widest (the widest gap crossed to a far deck that many metres above the lip) and path (every " + MovementCapabilities.Window.SampleEvery + " s from the press: " +
+                      "[s, along, up, along speed, up speed, body's low, body's high], from the lip). " +
                       "Written by Tools > Meridian Motion > Showcase > Levels > Specs > Write Movement Envelope: don't edit it. The ramp gradient is the levels' rule " +
                       "(LevelBuilderSettings' Max Ramp Gradient), not the character's limit.\",\n");
             sb.Append($"  \"stepHeight\": {N(c.StepHeight)},\n");

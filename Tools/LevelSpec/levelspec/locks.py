@@ -47,6 +47,15 @@ a lip too thin to hold) to widestGap. A jump the envelope has no such figure for
 distance and a step-up allowance (step_up_allowance): an estimate. An intended move is held to its measured distance,
 so it still crosses at the height it left, with no help at the far side.
 
+Where the envelope has a jump's reaction window (its "windows": Jump pressed at the start, middle and end of a player's
+reaction window (MovementCapabilities.Window.ReactionTime) off a lip, the end the last step coyote time allows, each with the widest gap it crosses to a far deck at a
+few heights over the lip, measured by running the movement; see MovementCapabilities.Window), a gap crossing is held to
+it instead of the shares (S15: the margin is the player's reaction time, not a share of the distance). An intended
+windowed jump must cross the gap at all three moments (window_reach: the least of the three, to a far deck at the
+crossing's landing height); a windowed jump that isn't meant to cross must fall short at its best (best_reach: the most
+of the three, or its full search's widest gap catching the lip, whichever is further). Only the three moments are
+checked: no denser.
+
 Kinds of crossing, and the moves measured for each (the envelope's figures, or its keys):
 - "gap": across, at the same height or near it (jump, sprint jump, sprint jump and air dash, dash jump and air dash
   (dash off the lip, jump in coyote time, air dash past the peak), wall run: the widest gap a wall run along a marked
@@ -131,6 +140,8 @@ feet (lift: a bounce pad's launch height), and the reaches its level worked out 
     wall_band: float = None
     lift: float = None
     reaches: dict = field(default_factory=dict)
+    #: For a gap: how high (m) its far side is over its near side (negative: lower), for the windows' reaches.
+    landing: float = 0.0
 
 
 def no_air_jumps(envelope):
@@ -200,6 +211,60 @@ def catch_reach(move, env, catches_lip=True):
     if entry is not None and key in entry:
         return max(distance, _number(entry[key], f"{move} ({key})"))
     return distance + step_up_allowance(move, env)
+
+
+def _windows(move, env):
+    """The envelope's reaction window for a jump (its three moments), or None if it has none."""
+    entry = _jump_entry(move, env)
+    windows = entry.get("windows") if entry else None
+    return windows if windows else None
+
+
+def _widest_at(window, landing):
+    """A window moment's widest gap to a far deck landing metres over the lip: interpolated between the heights measured,
+    or None outside them (a reach held from the nearest height would overstate or understate it)."""
+    points = sorted((float(k), v) for k, v in window.get("widest", {}).items() if v is not None)
+    if not points:
+        return None
+    if landing < points[0][0] or landing > points[-1][0]:
+        return None
+    for (h0, w0), (h1, w1) in zip(points, points[1:]):
+        if h0 <= landing <= h1:
+            return w0 + (w1 - w0) * (landing - h0) / (h1 - h0)
+    return None
+
+
+def window_reach(move, env, landing=0.0):
+    """The widest gap (m) a jump crosses for every press of a player's reaction window: the least of its window's three
+    moments (start, middle, end), to a far deck landing metres over the lip. None if the envelope has no window for it."""
+    windows = _windows(move, env)
+    if not windows:
+        return None
+    reaches = [_widest_at(w, landing) for w in windows]
+    return None if any(r is None for r in reaches) else min(reaches)
+
+
+def best_reach(move, env, landing=0.0, catches_lip=True):
+    """The widest gap (m) a jump crosses at its best: the most of its window's moments, or its full search's widest
+    (catch_reach), whichever is further. For a jump that must fall short."""
+    windows = _windows(move, env)
+    best = catch_reach(move, env, catches_lip) if landing == 0.0 else 0.0
+    if windows:
+        reaches = [_widest_at(w, landing) for w in windows]
+        if landing != 0.0 and any(r is None for r in reaches):
+            return math.inf  # Not measured at that height: taken as getting across, the safe side for a lock.
+        best = max([best] + [r for r in reaches if r is not None])
+        if landing != 0.0:
+            # Off the lip's height there's only the window's moments, each with one air dash timing: the full search at
+            # the lip's height crosses this much more, so it's allowed for here too.
+            best += max(0.0, catch_reach(move, env, catches_lip) - max((r for r in (_widest_at(w, 0.0) for w in windows) if r is not None), default=0.0))
+    return best
+
+
+def _windowed(move, c, env):
+    """Whether the crossing holds this move to its reaction window (a gap, a jump the envelope has a window for, no
+    figure of the level's own), rather than to the shares."""
+    return c.kind == "gap" and move not in c.reaches and _windows(move, env) is not None and c.catches_lip
 
 
 def _ruled_out(move, c, env, taught=()):
@@ -283,6 +348,12 @@ def check_crossing(c, taught, env):
         if why:
             failures.append(f"{c.name}: its intended move, {move}, is ruled out ({why})")
             continue
+        if _windowed(move, c, env):
+            w = window_reach(move, env, c.landing)
+            if w is None or c.need > w + NEED_ROUNDING:
+                failures.append(f"{c.name}: {move} crosses {w if w is not None else 0:.2f} m for every press of a player's "
+                                f"reaction window, short of the {c.need:.2f} m needed")
+            continue
         r = _reach_for(move, c, env)
         if r <= 0:
             failures.append(f"{c.name}: its intended move, {move}, can't cross a {c.kind}")
@@ -291,15 +362,24 @@ def check_crossing(c, taught, env):
                             f"(at most {INTENDED_SHARE:.0%} of its reach: {INTENDED_SHARE * r:.2f} m)")
     for move in sorted(set(taught) - set(c.intended) - set(c.also_allowed)):
         r = _other_reach(move, c, env, taught)
+        across = _gets_across(move, r, c, env)
         if move in c.known_holes:
-            if r <= OTHER_SHARE * c.need:
+            if not across:
                 failures.append(f"{c.name}: {move} is listed as a known hole but falls short or is ruled out: take it off the list")
             continue
-        if r > OTHER_SHARE * c.need:
+        if across:
             got = "gets through" if math.isinf(r) else f"reaches {r:.2f} m"
             failures.append(f"{c.name}: {move} {got}, against {c.need:.2f} m needed: it should fall short "
                             f"(at most {OTHER_SHARE:.0%} of the need) or be ruled out")
     return failures
+
+
+def _gets_across(move, r, c, env):
+    """Whether a move that isn't meant to cross gets over the crossing, reaching r: a windowed jump at its best, no share
+    (its reach at least the need); any other at more than OTHER_SHARE of the need."""
+    if _windowed(move, c, env):
+        return r + NEED_ROUNDING >= c.need
+    return r > OTHER_SHARE * c.need
 
 
 def _other_reach(move, c, env, taught):
@@ -308,6 +388,8 @@ def _other_reach(move, c, env, taught):
         return 0.0
     if move in c.reaches:
         return float(c.reaches[move])  # The level's own figure, catching the far lip included where it can.
+    if _windowed(move, c, env):
+        return best_reach(move, env, c.landing, c.catches_lip)  # Its best press, the far lip caught as the movement does.
     if c.kind == "gap" and MEASURED["gap"].get(move, ("",))[0] == "jumps":
         return catch_reach(move, env, c.catches_lip)  # Off the lip in coyote time, a step up, the far lip caught.
     return _reach_for(move, c, env)
@@ -319,7 +401,7 @@ def open_holes(crossings, env):
     for c, taught in crossings:
         for move in sorted(set(c.known_holes) & set(taught)):
             r = _other_reach(move, c, env, taught)
-            if r > OTHER_SHARE * c.need:
+            if _gets_across(move, r, c, env):
                 got = "gets through" if math.isinf(r) else f"reaches {r:.2f} m"
                 lines.append(f"{c.name}: {move} {got}, against {c.need:.2f} m needed (a known hole)")
     return lines

@@ -48,7 +48,7 @@ It goes round outside corners onto the next climbable face, its grip swinging ro
 
 **Stepping on and off.** Taking hold from standing on the ground, the character first steps up onto the surface, holding still meanwhile, for Wall Climb Enter Duration. Pressing down at the bottom with the feet on the ground steps back off it onto the ground the same way, for Wall Climb Exit Duration (0 for either does it at once). Taking hold in mid-air, letting go and jumping off don't step.
 
-**Leaping.** Jump with the move input leaps along the surface instead, the way the input points (up, down, sideways or between on a wall; only up or down a ladder), Wall Climb Leap Distance over Wall Climb Leap Duration, quick at first and easing in, then catches hold again and holds still for Wall Climb Catch Duration before climbing on. A leap that would take the grip off the climbable area stops at its edge and catches there; one going up with a walkable top there climbs over onto it, as climbing up would. Its look is ClimbLeapIK's: the hands reach ahead the way it leaps, the leading hand furthest, and the body sags back against the leap as it catches hold (it reads WallClimbing's ability values, Wall Climb Leap, Wall Climb Catch and the leap's way). A Wall Climb Leap Distance of 0 turns leaping off: Jump then always jumps off, as below.
+**Leaping.** Jump with the move input leaps along the surface instead, the way the input points (up, down, sideways or between on a wall; only up a ladder), Wall Climb Leap Distance over Wall Climb Leap Duration, quick at first and easing in, then catches hold again and holds still for Wall Climb Catch Duration before climbing on. A leap that would take the grip off the climbable area stops at its edge and catches there; one going up with a walkable top there climbs over onto it, as climbing up would. Its look is ClimbLeapIK's: the hands reach ahead the way it leaps, the leading hand furthest, and the body sags back against the leap as it catches hold (it reads WallClimbing's ability values, Wall Climb Leap, Wall Climb Catch and the leap's way). A Wall Climb Leap Distance of 0 turns leaping off: Jump then always jumps off, as below.
 
 **Letting go.** Jump without the move input kicks off the surface, upward (Wall Climb Jump Up Speed) and away (Wall Climb Jump Away Speed), giving back air jumps as a wall jump does ([Wall-Running](abilities.md#wall-running)). Crouch lets go and drops. After letting go, nothing can be climbed for Wall Climb Regrab Delay.
 
@@ -104,6 +104,8 @@ Where each hand and foot is depends only on how high the character is up the lad
 
 (The CMU motion-capture set has two ladder climbs, in Assets/Showcase/Animation/CMU/Climb Hang, but they fit one ladder's rungs, which the procedural climb fits to any.)
 
+
+**Jumping and sliding on a ladder.** A ladder is leapt only up it: Jump with the stick up leaps up the ladder (WallClimbing's leap: see [Wall Climbing](#wall-climbing)), and with the stick pulled back, or none, kicks off it. Holding Sprint while climbing down slides down the rails at Ladder Slide Speed (on WallClimbing, scaled by its surface's Speed Multiplier as climbing is), faster than climbing; LadderIK moves the hands onto the rails, a fixed reach above the feet (Slide Hand Reach), and the feet off the rungs against them, easing over its Slide Fade Time. A Ladder Slide Speed of 0 turns sliding off.
 ## Pushing and Pulling
 Large objects with a PushableBlock component (a kinematic Rigidbody with a BoxCollider) can be pushed and pulled.
 

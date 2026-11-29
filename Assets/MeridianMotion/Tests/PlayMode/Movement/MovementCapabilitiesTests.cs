@@ -85,6 +85,35 @@ namespace MeridianMotion.Tests.Movement
                 "With the jump onto the wall and the fall after it, a wall run should cross more than its run along the wall.");
         }
 
+        // The single jumps' reaction windows (Move.Windows, what the level spec's lock check sizes gaps by): three presses
+        // of Jump a Reaction Time apart from start to end, the end no later than coyote time allows. A later press takes
+        // off nearer the far deck, so it crosses at least as wide a gap; even the earliest crosses more than the jump on a
+        // floor travels, since it falls past the lip.
+        [UnityTest]
+        public IEnumerator TheReactionWindows_SpanTheReactionTimeAndEndInCoyoteTime()
+        {
+            yield return OnALongFloor();
+            Assert.That(Capabilities.Jumps.First(m => m.Name == "sprint jump").Windows, Is.Empty, "Only measured with the gaps.");
+            float step = Time.fixedDeltaTime;
+            float coyote = rig.MovementSetting<float>("coyoteTime");
+            int level = System.Array.IndexOf(MovementCapabilities.Window.LandingOffsets, 0f);
+            foreach (string move in new[] { "jump", "sprint jump", "sprint jump and air dash" })
+            {
+                var windows = Jump(move).Windows;
+                Assert.That(windows.Select(w => w.Moment), Is.EqualTo(new[] { "start", "middle", "end" }), move);
+                MovementCapabilities.Window start = windows[0], middle = windows[1], end = windows[2];
+                Assert.That(end.PressSeconds - start.PressSeconds,
+                    Is.EqualTo(MovementCapabilities.Window.ReactionTime).Within(step * 1.01f), $"A {move}'s window should span the reaction time.");
+                Assert.That(end.PressSeconds, Is.LessThanOrEqualTo(coyote + step * 0.01f), $"A {move}'s window should end in coyote time.");
+                Assert.That(start.Widest[level], Is.LessThanOrEqualTo(middle.Widest[level] + 0.01f), move);
+                Assert.That(middle.Widest[level], Is.LessThanOrEqualTo(end.Widest[level] + 0.01f), move);
+                Assert.That(start.Widest[level], Is.GreaterThan(Reach(move)), $"Off a lip, even a {move} pressed early should cross more than it travels on a floor.");
+                Assert.That(middle.Path, Is.Not.Empty, $"A {move}'s window should keep its path.");
+                Assert.That(middle.Path[1].Time - middle.Path[0].Time,
+                    Is.EqualTo(MovementCapabilities.Window.SampleEvery).Within(step * 1.01f), move);
+            }
+        }
+
         /// <summary>
         /// The sprint jump's widest gap catching the lip is what the character itself gets across between two decks: at
         /// every press of Jump from just before the lip to the end of coyote time after it, held, a gap a little wider is

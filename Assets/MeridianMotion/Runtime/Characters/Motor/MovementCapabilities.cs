@@ -18,12 +18,14 @@ namespace MeridianMotion.Characters
         /// <summary>A move and how far it reaches: a gap it crosses, or a height it climbs.</summary>
         public readonly struct Move
         {
-            public Move(string name, float reach, float widestGap = float.NaN, float widestGapCatchingLip = float.NaN)
+            public Move(string name, float reach, float widestGap = float.NaN, float widestGapCatchingLip = float.NaN,
+                IReadOnlyList<Window> windows = null)
             {
                 Name = name;
                 Reach = reach;
                 WidestGap = widestGap;
                 WidestGapCatchingLip = widestGapCatchingLip;
+                Windows = windows ?? System.Array.Empty<Window>();
             }
 
             /// <summary>What the move is ("sprint jump", "jump to the ledge").</summary>
@@ -42,16 +44,81 @@ namespace MeridianMotion.Characters
             /// it from mid-air, or grabbing it as a ledge and climbing up; NaN where not measured.
             /// </summary>
             public float WidestGapCatchingLip { get; }
+            /// <summary>
+            /// For a single jump off a lip, where gaps were measured: the jump timed at the start, middle and end of a
+            /// player's reaction window (Window.ReactionTime), the end the last step a jump still counts from the ground
+            /// (coyote time after the lip), with each moment's path and the widest gaps it crosses. Empty where not measured.
+            /// </summary>
+            public IReadOnlyList<Window> Windows { get; }
 
             /// <summary>Gives a measured jump its widest gaps between decks (see Move.WidestGap); a move not listed is left out.</summary>
         internal static void SetGaps(List<Move> moves, string name, float widestGap, float widestGapCatchingLip)
         {
             int i = moves.FindIndex(m => m.Name == name);
-            if (i >= 0) { moves[i] = new Move(name, moves[i].Reach, widestGap, widestGapCatchingLip); }
+            if (i >= 0) { moves[i] = new Move(name, moves[i].Reach, widestGap, widestGapCatchingLip, moves[i].Windows); }
         }
 
         public override string ToString() => float.IsNaN(WidestGap) ? $"{Name}: {Reach:0.00} m"
                 : $"{Name}: {Reach:0.00} m (gaps to {WidestGap:0.00} m, {WidestGapCatchingLip:0.00} m catching the lip)";
+        }
+
+        /// <summary>One sample of a move's path, every Window.SampleEvery: from the lip (z along the way, y up), as the move goes.</summary>
+        public readonly struct PathSample
+        {
+            public PathSample(float time, float along, float up, float alongSpeed, float upSpeed, float low, float high)
+            {
+                Time = time; Along = along; Up = up; AlongSpeed = alongSpeed; UpSpeed = upSpeed; Low = low; High = high;
+            }
+            /// <summary>Seconds since Jump was pressed.</summary>
+            public float Time { get; }
+            /// <summary>How far (m) past the lip the feet are (negative: before it).</summary>
+            public float Along { get; }
+            /// <summary>How high (m) above the lip's top the feet are.</summary>
+            public float Up { get; }
+            /// <summary>The speed (m/s) along the way.</summary>
+            public float AlongSpeed { get; }
+            /// <summary>The speed (m/s) up (negative: falling).</summary>
+            public float UpSpeed { get; }
+            /// <summary>The body's lowest point (m above the lip's top): its feet.</summary>
+            public float Low { get; }
+            /// <summary>The body's highest point (m above the lip's top).</summary>
+            public float High { get; }
+        }
+
+        /// <summary>
+        /// A single jump off a lip, timed at one moment of a player's reaction window: when Jump is pressed, relative to the
+        /// feet leaving the lip; the path that follows; and the widest gaps (m, lip to lip) it crosses at that timing, to a
+        /// far deck LandingOffsets metres above (or below) the lip, landing, stepping up, vaulting or grabbing its lip as
+        /// the movement does.
+        /// </summary>
+        public readonly struct Window
+        {
+            /// <summary>The player's reaction window (s): an intended move must work for any press within it.</summary>
+            public const float ReactionTime = 0.25f;
+            /// <summary>How often (s) a window's path is sampled.</summary>
+            public const float SampleEvery = 0.1f;
+            /// <summary>The far deck's heights (m, from the lip's) a window's widest gaps are measured to.</summary>
+            public static readonly float[] LandingOffsets = { -2f, -1f, 0f, 1f };
+
+            public Window(string moment, float pressSeconds, IReadOnlyList<PathSample> path, IReadOnlyList<float> widest)
+            {
+                Moment = moment; PressSeconds = pressSeconds; Path = path; Widest = widest;
+            }
+            /// <summary>Which moment of the window: "start", "middle" or "end".</summary>
+            public string Moment { get; }
+            /// <summary>When Jump is pressed (s) relative to the feet leaving the lip (negative: before; positive: in coyote time).</summary>
+            public float PressSeconds { get; }
+            /// <summary>The path from the press, every SampleEvery.</summary>
+            public IReadOnlyList<PathSample> Path { get; }
+            /// <summary>The widest gap crossed (m) to a far deck at each of LandingOffsets (NaN where none is).</summary>
+            public IReadOnlyList<float> Widest { get; }
+        }
+
+        /// <summary>Gives a measured jump its reaction window's three moments (see Move.Windows).</summary>
+        internal static void SetWindows(List<Move> moves, string name, IReadOnlyList<Window> windows)
+        {
+            int i = moves.FindIndex(m => m.Name == name);
+            if (i >= 0) { moves[i] = new Move(name, moves[i].Reach, moves[i].WidestGap, moves[i].WidestGapCatchingLip, windows); }
         }
 
         /// <summary>

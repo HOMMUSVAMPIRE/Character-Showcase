@@ -51,13 +51,18 @@ namespace MeridianMotion.Characters
 
         [Header("Leaping")]
         [Tooltip("How far (m, at the character's authored size) Jump with the move input leaps along the surface the way the " +
-                 "input points (up, down, sideways or between on a wall; up or down a ladder), catching hold again at its end. " +
+                 "input points (up, down, sideways or between on a wall; only up a ladder, where pulled back it jumps off), catching hold again at its end. " +
                  "Without the move input, Jump jumps off as before. 0 turns leaping off")]
         [Min(0f)] [SerializeField] private float wallClimbLeapDistance = 1.6f;
         [Tooltip("Seconds a leap along the surface takes, at the character's authored size")]
         [Min(0.05f)] [SerializeField] private float wallClimbLeapDuration = 0.3f;
         [Tooltip("Seconds the character holds still catching hold at the end of a leap, at its authored size, before it climbs on")]
         [Min(0f)] [SerializeField] private float wallClimbCatchDuration = 0.15f;
+
+        [Header("Ladders")]
+        [Tooltip("How fast (m/s, at the character's authored size) the character slides down a ladder holding Sprint while " +
+                 "climbing down: it grabs the rails and lets itself slide, faster than it climbs. Scaled by the ladder's climb speed, as climbing is. 0 turns sliding off")]
+        [Min(0f)] [SerializeField] private float ladderSlideSpeed = 6f;
 
         // How much further (m, at the authored size) than its holding distance the surface may be from the character's
         // grip for the character to climb there. Going round an outside corner, the grip swings round the corner's edge at
@@ -96,7 +101,9 @@ namespace MeridianMotion.Characters
         // neither), and the way it leaps over the surface (x along its right, y along its up, as the move input).
         private static readonly AbilityValueId LeapValue = new("Wall Climb Leap"), CatchValue = new("Wall Climb Catch"),
             LeapXValue = new("Wall Climb Leap X"), LeapYValue = new("Wall Climb Leap Y");
-        private static readonly string[] abilityValueNames = { "Wall Climb Leap", "Wall Climb Catch", "Wall Climb Leap X", "Wall Climb Leap Y" };
+        // Sliding down a ladder's rails (1 while it slides, else 0).
+        private static readonly AbilityValueId LadderSlideValue = new("Ladder Slide");
+        private static readonly string[] abilityValueNames = { "Wall Climb Leap", "Wall Climb Catch", "Wall Climb Leap X", "Wall Climb Leap Y", "Ladder Slide" };
         /// <summary>The leap's progress, the catch's, and the leap's way over the surface (see AbilityValues).</summary>
         public override string[] AbilityValueNames => abilityValueNames;
         /// <summary>Climbing, the character holds on to the surface, which holds it up.</summary>
@@ -165,6 +172,7 @@ namespace MeridianMotion.Characters
                     return false;
                 }
                 climb.stepElapsed += step.deltaTime;
+                motor.AbilityValues.Set(LadderSlideValue, 0f); // Off the rails as the feet step down, not after.
                 HoldStill(step, motor, here, carry);
                 return true;
             }
@@ -176,11 +184,12 @@ namespace MeridianMotion.Characters
             }
             if (Mode.HasFreshJumpPress(inputs, motor) && !climb.IsLeaping)
             {
-                // With the move input, a leap along the surface the way it points (a ladder's only up or down); without
+                // With the move input, a leap along the surface the way it points (a ladder's only up); without
                 // it, a jump off as before. Not while still stepping on from the ground.
                 ClimbAxes(normal, out Vector3 leapRight, out Vector3 leapUp);
                 Vector2 leap = ClimbInput(step, inputs, leapRight, leapUp);
-                if (here.ladder != null) { leap.x = 0f; }
+                // A ladder is leapt only up it: pulled back (down), Jump kicks off it as before, the way to jump away.
+                if (here.ladder != null) { leap.x = 0f; if (leap.y < 0f) { leap = Vector2.zero; } }
                 if (wallClimbLeapDistance > 0f && !climb.IsEntering && leap.magnitude >= 0.5f)
                 {
                     motor.jump.press.Use();
@@ -253,7 +262,10 @@ namespace MeridianMotion.Characters
                 return true;
             }
 
-            float distance = wallClimbSpeed * motor.SpeedScale * climb.speedMultiplier * step.deltaTime;
+            // Holding Sprint while climbing down a ladder slides down its rails, faster than it climbs.
+            bool sliding = here.ladder != null && ladderSlideSpeed > 0f && input.y < -0.5f && inputs.sprint != null && inputs.sprint.held;
+            motor.AbilityValues.Set(LadderSlideValue, sliding ? 1f : 0f);
+            float distance = (sliding ? ladderSlideSpeed / Mathf.Max(-input.y, 1e-3f) : wallClimbSpeed) * climb.speedMultiplier * motor.SpeedScale * step.deltaTime;
             Vector3 vertical = up * (input.y * distance), sideways = right * (input.x * distance);
             bool climbsVertically = Mathf.Abs(input.y) > 1e-4f;
             ClimbContact upOrDown = here;
@@ -380,6 +392,7 @@ namespace MeridianMotion.Characters
             motor.AbilityValues.Set(CatchValue, climb.IsCatching && !leaping ? climb.StepProgress : 0f);
             motor.AbilityValues.Set(LeapXValue, climb.leap.x);
             motor.AbilityValues.Set(LeapYValue, climb.leap.y);
+            if (!climb.IsClimbing || leaping || climb.IsCatching) { motor.AbilityValues.Set(LadderSlideValue, 0f); }
         }
 
         /// <summary>

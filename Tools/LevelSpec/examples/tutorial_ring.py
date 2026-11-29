@@ -165,6 +165,26 @@ def beyond_catch(move):
     return r(locks.catch_reach(move, ENV) / locks.OTHER_SHARE + BEYOND)
 
 
+#: How much wider than the best of the moves that mustn't cross it a windowed gap is (lock_gap): clear of a lucky try.
+LOCK_CLEARANCE = 0.5
+
+
+def lock_gap(move, beats, landing=0.0):
+    """A gap a single jump (move) is meant for (S15): as narrow as still locks, just wider (LOCK_CLEARANCE) than the best
+    of the jumps that mustn't cross it (beats: locks.best_reach, at their best press, the far lip caught), and never
+    wider than move crosses for every press of a player's reaction window (locks.window_reach): so every press within
+    the reaction time (MovementCapabilities.Window.ReactionTime) of the last coyote-time step gets across, with time to spare, the same at every gap (the user's call: the
+    difficulty is in the timing, not in tighter margins)."""
+    w = locks.window_reach(move, ENV, landing)
+    if w is None:
+        raise LockError(f"The envelope has no reaction window for '{move}': write the movement envelope (with its gaps).")
+    need = r(max(locks.best_reach(b, ENV, landing) for b in beats) + LOCK_CLEARANCE)
+    if need > w:
+        raise LockError(f"A gap for {move} that {', '.join(beats)} can't cross ({need:.2f} m) is wider than {move} crosses "
+                        f"for every press of the reaction window ({w:.2f} m).")
+    return need
+
+
 class Spec:
     def __init__(self, name, scene):
         self.spec = {"format": "character-showcase-level", "version": 1, "name": name, "scene": scene, "parts": []}
@@ -295,14 +315,11 @@ class Stretch:
 #: Closing them wants a design decision: a lip that can't be caught there, a raised landing, a narrower air vault, or
 #: holding the intended jumps to their widest gap stepping up (widestGap) rather than their distance on a floor.
 KNOWN_HOLES = {
-    "L18 gap": {"sprint jump"},
     "Stretch 1: ropes": {"sprint jump and air dash"},
     "Stretch 1: zipline": {"sprint jump and air dash"},
-    "Stretch 1: mastery gap": {"sprint jump"},
     "Stretch 1: mastery long gap": {"sprint jump and air dash"},
     "Stretch 2: mastery long gap": {"sprint jump and air dash"},
     "Stretch 3: mastery long gap": {"sprint jump and air dash"},
-    "Stretch 4: dash": {"sprint jump"},
 }
 
 
@@ -331,7 +348,7 @@ def lesson_L02(st, taught):
 
 def lesson_L03(st, taught):
     # The jump without a sprint falls short however it's timed or helped at the far lip (locks.catch_reach).
-    g = gap_between(locks.catch_reach("jump", ENV), reach("sprint jump", "gap"))
+    g = lock_gap("sprint jump", ["jump"])
     st.deck(0, 16, name="Run-up")
     st.deck(16 + g, 24 + g, name="Landing")
     st.gap(16, 16 + g)
@@ -611,8 +628,9 @@ def lesson_L17(st, taught):
 
 
 def lesson_L18(st, taught):
-    g = gap_between(reach("sprint jump", "gap"), reach("sprint jump and air dash", "gap"))
-    run_up = 16.0
+    g = lock_gap("sprint jump and air dash", ["sprint jump"])
+    # Long enough to be at a full sprint at the lip (as the window was measured), and no longer: the face is full.
+    run_up = 12.0
     st.deck(0, run_up, name="Run-up")
     # Its landing is short: the lane runs on past it, onto the corner, so an air dash that carries on lands on floor.
     st.deck(run_up + g, run_up + g + DASH_LANDING, name="Landing")
@@ -644,7 +662,7 @@ SLIDE_LIP_AT = 13.5           # and its gap's near lip: the jump is made from th
 def slide_into_jump(st, z, share, taught):
     """A low beam to slide under, then a gap a sprint jump (share of its reach) crosses (a dash can always too), wide
     enough that a plain jump at its best, catching the far lip, falls short."""
-    g = r(max(share * reach("sprint jump", "gap"), beyond_catch("jump")))
+    g = lock_gap("sprint jump", ["jump"])
     lip = z + SLIDE_LIP_AT
     st.deck(z, lip, name="Run-up")
     st.A("LowBeam", name="Slide Beam", a=[-LANE / 2, r(z + SLIDE_BEAM_AT)], b=[LANE / 2, r(z + SLIDE_BEAM_AT)], floor=FLOOR, clear=CEILING)
@@ -696,8 +714,11 @@ def stretch_0(st, share, taught):
     for i in (1, 2):
         st.rope(z + g * i / 3)
     cross(Crossing(f"{st.name}: ropes", "gap", g, {"rope"}, fixtures={"rope"}), taught)
-    z, drop = zipline_gap(st, z + g + ROPE_LANDING, g)
-    cross(Crossing(f"{st.name}: zipline", "gap", g, {"zipline"}, fixtures={"zipline"}), taught)
+    # The zipline's gap only has to beat a sprint jump at its best (the air-dash jumps are a known hole here anyway, as at
+    # the ropes): any wider spends the face's length for nothing.
+    gz = r(locks.best_reach("sprint jump", ENV) + 0.5)
+    z, drop = zipline_gap(st, z + g + ROPE_LANDING, gz)
+    cross(Crossing(f"{st.name}: zipline", "gap", gz, {"zipline"}, fixtures={"zipline"}), taught)
     return mastery_route(st, z, share, taught, "dash")
 
 
@@ -823,7 +844,7 @@ def stretch_2(st, share, taught):
 def stretch_3(st, share, taught):
     z = slide_into_jump(st, 0, share, taught)
     # A dash to a ledge grab.
-    g = r(max(share * reach("sprint jump and air dash", "gap"), reach("sprint jump", "gap") / locks.OTHER_SHARE + 0.1))
+    g = lock_gap("sprint jump and air dash", ["sprint jump"])
     st.deck(z, z + 16, name="Run-up")
     land = z + 16 + g
     st.deck(land, land + 3, name="Dash Landing")
@@ -909,7 +930,7 @@ def mastery_route(st, z, share, taught, line):
     cross(Crossing(f"{st.name}: mastery entry", "climb", rise, {"jump to the ledge"}), taught)
 
     # The line along the roof: catwalks and gaps (each gap an opening onto the main route).
-    g_jump = between(reach("sprint jump", "gap") / locks.OTHER_SHARE, locks.INTENDED_SHARE * reach("sprint jump and air dash", "gap"), 0.8)
+    g_jump = lock_gap("sprint jump and air dash", ["sprint jump"])
     g_long = between(reach("sprint jump and air dash", "gap") / locks.OTHER_SHARE,
                      locks.INTENDED_SHARE * reach("dash, jump and air dash", "gap"), 0.5)
     # As wide as the other wall-run gaps: a sprint jump at its best, catching the far lip, falls well short.

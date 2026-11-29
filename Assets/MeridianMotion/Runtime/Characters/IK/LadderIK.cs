@@ -52,6 +52,16 @@ namespace MeridianMotion.Characters
         [Tooltip("How strongly the hands are turned to grip (palms to the ladder), and the feet laid flat on the rungs")]
         [Range(0f, 1f)] [SerializeField] private float rotationWeight = 0.7f;
 
+        [Tooltip("Sliding down (WallClimbing's Ladder Slide Speed, holding Sprint): how far up (as a share of Hand Reach) the " +
+                 "hands hold the rails, above the feet")]
+        [Range(0.3f, 1f)] [SerializeField] private float slideHandReach = 0.8f;
+        [Tooltip("Sliding down: seconds the hands and feet take to go from the rungs to the rails, and back")]
+        [Min(0f)] [SerializeField] private float slideFadeTime = 0.12f;
+
+        private static readonly AbilityValueId LadderSlideValue = new("Ladder Slide");
+        // How far into the slide's pose it is (0 on the rungs, 1 on the rails).
+        private float slide;
+
         // The last ladder climbed, kept while easing out
         private LadderPose ladder;
         private bool hasLadder;
@@ -92,10 +102,21 @@ namespace MeridianMotion.Characters
             Quaternion rightHand = Quaternion.LookRotation(Vector3.Cross(ladder.up, ladder.forward), ladder.forward);
             Quaternion foot = Quaternion.LookRotation(Vector3.ProjectOnPlane(-ladder.forward, ladder.up), ladder.up);
             float rotation = rotationWeight * activeWeight;
-            ik.SetProceduralGoal(IKLimb.LeftHand, Limb(feet, handReach * size, 0, handSide, true, size), leftHand, activeWeight, rotation);
-            ik.SetProceduralGoal(IKLimb.RightFoot, Limb(feet, footReach * size, 0, -footSide, false, size), foot, activeWeight, rotation);
-            ik.SetProceduralGoal(IKLimb.RightHand, Limb(feet, handReach * size, 1, -handSide, true, size), rightHand, activeWeight, rotation);
-            ik.SetProceduralGoal(IKLimb.LeftFoot, Limb(feet, footReach * size, 1, footSide, false, size), foot, activeWeight, rotation);
+            // Sliding down the rails (WallClimbing's "Ladder Slide"), eased in and out: the hands hold the rails at a fixed
+            // reach above the feet, rather than taking turns on the rungs, and the feet are off the rungs, against the rails.
+            float sliding = state.onLadder && state.abilityValues != null && state.abilityValues.TryGet(LadderSlideValue, out float s) && s > 0f ? 1f : 0f;
+            slide = slideFadeTime > 0f ? Mathf.MoveTowards(slide, sliding, DeltaTime / slideFadeTime) : sliding;
+            float railSide = Mathf.Max(0f, 0.5f * ladder.width - 0.5f * ladder.depth);
+            Vector3 Rail(float side, float height, float outFront) =>
+                ladder.frontBottom + ladder.right * side + ladder.up * height + ladder.forward * outFront;
+            Vector3 OnRails(Vector3 onRungs, float side, float height, float outFront) =>
+                slide > 0f ? Vector3.Lerp(onRungs, Rail(side, height, outFront), slide) : onRungs;
+            float handHeight = feet + slideHandReach * handReach * size, footHeight = feet + ankleAboveAndOut.x * size;
+            float handOut = wristOut * size, footOut = ankleAboveAndOut.y * size;
+            ik.SetProceduralGoal(IKLimb.LeftHand, OnRails(Limb(feet, handReach * size, 0, handSide, true, size), railSide, handHeight, handOut), leftHand, activeWeight, rotation);
+            ik.SetProceduralGoal(IKLimb.RightFoot, OnRails(Limb(feet, footReach * size, 0, -footSide, false, size), -railSide, footHeight, footOut), foot, activeWeight, rotation);
+            ik.SetProceduralGoal(IKLimb.RightHand, OnRails(Limb(feet, handReach * size, 1, -handSide, true, size), -railSide, handHeight, handOut), rightHand, activeWeight, rotation);
+            ik.SetProceduralGoal(IKLimb.LeftFoot, OnRails(Limb(feet, footReach * size, 1, footSide, false, size), railSide, footHeight, footOut), foot, activeWeight, rotation);
         }
 
         /// <summary>

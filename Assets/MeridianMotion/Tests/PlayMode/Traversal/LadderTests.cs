@@ -124,5 +124,49 @@ namespace MeridianMotion.Tests.Traversal
             Assert.That(rig.Position.z + rig.FrontExtent, Is.LessThan(face - 0.5f), "Jumping off should push the character away from the ladder.");
             Assert.That(events.Contains(MovementEvents.WallJumped), Is.True);
         }
+
+        /// <summary>On a ladder, Jump with the stick pulled back kicks off it (a ladder is leapt only up it).</summary>
+        [UnityTest]
+        public IEnumerator JumpingWithTheStickBack_KicksOffTheLadder()
+        {
+            yield return SetUpLadder();
+            yield return TakeHold();
+            yield return rig.Run(0.6f, _ => Up);
+            rig.ClearEvents();
+            yield return rig.Run(0.3f, step => step == 0 ? CharacterTestRig.Jump(Vector3.back) : CharacterTestRig.Idle());
+            Assert.That(Climbing, Is.False, "Pulled back, Jump should kick off the ladder.");
+            Assert.That(rig.EventsRaised, Has.Member(MovementEvents.WallJumped));
+        }
+
+        /// <summary>On a ladder, Jump with the stick up leaps up it.</summary>
+        [UnityTest]
+        public IEnumerator JumpingWithTheStickUp_LeapsUpTheLadder()
+        {
+            yield return SetUpLadder(12f);
+            yield return TakeHold();
+            yield return rig.Run(0.6f, _ => Up);
+            float start = rig.Position.y;
+            float leap = rig.MovementSetting<float>("wallClimbLeapDistance") * rig.Movement.HeightScale;
+            float time = (rig.MovementSetting<float>("wallClimbLeapDuration") + rig.MovementSetting<float>("wallClimbCatchDuration")) * rig.Movement.DurationScale;
+            yield return rig.Run(time + 0.1f, step => step == 0 ? CharacterTestRig.Jump(Vector3.forward) : CharacterTestRig.Idle());
+            Assert.That(OnLadder, Is.True, "Leaping up a ladder, the character should catch it again.");
+            Assert.That(rig.Position.y - start, Is.EqualTo(leap).Within(0.1f * leap), "It should leap its leap distance up.");
+        }
+
+        /// <summary>Holding Sprint while climbing down a ladder slides down its rails at the slide speed, faster than climbing.</summary>
+        [UnityTest]
+        public IEnumerator SprintingDownALadder_SlidesDownFasterThanClimbing()
+        {
+            yield return SetUpLadder(12f);
+            yield return TakeHold();
+            yield return rig.Run(3f, _ => Up);
+            float start = rig.Position.y;
+            const float seconds = 0.5f;
+            yield return rig.Run(seconds, _ => CharacterTestRig.Sprint(Vector3.back));
+            float speed = rig.MovementSetting<float>("ladderSlideSpeed") * rig.Movement.SpeedScale;
+            Assert.That(OnLadder, Is.True, "Sliding, the character should stay on the ladder.");
+            Assert.That(start - rig.Position.y, Is.EqualTo(speed * seconds).Within(0.1f * speed * seconds), "It should slide down at the slide speed.");
+            Assert.That(speed, Is.GreaterThan(rig.ClimbSpeed), "Sliding should be faster than climbing.");
+        }
     }
 }

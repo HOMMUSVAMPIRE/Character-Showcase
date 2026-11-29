@@ -78,6 +78,7 @@ namespace MeridianMotion.Characters
                     float widest = WidestGap(simulation, sprint, airDash, catchLip: false, onAFloor);
                     float catching = catches ? WidestGap(simulation, sprint, airDash, catchLip: true, widest) : widest;
                     MovementCapabilities.SetGaps(capabilities.jumps, move, widest, catching);
+                    MovementCapabilities.SetWindows(capabilities.jumps, move, Windows(simulation, sprint, airDash));
                 }
                 Gaps("jump", sprint: false, airDash: false);
                 Gaps("sprint jump", sprint: true, airDash: false);
@@ -219,6 +220,54 @@ namespace MeridianMotion.Characters
         private static readonly float[] WallRunOuts = { 0.1f, 1f, 2f }, WallRunSteers = { 10f, 20f, 30f };
         // Each search's run-up is its own (see GapApproach), named by this count.
         private static int gapSearches;
+
+        /// <summary>
+        /// A single jump's reaction window off a lip (see MovementCapabilities.Window): Jump pressed at its end, the last step
+        /// a jump still counts from the ground (coyote time after the feet leave the lip: off a ledge, never later), at its
+        /// start (Window.ReactionTime before), and halfway between; for each, the path and the widest gaps crossed to far
+        /// decks at Window.LandingOffsets (catching the far lip as the movement does). With an air dash, its timing is the
+        /// one that crosses widest pressed at the middle. Empty if it never gets off the lip. On copies, as WidestGap.
+        /// </summary>
+        private IReadOnlyList<MovementCapabilities.Window> Windows(MovementSimulation simulation, bool sprint, bool airDash)
+        {
+            var windows = new List<MovementCapabilities.Window>();
+            try
+            {
+                StandardMovementMode single = SingleJumpCopy(simulation, catchLip: true, wallRun: false, airDash);
+                if (single == null) { return windows; }
+                // The window is the presses from start to end inclusive, each a step's worth of time: 2 * half + 1 steps, the
+                // reaction time to the nearest step (half rounded, so at 50 Hz 13 presses, 12 steps from start to end).
+                int half = Mathf.Max(1, Mathf.RoundToInt(MovementCapabilities.Window.ReactionTime / 2f / MovementSimulation.DeltaTime));
+                var near = new GapApproach(simulation, single, sprint, float.NaN, 2 * half + 2);
+                if (near.leave < 0) { return windows; }
+                // The last press that's still a jump from the ground: coyote time's end after the lip.
+                int end = near.leave + Mathf.Max(0, MovementSimulation.StepsFor(single.Get<Jumping>().CoyoteTime));
+                while (end > near.earliest && !near.JumpsFromTheGround(end)) { end--; }
+                int middle = end - half, start = end - 2 * half;
+                float Widest(int press, int dash, float offset) =>
+                    WidestPassing(gap => near.WithFarDeck(gap, () => near.Crosses(gap, press, Vector3.forward, dash, offset), offset), 1f);
+                int dashAfter = -1;
+                if (airDash)
+                {
+                    float best = float.NaN;
+                    for (int dash = AirDashFirst; dash <= AirDashLast; dash += 6)
+                    {
+                        float w = Widest(middle, dash, 0f);
+                        if (!float.IsNaN(w) && (float.IsNaN(best) || w > best)) { (best, dashAfter) = (w, dash); }
+                    }
+                    if (dashAfter < 0) { return windows; }
+                }
+                foreach ((string moment, int press) in new[] { ("start", start), ("middle", middle), ("end", end) })
+                {
+                    var widest = new List<float>();
+                    foreach (float offset in MovementCapabilities.Window.LandingOffsets) { widest.Add(Widest(press, dashAfter, offset)); }
+                    windows.Add(new MovementCapabilities.Window(moment, (press - near.leave) * MovementSimulation.DeltaTime,
+                        near.Path(press, dashAfter), widest));
+                }
+                return windows;
+            }
+            finally { simulation.ClearObstacles(); }
+        }
 
         /// <summary>
         /// The widest gap (m, lip to lip) one jump gets the character across, from a deck to another at the same height,
@@ -422,10 +471,14 @@ namespace MeridianMotion.Characters
                 for (int i = 0; i < earliest; i++) { simulation.Step(MovementSimulation.Move(Vector3.forward, sprint)); }
             });
 
-            /// <summary>The far deck, its lip gap metres past the near one's (its face a wall from the floor up), there while tries runs.</summary>
-            public bool WithFarDeck(float gap, Func<bool> tries)
+            /// <summary>
+            /// The far deck, its lip gap metres past the near one's and offset metres above its top (below, negative), its face
+            /// a wall from the floor up, there while tries runs.
+            /// </summary>
+            public bool WithFarDeck(float gap, Func<bool> tries, float offset = 0f)
             {
-                GameObject far = simulation.Box(new Vector3(0f, LipHeight / 2f, gap + 15f), new Vector3(20f, LipHeight, 30f));
+                float top = LipHeight + offset;
+                GameObject far = simulation.Box(new Vector3(0f, top / 2f, gap + 15f), new Vector3(20f, top, 30f));
                 try { return tries(); }
                 finally { simulation.Remove(far); }
             }
@@ -435,8 +488,9 @@ namespace MeridianMotion.Characters
             /// run-up's start) and held, steering along steer from then on, and (unless dashAfter is negative) Dash pressed
             /// dashAfter steps after Jump. Whether the character ends stood on the far deck.
             /// </summary>
-            public bool Crosses(float gap, int press, Vector3 steer, int dashAfter = -1)
+            public bool Crosses(float gap, int press, Vector3 steer, int dashAfter = -1, float offset = 0f)
             {
+                float top = LipHeight + offset, lowest = Mathf.Min(LipHeight, top);
                 Begin();
                 int climbPressAt = -1;
                 for (int i = earliest; i < earliest + MovementSimulation.StepsFor(MovementSimulation.MeasureTimeout); i++)
@@ -450,9 +504,49 @@ namespace MeridianMotion.Characters
                     simulation.Step(inputs);
                     Vector3 at = simulation.Position;
                     bool busy = simulation.State.HasAny(CharacterState.LedgeHanging | CharacterState.LedgeClimbing);
-                    if (simulation.Grounded && !busy && at.z > gap && at.y > LipHeight - 0.05f) { return true; }
+                    if (simulation.Grounded && !busy && at.z > gap && at.y > top - 0.05f) { return true; }
                     // Too far down for any lip to be caught, and falling: it won't get back up.
-                    if (at.y < LipHeight - giveUpBelow && simulation.Velocity.y < 0f) { return false; }
+                    if (at.y < lowest - giveUpBelow && simulation.Velocity.y < 0f) { return false; }
+                }
+                return false;
+            }
+
+            /// <summary>
+            /// The path of a try with no far deck: Jump pressed on step press and held (and, unless dashAfter is negative,
+            /// Dash pressed dashAfter steps after it), straight on: a sample every few steps from the press, from the lip
+            /// (along, up), until the feet are well below it or the timeout.
+            /// </summary>
+            public List<MovementCapabilities.PathSample> Path(int press, int dashAfter)
+            {
+                Begin();
+                var path = new List<MovementCapabilities.PathSample>();
+                int every = Mathf.Max(1, Mathf.RoundToInt(MovementCapabilities.Window.SampleEvery / MovementSimulation.DeltaTime));
+                for (int i = earliest; i < earliest + MovementSimulation.StepsFor(MovementSimulation.MeasureTimeout); i++)
+                {
+                    StepInputs inputs = MovementSimulation.Move(Vector3.forward, sprint);
+                    inputs.jump = MovementSimulation.Held(i - press);
+                    if (dashAfter >= 0) { inputs.dash = MovementSimulation.Held(i - press - dashAfter); }
+                    simulation.Step(inputs);
+                    if (i < press || (i - press) % every != 0) { continue; }
+                    Vector3 at = simulation.Position, v = simulation.Velocity;
+                    float up = at.y - LipHeight;
+                    path.Add(new MovementCapabilities.PathSample((i - press) * MovementSimulation.DeltaTime, at.z, up, v.z, v.y,
+                        up, up + simulation.Motor.Body.StandingHeight));
+                    if (up < -giveUpBelow - 1f) { break; }
+                }
+                return path;
+            }
+
+            /// <summary>Whether Jump pressed on step press is a jump from the ground (within coyote time after the lip, or before it).</summary>
+            public bool JumpsFromTheGround(int press)
+            {
+                Begin();
+                for (int i = earliest; i <= press + 1 && i < earliest + MovementSimulation.StepsFor(MovementSimulation.MeasureTimeout); i++)
+                {
+                    StepInputs inputs = MovementSimulation.Move(Vector3.forward, sprint);
+                    inputs.jump = MovementSimulation.Held(i - press);
+                    simulation.Step(inputs);
+                    if (i >= press && simulation.LastEvents.HasAny(MovementEvents.Jumped)) { return true; }
                 }
                 return false;
             }
