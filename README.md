@@ -113,9 +113,6 @@ About this repository's own levels and tools, which don't ship with the package 
 Every tunable value is a setting in the inspector: the movement assets in Assets/MeridianMotion/Content/Movement for the movement and its abilities (StandardMovementMode for the character, Fox Movement for the fox; Character Body holds the character's body), the components on the Character prefab and its models, the camera rig, and Assets/Showcase/Editor/Levels/LevelBuilderSettings.asset for the levels. The docs name the setting rather than repeating its value, so they stay right when it's retuned.
 
 ## Future Changes:
-### High Priority Changes
-- Turn off sound when running the game without live player input in all cases, every time.
-
 ### Medium Priority Changes
 - Movement tuning at runtime: tuning zones that change it in part of a level (undone on leaving); a spawner can already give each character its own tuned copy (its Tuning Preset)
 - Import and export the movement tuning as CSV spreadsheets
