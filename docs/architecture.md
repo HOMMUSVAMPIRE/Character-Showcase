@@ -54,103 +54,26 @@ What each part hands on:
 - Animation never reaches into the movement: it reads the last step's `MovementStep` and the events, and its translator sets the model's Animator.
 
 ## What may know about what
-Each arrow is a reference between project assemblies that's allowed; anything else isn't (the hygiene check's `ALLOWED_REFERENCES` holds it, with the Unity packages each may use, and AGENTS.md's assembly table says the same: keep the three in step).
+The runtime assemblies, each knowing only what's below it, and nothing the arrows don't show:
 
 ```mermaid
-flowchart LR
-    subgraph Ships["Ships with the character"]
-        Showcase["MeridianMotion.Characters<br/>(character, movement, animation,<br/>models, effects)"]
-        Elements["MeridianMotion.Levels<br/>(ropes, water, platforms, ...)"]
-        ElementsEditor["MeridianMotion.Levels.EditorTools<br/>(LevelFixtureSetup, climbable paint)"]
-        Editor["MeridianMotion.EditorTools<br/>(importers, Set Up Scene, inspectors)"]
-        Queries["MeridianMotion.PhysicsQueries<br/>(growing query buffers)"]
-        Shared["MeridianMotion.Tests.Shared<br/>(TestTiming, TestArea)"]
-        EditTests["EditMode tests"]
-        PlayTests["PlayMode tests"]
-    end
-    Camera["MeridianMotion.Cameras<br/>(the camera rig; shipping undecided)"]
-    UI["MeridianMotion.UI<br/>(windows, dialogs; shipping undecided)"]
-    UIEditor["MeridianMotion.UI.EditorTools<br/>(Create UI Assets, the gallery)"]
-    Bridge["MeridianMotion.CharacterUI<br/>(the character and the UI: replays in the pause menu, the HUD's prompt, ability bar and minimap)"]
-    subgraph Showcase_only["The showcase's own (doesn't ship)"]
-        LevelEditor["MeridianMotion.Showcase.Levels<br/>(level builders, specs, Level Editor)"]
-        Pipeline["MeridianMotion.Showcase.Pipeline<br/>(mannequin, fox and flora generators, Blender)"]
-        LevelChecks["MeridianMotion.Showcase.LevelChecks<br/>(the movement envelope)"]
-        LevelTests["MeridianMotion.Showcase.Tests.Levels"]
-        Tutorial["MeridianMotion.Showcase.TutorialRing<br/>(the Tutorial Ring's lessons, prompts, session log)"]
-        TutorialEditor["MeridianMotion.Showcase.TutorialRing.EditorTools<br/>(its assets, its Set Up Scene step)"]
-        TutorialTests["MeridianMotion.Showcase.Tests.TutorialRing"]
-        Grass["MeridianMotion.Showcase.Grass<br/>(the lawns' grass: fields, styles, wind, benders)"]
-        GrassEditor["MeridianMotion.Showcase.Grass.EditorTools<br/>(its assets, Measure Grass, its Set Up Scene step)"]
-        GrassTests["MeridianMotion.Showcase.Tests.Grass"]
-        Ivy["MeridianMotion.Showcase.Ivy<br/>(the walls' ivy and vines: its field, growth, style)"]
-    end
-    Showcase --> Queries
-    Showcase --> Elements
-    Elements --> Queries
-    ElementsEditor --> Elements
-    Camera --> Queries
-    Editor --> Showcase
-    Editor --> Camera
-    Editor --> Elements
-    Editor --> ElementsEditor
-    Shared --> Showcase
-    EditTests --> Showcase
-    EditTests --> Editor
-    EditTests --> Shared
-    EditTests --> Queries
-    EditTests --> Elements
-    EditTests --> ElementsEditor
-    PlayTests --> Showcase
-    PlayTests --> Camera
-    PlayTests --> UI
-    UIEditor --> UI
-    UIEditor --> Bridge
-    Bridge --> Showcase
+flowchart TB
+    Bridge["MeridianMotion.CharacterUI<br/>(the bridge: replays in the pause menu, the HUD's prompt, ability bar and minimap)"]
+    Characters["MeridianMotion.Characters<br/>(character, movement, animation, models)"]
+    UI["MeridianMotion.UI<br/>(windows, dialogs, the HUD widgets)"]
+    Cameras["MeridianMotion.Cameras<br/>(the camera rig)"]
+    Levels["MeridianMotion.Levels<br/>(ropes, water, platforms, ...)"]
+    Queries["MeridianMotion.PhysicsQueries<br/>(growing query buffers)"]
+    Bridge --> Characters
     Bridge --> UI
-    PlayTests --> Bridge
-    UIEditor --> Editor
-    PlayTests --> Shared
-    PlayTests --> Queries
-    PlayTests --> Elements
-    LevelEditor --> Elements
-    LevelEditor --> ElementsEditor
-    Pipeline --> Showcase
-    Pipeline --> Editor
-    LevelChecks --> Showcase
-    LevelChecks --> Editor
-    LevelTests --> Showcase
-    LevelTests --> Editor
-    LevelTests --> Shared
-    LevelTests --> LevelEditor
-    LevelTests --> LevelChecks
-    LevelTests --> Elements
-    LevelTests --> ElementsEditor
-    Tutorial --> Showcase
-    Tutorial --> Elements
-    Tutorial --> UI
-    TutorialEditor --> Tutorial
-    TutorialEditor --> Showcase
-    TutorialEditor --> Editor
-    TutorialEditor --> UI
-    TutorialEditor --> UIEditor
-    TutorialTests --> Tutorial
-    TutorialTests --> Showcase
-    TutorialTests --> Elements
-    TutorialTests --> UI
-    TutorialTests --> Shared
-    TutorialTests --> PlayTests
-    LevelEditor --> Grass
-    LevelEditor --> Ivy
-    GrassEditor --> Grass
-    GrassEditor --> Ivy
-    GrassEditor --> Showcase
-    GrassEditor --> Editor
-    GrassTests --> Grass
-    GrassTests --> Ivy
-    GrassTests --> Showcase
-    GrassTests --> Shared
+    Characters --> Levels
+    Levels --> Queries
+    Characters --> Queries
+    Cameras --> Queries
+    UI ~~~ Cameras
 ```
+
+On top of these, each editor assembly sits beside what it edits (`MeridianMotion.EditorTools` the character's, `.Levels.EditorTools` the level elements', `.UI.EditorTools` the UI's), and the tests beside what they test. The showcase's own assemblies (the level builders, the grass, the ivy, the audio, the HUD, the Tutorial Ring, the model pipeline: none of them ships) sit on top of the package, and nothing in the package references them. Every assembly and exactly what it may reference is AGENTS.md's [assembly table](../AGENTS.md#the-project-at-a-glance), which the hygiene check holds them to (its `ALLOWED_REFERENCES`).
 
 The character's code, the camera's and the UI's don't reference each other at all (both use `MeridianMotion.PhysicsQueries`, which references nothing: see [why](decisions.md#physics-query-buffers-are-their-own-assembly-and-grow-november-2026)). The character uses the level elements, which reference only `MeridianMotion.PhysicsQueries`; the level builders reference only the level elements. Only the character's editor tools and the tests reach both the character and the camera. The showcase's grass references nothing of the project's: the level builders add it, and Set Up Scene connects the characters to it (the spawner's events, to give each a Grass Bender), so it never names the character. The showcase's audio core references nothing either: what turns the game's events into sounds is in bridges of its own (`MeridianMotion.Showcase.CharacterAudio`, the character's, the level's and, for what's underfoot, the grass's; `MeridianMotion.Showcase.UIAudio`, the UI's, through its generic hooks), so the character, the level and the UI never name it. Nor does its ivy (`MeridianMotion.Showcase.Ivy`), not even the grass: it reads the grass's wind and palette from the shaders' globals, as the flora's shaders do, and the level builders grow it and add it. Nothing that ships references what doesn't. (Of Unity's packages, the character's and the camera's assemblies use the Input System, and only the level builders use URP and TextMeshPro; the test assemblies also use Unity's test runner.)
 
