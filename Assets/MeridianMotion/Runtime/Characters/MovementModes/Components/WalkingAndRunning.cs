@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Serialization;
 using static MeridianMotion.Characters.MovementRules;
 
 namespace MeridianMotion.Characters
@@ -24,7 +23,7 @@ namespace MeridianMotion.Characters
                  "back on the ground slower than it walks (the end of a vault, or of a climb up onto a ledge): it speeds up to " +
                  "its walking speed at that rate, from the speed it was going, rather than snapping to it. Otherwise walking " +
                  "is at its speed at once. 0 = at once after abilities too")]
-        [Min(0f)] [SerializeField] [FormerlySerializedAs("abilityPickUpTime")] private float speedRecoveryTime = 0.3f;
+        [Min(0f)] [SerializeField] private float speedRecoveryTime = 0.3f;
 
         // The abilities that hand the character back to walking on the ground slower than it walks, which it then picks
         // up speed from (see speedRecoveryTime).

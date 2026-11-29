@@ -107,7 +107,7 @@ submenu). No namespace may be named as a Unity type it would hide inside `Meridi
 Component's search shows bare class names (ReferenceAssets/OpenTasks.md, category E).
 
 The test assemblies also reference Unity's test runner. The hygiene check holds every assembly to this table (its
-`ALLOWED_REFERENCES`): a new assembly, or a new reference, goes in both, kept in step. A project's own abilities'
+`ALLOWED_REFERENCES`): a new assembly, or a new reference, goes in both (the check fails if the table and its list differ). A project's own abilities'
 assemblies (New Ability's `Abilities` and `Abilities.Tests`, in the output folder's `Abilities/`) are exempt: they're the
 project's, not the package's.
 
@@ -384,12 +384,12 @@ swimming clips are floated at Swimming's Swim Depth, for the height of the body 
   hold durations itself, counted in steps (`InputState`), and its components read them as `StepInputs` (`InputState.Current`),
   so the same frames give the same movement at any frame rate. Don't read time or the device in the movement. One-off
   presses go through a `PressBuffer`. A new button is:
-  - a flag in `InputButtons`;
-  - a button on `StepInputs` and in `InputState` (its `Buttons` list, and `Advance`);
-  - a line in `CharacterInputFrame.Holding`;
-  - an action read in `PlayerInputReader` (`FindActions`, then `ReadButton` in `Update`).
+  - a flag in `InputButtons` (a bit, saved in recorded frames: never renumber one);
+  - a field on `StepInputs`, and its case in `StepInputs`' indexer;
+  - a line in `CharacterButtons` (its flag and its input action's name), which the frame (`CharacterInputFrame.Holding`),
+    the input state (`InputState`) and the reader (`PlayerInputReader`) all go through.
 
-  `Attack` is read into the frame but used by nothing. The player can rebind buttons (the pause menu's controls list, docs/ui.md): an override on the same input actions the reader reads, so the movement needs nothing for it, saved by the UI Manager's `SavedBindings`. Camera input is separate (`CameraInputReader`). An
+  `Attack` is read into the frame but used by nothing (`StepInputs` has no field for it). The player can rebind buttons (the pause menu's controls list, docs/ui.md): an override on the same input actions the reader reads, so the movement needs nothing for it, saved by the UI Manager's `SavedBindings`. Camera input is separate (`CameraInputReader`). An
   `CharacterInputRecorder` on a character records its frames, which can be saved and replayed (`InputRecording`).
 - **The movement never reads a camera.** The move input is relative to the input frame's look
   (`CharacterInputFrame.lookYaw`/`lookPitch`, `MovementStep.look`), which `PlayerInputReader` fills from the main camera

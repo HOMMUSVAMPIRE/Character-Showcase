@@ -62,12 +62,4 @@ The camera assembly references nothing of the character's (see [Architecture](ar
 Prefer working it out from the Transform where that's enough, as the tracker does for speed and landings: then it works for any target.
 
 ## Controls
-| Action | Keyboard & Mouse | Gamepad |
-| --- | --- | --- |
-| Look | Mouse | Right stick |
-| Zoom | Scroll wheel | D-pad up / down |
-| Toggle first / third person | V | Right stick press |
-| Swap shoulder | Q | Left bumper |
-| Aim | Right mouse button | Left trigger |
-| Pause menu (frees the cursor) | Escape | B (the Cancel button) |
-| Release cursor, in a scene without the UI | Escape (click to re-lock) | |
+The camera's controls (look, zoom, first or third person, swap shoulder, aim) are in the README's [Controls](../README.md#controls) table, with the character's: they're the input actions' defaults, which the pause menu's controls page rebinds. Their action names are the camera's Input settings (see [Its settings](#its-settings)).

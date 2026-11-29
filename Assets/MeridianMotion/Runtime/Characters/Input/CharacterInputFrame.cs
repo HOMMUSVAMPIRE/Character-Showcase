@@ -20,6 +20,28 @@ namespace MeridianMotion.Characters
     }
 
     /// <summary>
+    /// The character's buttons, each with the input action read for it (by name, in the player's action map), in the order
+    /// the movement takes them: what the input frame (Holding), the movement's input state (InputState) and the player's
+    /// reader (PlayerInputReader) all go through. A new button is a flag in InputButtons, a field on StepInputs (and its
+    /// case in StepInputs' indexer), and a line here. A flag's bit is saved in recorded frames: never renumber one.
+    /// </summary>
+    public static class CharacterButtons
+    {
+        public static readonly (InputButtons flag, string action)[] All =
+        {
+            (InputButtons.Jump, "Jump"),
+            (InputButtons.Dash, "Dash"),
+            (InputButtons.Sprint, "Sprint"),
+            (InputButtons.Crouch, "Crouch"),
+            (InputButtons.Roll, "Roll"),
+            // Grabbing objects to push or pull is the Interact button, held.
+            (InputButtons.Interact, "Interact"),
+            // Read into the frame, but StepInputs has no field for it: nothing uses it yet (kept for a combat system, later).
+            (InputButtons.Attack, "Attack"),
+        };
+    }
+
+    /// <summary>
     /// What a character's input is doing for one physics step (tick): its move input, where it's looking, and which
     /// buttons are held. Nothing derived from earlier steps (a press, how long a button's been held): the character works
     /// that out from successive frames (see InputState), so a frame says only what the player is doing, and the same
@@ -72,12 +94,10 @@ namespace MeridianMotion.Characters
             var frame = new CharacterInputFrame { tick = tick };
             if (inputs == null) { return frame; }
             frame.move = new Vector2(inputs.movementVector.x, inputs.movementVector.z);
-            if (Down(inputs.jump)) { frame.held |= InputButtons.Jump; }
-            if (Down(inputs.dash)) { frame.held |= InputButtons.Dash; }
-            if (Down(inputs.sprint)) { frame.held |= InputButtons.Sprint; }
-            if (Down(inputs.crouch)) { frame.held |= InputButtons.Crouch; }
-            if (Down(inputs.roll)) { frame.held |= InputButtons.Roll; }
-            if (Down(inputs.interact)) { frame.held |= InputButtons.Interact; }
+            foreach ((InputButtons flag, string _) in CharacterButtons.All)
+            {
+                if (Down(inputs[flag])) { frame.held |= flag; }
+            }
             return frame;
         }
 

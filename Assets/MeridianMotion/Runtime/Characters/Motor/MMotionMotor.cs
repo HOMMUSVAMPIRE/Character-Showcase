@@ -1,7 +1,6 @@
 using MeridianMotion.PhysicsQueries;
 using Unity.Profiling;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace MeridianMotion.Characters
 {
@@ -16,7 +15,7 @@ namespace MeridianMotion.Characters
     [AddComponentMenu("Meridian Motion/Characters/MMotion Motor")]
     public partial class MMotionMotor : MonoBehaviour
     {
-        [SerializeField] [FormerlySerializedAs("characterController")]
+        [SerializeField]
         [Tooltip("The character this movement belongs to. Found automatically if left empty.")]
         private MMotionCharacter character;
 
@@ -25,7 +24,7 @@ namespace MeridianMotion.Characters
         private Rigidbody rb;
 
         [Tooltip("The scriptable object that drives this character's movement")]
-        [FormerlySerializedAs("movementHandler")] public MovementMode movementMode;
+        public MovementMode movementMode;
 
         /// <summary>
         /// Raised after each physics step, once for each event that happened during it (one flag at a time), with that
@@ -61,9 +60,9 @@ namespace MeridianMotion.Characters
         public Vector3? velocityOverride = null;
 
         [Tooltip("A multiplier on the character's movement speed")]
-        [FormerlySerializedAs("movementSpeedMultiplier")] public float speedMultiplier;
+        public float speedMultiplier;
         [Tooltip("A multiplier on the character's jump launch speed (jump heights scale with its square)")]
-        [FormerlySerializedAs("jumpStrengthModifier")] public float jumpSpeedMultiplier;
+        public float jumpSpeedMultiplier;
 
         [Tooltip("The radius (m, at the authored size) of the sphere cast used to determine whether the character is standing " +
                  "on the ground. 0: 90% of the body's footprint, following it as it's refitted (to a model, say). A fixed " +
@@ -76,7 +75,6 @@ namespace MeridianMotion.Characters
         [Header("Collision")]
         [SerializeField]
         [Tooltip("The character's collider, for the physics that meets it: a capsule, box or sphere, kept in the body's shape (see Body), and the body's shape as authored if there's no Body Definition. Its first solid one of those if left empty. Optional: the movement doesn't need it")]
-        [UnityEngine.Serialization.FormerlySerializedAs("capsule")]
         private Collider bodyCollider;
         [SerializeField]
         [Tooltip("The character's body as authored (see BodyDefinition): the shape the movement moves and sweeps (the character " +

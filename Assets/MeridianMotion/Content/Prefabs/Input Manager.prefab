@@ -45,7 +45,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6b3860376a9ba94b999b4c23f8c75a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  inputSource: {fileID: 3092902688354208763}
+  playerInput: {fileID: 3092902688354208763}
+  toggleSprint: 0
+  toggleSprintOnGamepad: 1
 --- !u!114 &3092902688354208763
 MonoBehaviour:
   m_ObjectHideFlags: 0

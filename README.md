@@ -58,6 +58,8 @@ If you intend to get an idea of my coding style, how I write code, and how I sol
 If you intend to get a full understanding of the project, start with Characters/Character/MMotionCharacter.cs, then go through Characters/Motor/MMotionMotor.cs, MovementModes/AbilityMovementMode.cs and MovementComponent.cs, and MovementModes/StandardMovementMode.cs and its components, and from there, read through anything you like.
 
 ## Controls
+The defaults, from the input actions (Assets/MeridianMotion/Content/Input): the pause menu's controls page rebinds them.
+
 | Action | Keyboard & Mouse | Gamepad |
 | --- | --- | --- |
 | Move | WASD or arrow keys | Left stick |

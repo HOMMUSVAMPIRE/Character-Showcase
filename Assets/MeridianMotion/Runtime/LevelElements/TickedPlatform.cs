@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace MeridianMotion.Levels
 {
@@ -22,9 +21,9 @@ namespace MeridianMotion.Levels
                  "(its rotation applies, its scale doesn't). Zero = no travel.")]
         public Vector3 travel = new Vector3(0f, 0f, 4f);
         [Tooltip("Seconds for a full trip out and back.")]
-        [Min(0.1f)] [FormerlySerializedAs("period")] public float roundTripTime = 6f;
+        [Min(0.1f)] public float roundTripTime = 6f;
         [Tooltip("Ease in and out at each end of the trip rather than moving at constant speed.")]
-        [FormerlySerializedAs("smooth")] public bool easeAtEnds = true;
+        public bool easeAtEnds = true;
         [Tooltip("Seconds to wait at each end of the trip.")]
         [Min(0f)] public float pauseAtEnds = 0.75f;
         [Tooltip("Degrees per second the platform spins about each of its local axes.")]

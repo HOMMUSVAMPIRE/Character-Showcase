@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace MeridianMotion.Characters
 {
@@ -20,7 +19,7 @@ namespace MeridianMotion.Characters
     {
         [Header("Gravity & Falling")]
         [Tooltip("The base acceleration applied to the character when falling, at its authored size (it scales with size: see the MMotionMotor's Size Scaling)")]
-        [SerializeField] [FormerlySerializedAs("gravityStrength")] private float gravity;
+        [SerializeField] private float gravity;
         [Tooltip("The maximum falling speed the player can reach. (if 0, do not clamp fall speed)")]
         [SerializeField] private float maxFallSpeed;
         [Tooltip("A curve that determines the impact of gravity during coyote time")]
@@ -30,9 +29,9 @@ namespace MeridianMotion.Characters
         [Tooltip("The maximum strength with which the player can control their character's movement while in the air")]
         [SerializeField] private float airSteeringStrength;
         [Tooltip("A curve that determines how quickly after leaving the ground that the player can steer their character in the air")]
-        [SerializeField] [FormerlySerializedAs("airSteeringStrengthCurve")] private AnimationCurve airControlCurve = new();
+        [SerializeField] private AnimationCurve airControlCurve = new();
         [Tooltip("How quickly (m/s²) air steering changes the character's horizontal velocity, before the strength and curve above. Scales with the character's size (see the MMotionMotor's Size Scaling).")]
-        [SerializeField] [FormerlySerializedAs("airAcceleration")] private float airSteeringAcceleration = 80f;
+        [SerializeField] private float airSteeringAcceleration = 80f;
         [Tooltip("How quickly (m/s²) the character slows down in the air with no steering input. Scales with the character's size.")]
         [SerializeField] private float airDrag = 4f;
         [Tooltip("Seconds over which air steering comes back after jumping off a wall (a wall run, a slide down a wall, a " +
@@ -43,7 +42,7 @@ namespace MeridianMotion.Characters
         [Header("Landing")]
         [Tooltip("How quickly the ground's friction takes away the horizontal momentum the character carries onto it (from " +
                  "a landing, a dash, a roll), per second: higher stops it sooner")]
-        [SerializeField] [FormerlySerializedAs("groundedDampenHorizontalInertia")] private float groundFriction = 10f;
+        [SerializeField] private float groundFriction = 10f;
 
         /// <summary>The character's gravity (m/s²) at its authored size.</summary>
         public float GravityStrength => gravity;

@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace MeridianMotion.Characters
 {
@@ -26,9 +25,9 @@ namespace MeridianMotion.Characters
 
         [Header("Eyes")]
         [Tooltip("The bone its eyes are on (its head): the character's eye point, and the camera, follow it")]
-        [FormerlySerializedAs("eyesBone")] public string eyeBone;
+        public string eyeBone;
         [Tooltip("Where its eyes are, in the model's space (m, standing in its bind pose: across, up, ahead of its origin)")]
-        [FormerlySerializedAs("eyesPosition")] public Vector3 eyePosition;
+        public Vector3 eyePosition;
 
         [Header("Paw placement")]
         [Tooltip("Bones turned back against the body's pitch on slopes (a tail, a neck), so they don't dig into the slope or point at the sky")]
@@ -51,7 +50,7 @@ namespace MeridianMotion.Characters
         [Header("Notes")]
         [Tooltip("What preparing couldn't find (bones guessing missed, or the model doesn't have): set those first. Written " +
                  "each time it's prepared")]
-        [FormerlySerializedAs("unfound")] public string[] missingBones = Array.Empty<string>();
+        public string[] missingBones = Array.Empty<string>();
         [Tooltip("Why it's as it is: for whoever changes it next")]
         [TextArea(1, 6)] public string notes;
 

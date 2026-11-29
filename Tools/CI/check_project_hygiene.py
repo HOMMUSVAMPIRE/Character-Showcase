@@ -62,6 +62,9 @@ Checks:
      project's own abilities') has a rule at, in or around its folder. So a moved folder, or a new assembly with no
      rule at all, can't quietly fall to running everything (or nothing). (A folder within a covered assembly that no
      rule names still runs everything: safe, just slow.)
+ 24. AGENTS.md's assembly table says what ALLOWED_REFERENCES says: the same assemblies, each allowed the same
+     references (its parenthetical notes aside, and Unity's test runner, which every test assembly has), so the table
+     people read and the list the check holds can't drift apart.
 """
 import importlib.util
 import json
@@ -1068,6 +1071,47 @@ def check_python_tests_in_ci():
                         f"renamed?): run them where they are now")
 
 
+AGENTS_MD = ROOT / "AGENTS.md"
+TEST_RUNNER = {"UnityEngine.TestRunner", "UnityEditor.TestRunner"}
+
+
+def without_parentheses(text):
+    """Text with whatever's in parentheses (nested too) taken out."""
+    kept, depth = [], 0
+    for ch in text:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            kept.append(ch)
+    return "".join(kept)
+
+
+def check_assembly_table():
+    if not AGENTS_MD.is_file():
+        return
+    table = {}
+    for line in AGENTS_MD.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("| `") else []
+        if len(cells) != 4 or not re.fullmatch(r"`[\w.]+`", cells[0]):
+            continue
+        refs = without_parentheses(cells[3])
+        table[cells[0].strip("`")] = set(re.findall(r"\b(?:MeridianMotion|Unity|UnityEngine)(?:\.\w+)+", refs)) - TEST_RUNNER
+    where = f"{AGENTS_MD.relative_to(ROOT)}'s assembly table"
+    for name in sorted(set(table) | set(ALLOWED_REFERENCES)):
+        if name not in table:
+            problems.append(f"{where} has no row for {name}, which ALLOWED_REFERENCES lists: add it, or take it off both")
+        elif name not in ALLOWED_REFERENCES:
+            problems.append(f"{where} has a row for {name}, which ALLOWED_REFERENCES doesn't list: add it there, or take the row out")
+        else:
+            allowed = ALLOWED_REFERENCES[name] - TEST_RUNNER
+            if table[name] != allowed:
+                problems.append(f"{where}: {name}'s references differ from ALLOWED_REFERENCES (only in the table: "
+                                f"{sorted(table[name] - allowed) or 'none'}; only in the list: {sorted(allowed - table[name]) or 'none'}): "
+                                f"make them the same")
+
+
 RUN_TESTS = ROOT / "Tools" / "run_tests.py"
 
 
@@ -1112,6 +1156,7 @@ def main():
     check_doc_links()
     check_python_tests_in_ci()
     check_change_rules()
+    check_assembly_table()
     if problems:
         print(f"{len(problems)} problem(s) found:")
         for problem in problems:

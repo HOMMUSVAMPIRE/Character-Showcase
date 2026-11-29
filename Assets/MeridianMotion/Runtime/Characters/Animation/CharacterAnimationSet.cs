@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace MeridianMotion.Characters
 {
@@ -30,7 +29,7 @@ namespace MeridianMotion.Characters
         public struct SlotClip
         {
             [Tooltip("The slot: the layout's clip slot it fills")]
-            [FormerlySerializedAs("slot")] public string slot;
+            public string slot;
             [Tooltip("The clip it plays there (empty: the layout's own)")]
             public AnimationClip clip;
         }

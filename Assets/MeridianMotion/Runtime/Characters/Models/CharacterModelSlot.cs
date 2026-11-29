@@ -51,12 +51,10 @@ namespace MeridianMotion.Characters
                                   "source without one, fitted to the model as it loads (a humanoid: as tall as it is and as wide " +
                                   "as its shoulders, times Body Width Margin; anything else: a box its size). Growing waits " +
                                   "for room, as resizing does.")]
-        [UnityEngine.Serialization.FormerlySerializedAs("colliderFit")]
         private BodyFit bodyFit = BodyFit.Off;
         [SerializeField] [Tooltip("With Body Fit set to Model's Body, for a humanoid model whose source has no Body Definition: " +
                                   "the body's width as a multiple of the model's shoulder width (between its upper arm joints), " +
                                   "leaving room for the arms")]
-        [UnityEngine.Serialization.FormerlySerializedAs("colliderWidthMargin")]
         [Min(0.1f)] private float bodyWidthMargin = BodyFitting.DefaultShoulderMargin;
 
         [Header("Hitboxes")]

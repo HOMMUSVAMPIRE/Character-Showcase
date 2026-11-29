@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.Events;
 
 namespace MeridianMotion.Levels
@@ -61,7 +60,7 @@ namespace MeridianMotion.Levels
         [Tooltip("What's timed: only it counts when it passes a gate. Empty, anything that passes does.")]
         [SerializeField] private Transform racer;
         [Tooltip("Called with the course's times as a line of text, about ten times a second while a run's under way and when one ends.")]
-        [SerializeField] [FormerlySerializedAs("onDisplay")] private UnityEvent<string> onTextChanged = new();
+        [SerializeField] private UnityEvent<string> onTextChanged = new();
         [Tooltip("Called as each lap (or run, from a start gate to a finish gate) ends, with its time in seconds and whether it's the best yet.")]
         [SerializeField] private UnityEvent<float, bool> onLapFinished = new();
 

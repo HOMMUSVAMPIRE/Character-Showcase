@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace MeridianMotion.Characters
 {
@@ -12,9 +11,9 @@ namespace MeridianMotion.Characters
     {
         [Header("Subcomponent references")]
         [Tooltip("The component responsible for character movement")]
-        [SerializeField] [FormerlySerializedAs("movementController")] private MMotionMotor motor;
+        [SerializeField] private MMotionMotor motor;
         [Tooltip("The component responsible for updating character animations and visuals")]
-        [SerializeField] [FormerlySerializedAs("animationController")] private MMotionAnimator animator;
+        [SerializeField] private MMotionAnimator animator;
         [Tooltip("The component that holds the character's model, whose model parent is scaled to resize the character. Found automatically if left empty.")]
         [SerializeField] private CharacterModelSlot modelHost;
 
@@ -32,7 +31,7 @@ namespace MeridianMotion.Characters
         [Tooltip("The character's scale: x is width, y height and z depth, relative to the character as authored. Change it " +
                  "while playing to resize the character (it goes through SetScale). Only the model is scaled, never the " +
                  "character's own transform; collision, movement, animation and the camera follow.")]
-        [SerializeField] [FormerlySerializedAs("scale")] private Vector3 requestedScale = Vector3.one;
+        [SerializeField] private Vector3 requestedScale = Vector3.one;
         [Tooltip("Seconds a change of scale takes. Growing pauses whenever there isn't room (under a low ceiling, say) and " +
                  "carries on once there is. 0 changes size at once, when there's room.")]
         [Min(0f)] [SerializeField] private float scaleChangeDuration = 0.25f;

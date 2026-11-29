@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace MeridianMotion.Characters
 {
@@ -147,7 +146,7 @@ namespace MeridianMotion.Characters
 
         [Header("Feet")]
         [Tooltip("Seconds to smooth each paw's ground height, so crossing a stair's edge doesn't pop.")]
-        [Range(0f, 0.3f)] [SerializeField] [FormerlySerializedAs("pawSmoothTime")] private float footSmoothTime = 0.05f;
+        [Range(0f, 0.3f)] [SerializeField] private float footSmoothTime = 0.05f;
         [Tooltip("How far (m, for the model at its authored size) ahead of a swinging paw's toes the ground is looked for: a " +
                  "paw swinging up a flight of stairs is lifted over the next step's edge as it comes to it, rather than " +
                  "through its riser. Only ever raises a paw, and only as it swings (not planted). 0 doesn't look ahead")]
@@ -218,7 +217,7 @@ namespace MeridianMotion.Characters
                  "model turns after the character, about its feet, which would otherwise drag planted paws round with it " +
                  "(a long body's paws furthest of all), and any mismatch between a stride and the character's speed slides " +
                  "them. 0 = off.")]
-        [Range(0f, 1f)] [SerializeField] [FormerlySerializedAs("pawLock")] private float footLock = 1f;
+        [Range(0f, 1f)] [SerializeField] private float footLock = 1f;
         [Tooltip("How far (m, for the model at its authored size) the animation's paw can get from where a planted paw was " +
                  "locked before the lock lets go, so the leg is never stretched to hold it.")]
         [Min(0f)] [SerializeField] private float maxLockDistance = 0.15f;

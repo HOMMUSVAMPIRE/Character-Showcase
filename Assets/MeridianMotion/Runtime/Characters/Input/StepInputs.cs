@@ -29,6 +29,47 @@ namespace MeridianMotion.Characters
         public InputButton roll;
         /// <summary>Held to grab an object in front of the character, to push or pull it.</summary>
         public InputButton interact;
+
+        /// <summary>The button for a flag (see CharacterButtons): null for one StepInputs has no field for, which setting ignores.</summary>
+        public InputButton this[InputButtons button]
+        {
+            get => button switch
+            {
+                InputButtons.Jump => jump,
+                InputButtons.Dash => dash,
+                InputButtons.Sprint => sprint,
+                InputButtons.Crouch => crouch,
+                InputButtons.Roll => roll,
+                InputButtons.Interact => interact,
+                _ => null,
+            };
+            set
+            {
+                switch (button)
+                {
+                    case InputButtons.Jump: jump = value; break;
+                    case InputButtons.Dash: dash = value; break;
+                    case InputButtons.Sprint: sprint = value; break;
+                    case InputButtons.Crouch: crouch = value; break;
+                    case InputButtons.Roll: roll = value; break;
+                    case InputButtons.Interact: interact = value; break;
+                }
+            }
+        }
+
+        /// <summary>Whether StepInputs has a field for the button.</summary>
+        public static bool Has(InputButtons button) => Fresh[button] != null;
+
+        // One with every field set, for Has.
+        private static readonly StepInputs Fresh = WithEveryButton();
+
+        /// <summary>A StepInputs with a new InputButton for each button it has, at rest.</summary>
+        public static StepInputs WithEveryButton()
+        {
+            var inputs = new StepInputs { movementVector = Vector3.zero };
+            foreach ((InputButtons flag, string _) in CharacterButtons.All) { inputs[flag] = new InputButton(); }
+            return inputs;
+        }
     }
 
     /// <summary>

@@ -11,9 +11,10 @@ namespace MeridianMotion.Characters
     /// </summary>
     public sealed class InputState
     {
-        // The buttons View has, in the order the step counts below are kept in.
+        // The buttons StepInputs has (CharacterButtons' order), the order the step counts below are kept in. The counts are
+        // saved with the character (replays carry them), so this is every button StepInputs has and no other.
         private static readonly InputButtons[] Buttons =
-            { InputButtons.Jump, InputButtons.Dash, InputButtons.Sprint, InputButtons.Crouch, InputButtons.Roll, InputButtons.Interact };
+            System.Array.FindAll(System.Array.ConvertAll(CharacterButtons.All, b => b.flag), StepInputs.Has);
 
         // For each button: how many steps it's been held since the step it went down (0 on that step), and how many it was
         // held the last time it came up.
@@ -21,16 +22,7 @@ namespace MeridianMotion.Characters
         private readonly int[] lastHeldSteps = new int[Buttons.Length];
 
         /// <summary>The input as the movement reads it, updated in place each step.</summary>
-        public StepInputs Current { get; } = new()
-        {
-            movementVector = Vector3.zero,
-            jump = new InputButton(),
-            dash = new InputButton(),
-            sprint = new InputButton(),
-            crouch = new InputButton(),
-            roll = new InputButton(),
-            interact = new InputButton(),
-        };
+        public StepInputs Current { get; } = StepInputs.WithEveryButton();
 
         /// <summary>The frame the last step was given.</summary>
         public CharacterInputFrame Frame { get; private set; }
@@ -43,12 +35,7 @@ namespace MeridianMotion.Characters
         {
             Frame = frame;
             Current.movementVector = new Vector3(frame.move.x, 0f, frame.move.y);
-            Advance(Current.jump, 0, frame, stepLength);
-            Advance(Current.dash, 1, frame, stepLength);
-            Advance(Current.sprint, 2, frame, stepLength);
-            Advance(Current.crouch, 3, frame, stepLength);
-            Advance(Current.roll, 4, frame, stepLength);
-            Advance(Current.interact, 5, frame, stepLength);
+            for (int i = 0; i < Buttons.Length; i++) { Advance(Current[Buttons[i]], i, frame, stepLength); }
         }
 
         private void Advance(InputButton button, int index, in CharacterInputFrame frame, float stepLength)

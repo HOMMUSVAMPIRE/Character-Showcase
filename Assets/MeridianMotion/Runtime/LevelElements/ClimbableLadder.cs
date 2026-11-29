@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace MeridianMotion.Levels
 {
@@ -28,7 +27,7 @@ namespace MeridianMotion.Levels
         [Tooltip("How far apart (m) the rungs are")]
         [Min(0.1f)] [SerializeField] private float rungSpacing = 0.3f;
         [Tooltip("How thick (m) the rails are, each way: the ladder's depth")]
-        [Min(0.01f)] [SerializeField] [FormerlySerializedAs("railSize")] private float railDepth = 0.06f;
+        [Min(0.01f)] [SerializeField] private float railDepth = 0.06f;
         [Tooltip("How thick (m) the rungs are")]
         [Min(0.005f)] [SerializeField] private float rungSize = 0.035f;
         [Tooltip("Whether the ladder makes its own mesh and box collider from these settings. Off for a ladder whose " +

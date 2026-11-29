@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Serialization;
 using static MeridianMotion.Characters.MovementRules;
 
 namespace MeridianMotion.Characters
@@ -30,7 +29,7 @@ namespace MeridianMotion.Characters
 
         [Header("Sliding")]
         [Tooltip("Whether pressing Crouch while sprinting slides. Turned off, it crouches, as at any other speed")]
-        [SerializeField] [FormerlySerializedAs("slidingEnabled")] private bool canSlide = true;
+        [SerializeField] private bool canSlide = true;
         [Tooltip("Pressing Crouch while sprinting slides, if the character is moving at least this fast (m/s, at its " +
                  "authored size); slower, it just crouches")]
         [SerializeField] private float slideMinStartSpeed = 4.5f;

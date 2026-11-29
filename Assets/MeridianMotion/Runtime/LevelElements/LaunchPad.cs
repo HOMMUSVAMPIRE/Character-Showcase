@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace MeridianMotion.Levels
 {
@@ -19,7 +18,7 @@ namespace MeridianMotion.Levels
         [Min(0f)] [SerializeField] private float launchHeight = 6f;
         [Tooltip("The share of the character's own horizontal speed it keeps through the launch: 1 carries a run on over " +
                  "the pad; 0 sends it straight along the pad's up")]
-        [Range(0f, 1f)] [SerializeField] [FormerlySerializedAs("keepMomentum")] private float momentumKept = 1f;
+        [Range(0f, 1f)] [SerializeField] private float momentumKept = 1f;
         [Tooltip("Something squashed down on each launch and left to spring back, for show (the pad's springy top, say). Optional")]
         [SerializeField] private Transform spring;
         [Tooltip("How far the spring is squashed on a launch, as a share of its height")]

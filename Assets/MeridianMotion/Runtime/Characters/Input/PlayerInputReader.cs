@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.InputSystem;
 
 namespace MeridianMotion.Characters
@@ -23,7 +22,7 @@ namespace MeridianMotion.Characters
 
         /// <summary>The PlayerInput component that allows access to the unity input system.</summary>
         [Tooltip("The PlayerInput the character's actions are read from.")]
-        [FormerlySerializedAs("inputSource")] public PlayerInput playerInput = null;
+        public PlayerInput playerInput = null;
 
         [Header("Sprint")]
         [Tooltip("Whether Sprint toggles sprinting rather than having to be held, on the keyboard and mouse (and any control " +
@@ -159,7 +158,9 @@ namespace MeridianMotion.Characters
         // The actions read, looked up by name once (FindAction searches by string) and again only if the action map
         // changes; null for one the map doesn't have, which reads as never pressed.
         private InputActionMap actionMap;
-        private InputAction move, jump, dash, sprint, crouch, roll, interact, attack;
+        private InputAction move;
+        // Each of CharacterButtons' actions, in its order.
+        private readonly InputAction[] buttonActions = new InputAction[CharacterButtons.All.Length];
 
         /// <summary>
         /// Set up the singleton instance
@@ -196,14 +197,7 @@ namespace MeridianMotion.Characters
 
             Vector2 moveInput = move != null ? move.ReadValue<Vector2>() : Vector2.zero;
             InputButtons down = InputButtons.None, pressed = InputButtons.None;
-            ReadButton(jump, InputButtons.Jump, ref down, ref pressed);
-            ReadButton(dash, InputButtons.Dash, ref down, ref pressed);
-            ReadButton(sprint, InputButtons.Sprint, ref down, ref pressed);
-            ReadButton(crouch, InputButtons.Crouch, ref down, ref pressed);
-            ReadButton(roll, InputButtons.Roll, ref down, ref pressed);
-            // Grabbing objects to push or pull is the Interact button, held.
-            ReadButton(interact, InputButtons.Interact, ref down, ref pressed);
-            ReadButton(attack, InputButtons.Attack, ref down, ref pressed);
+            for (int i = 0; i < buttonActions.Length; i++) { ReadButton(buttonActions[i], CharacterButtons.All[i].flag, ref down, ref pressed); }
             suppression.Apply(ref moveInput, ref down, ref pressed);
             // Sprint held while it's toggled on (not while the input's suppressed: a menu open over the game leaves it as it was).
             if (!Suppressed) { sprintToggle.Apply(moveInput, ref down, ref pressed); }
@@ -218,13 +212,7 @@ namespace MeridianMotion.Characters
         {
             actionMap = map;
             move = map?.FindAction("Move");
-            jump = map?.FindAction("Jump");
-            dash = map?.FindAction("Dash");
-            sprint = map?.FindAction("Sprint");
-            crouch = map?.FindAction("Crouch");
-            roll = map?.FindAction("Roll");
-            interact = map?.FindAction("Interact");
-            attack = map?.FindAction("Attack");
+            for (int i = 0; i < buttonActions.Length; i++) { buttonActions[i] = map?.FindAction(CharacterButtons.All[i].action); }
         }
 
         /// <summary>

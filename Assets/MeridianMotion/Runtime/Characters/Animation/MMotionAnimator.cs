@@ -17,9 +17,9 @@ namespace MeridianMotion.Characters
     [AddComponentMenu("Meridian Motion/Animation/MMotion Animator")]
     public partial class MMotionAnimator : MonoBehaviour, ICharacterAnimationStateSource
     {
-        [SerializeField] [UnityEngine.Serialization.FormerlySerializedAs("characterController")] [Tooltip("The character this animates.")]
+        [SerializeField] [Tooltip("The character this animates.")]
         private MMotionCharacter character;
-        [SerializeField] [UnityEngine.Serialization.FormerlySerializedAs("movementController")] [Tooltip("The character's movement, whose events this passes on. Found automatically if left empty.")]
+        [SerializeField] [Tooltip("The character's movement, whose events this passes on. Found automatically if left empty.")]
         private MMotionMotor motor;
         [SerializeField] [Tooltip("The character's model, which this animates. Found automatically if left empty.")]
         private CharacterModelSlot modelHost;

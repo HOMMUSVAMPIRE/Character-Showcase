@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace MeridianMotion.Levels
 {
@@ -20,7 +19,7 @@ namespace MeridianMotion.Levels
     public class UnderwaterView : MonoBehaviour
     {
         [Tooltip("The fog's colour under the water: what the water fades to with distance")]
-        [SerializeField] [FormerlySerializedAs("fogColour")] private Color fogColor = new Color(0.05f, 0.24f, 0.31f);
+        [SerializeField] private Color fogColor = new Color(0.05f, 0.24f, 0.31f);
         [Tooltip("How dense the fog is under the water (exponential): higher, it's murkier, and things fade out nearer")]
         [Min(0f)] [SerializeField] private float fogDensity = 0.3f;
         [Tooltip("What the sun's colour is multiplied by under the water (the scene's sun: RenderSettings.sun)")]

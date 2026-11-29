@@ -556,7 +556,7 @@ MonoBehaviour:
     noseUpShare: 0.5
     noseDownShare: 0.5
     groundClearance: 0
-  pawSmoothTime: 0.05
+  footSmoothTime: 0.05
   swingLookAhead: 0.1
   plantedHeight: 0.02
   liftedHeight: 0.1
@@ -586,7 +586,7 @@ MonoBehaviour:
   strideMovingSpeed: 0.5
   footholdReach: 0.12
   footholdSmoothTime: 0.06
-  pawLock: 1
+  footLock: 1
   maxLockDistance: 0.15
   lockBlendTime: 0.08
   groundedFadeTime: 0.12
