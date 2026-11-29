@@ -68,7 +68,7 @@ namespace MeridianMotion.Showcase.Tests.Audio
             music.Play(track);
             Assert.That(music.IsLooping, Is.False);
             Assert.That(music.PlayingClip, Is.SameAs(track.Intro));
-            yield return new WaitForSecondsRealtime(0.4f);
+            yield return RealTime.Until(() => music.IsLooping, 2f);
             Assert.That(music.IsLooping);
             Assert.That(music.PlayingClip, Is.SameAs(track.Loop));
         }
@@ -80,7 +80,7 @@ namespace MeridianMotion.Showcase.Tests.Audio
             music.Play(a, 0f);
             music.Play(b, 0.2f);
             Assert.That(music.PlayingTracks, Is.EqualTo(2), "both during the crossfade");
-            yield return new WaitForSecondsRealtime(0.5f);
+            yield return RealTime.Until(() => music.PlayingTracks == 1, 2f);
             Assert.That(music.PlayingTracks, Is.EqualTo(1));
             Assert.That(music.Current, Is.SameAs(b));
         }
@@ -105,7 +105,7 @@ namespace MeridianMotion.Showcase.Tests.Audio
             Time.timeScale = 0f;
             AudioListener.pause = true;
             music.Play(b, 0.2f);
-            yield return new WaitForSecondsRealtime(0.5f);
+            yield return RealTime.Until(() => music.PlayingTracks == 1, 2f);
             Assert.That(music.PlayingTracks, Is.EqualTo(1), "the crossfade went on while paused");
             Assert.That(music.Current, Is.SameAs(b));
             Assert.That(music.IgnoresPause);

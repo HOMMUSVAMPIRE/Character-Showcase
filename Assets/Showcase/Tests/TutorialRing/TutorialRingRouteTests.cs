@@ -31,8 +31,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
     [TestTiming]
     public class TutorialRingRouteTests
     {
-        private const string ScenePath = "Assets/Showcase/Scenes/TutorialRing/TutorialRing.unity";
-        private const string SceneName = "TutorialRing";
+        private const string SceneName = TutorialRingScene.SceneName;
         /// <summary>How many characters play the route side by side (MERIDIAN_MOTION_ROUTE_LANES to change it): the most a
         /// step's cost allowed for (ParallelPlayDiagnostic: about 3.4 times one character's throughput with eight).</summary>
         private const int Lanes = 8;
@@ -41,37 +40,16 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
 
         /// <summary>Hosts the lanes' coroutines.</summary>
         private sealed class LaneHost : MonoBehaviour { }
-        private Scene scene;
-        private FrameTimeLimit fasterThanRealTime;
+        private readonly TutorialRingScene ring = new();
         private MMotionCharacter player;
-        private bool promptsWereHidden;
-        // The volume before the scene was loaded (SilentScene): it plays silent.
-        private float volumeWas = 1f;
 
         [UnitySetUp]
         public IEnumerator LoadTheScene()
         {
-            volumeWas = SilentScene.Mute();
-            promptsWereHidden = TutorialPromptPresenter.Hidden;
-            TutorialPromptPresenter.Hidden = true;
-#if UNITY_EDITOR
-            AsyncOperation loading = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
-#else
-            AsyncOperation loading = SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Additive);
-#endif
-            while (!loading.isDone) { yield return null; }
-            scene = SceneManager.GetSceneByPath(ScenePath);
-            SceneManager.SetActiveScene(scene);
-            fasterThanRealTime = FrameTimeLimit.Start(CharacterTestRig.TimeScale, CharacterTestRig.MaxFrameTime);
-            CharacterSpawner spawner = Object.FindAnyObjectByType<CharacterSpawner>();
-            Assert.That(spawner, Is.Not.Null, "The scene should be set up (Set Up Scene) with a spawner.");
-            float giveUp = Time.realtimeSinceStartup + 20f;
-            while (spawner.PlayerCharacter == null && Time.realtimeSinceStartup < giveUp) { yield return null; }
-            Assert.That(spawner.PlayerCharacter, Is.Not.Null, "The player's character should spawn.");
-            player = spawner.PlayerCharacter.GetComponent<MMotionCharacter>();
+            yield return ring.Load(hidePrompts: true);
+            player = ring.Player;
             // The lessons' ghosts and their recording are the player's, not the route's: the route's falls would show them.
-            foreach (LessonGhost ghost in Object.FindObjectsByType<LessonGhost>()) { ghost.enabled = false; }
-            foreach (TutorialGhostRecorder recorder in Object.FindObjectsByType<TutorialGhostRecorder>()) { recorder.enabled = false; }
+            ring.WithoutGhosts();
         }
 
         [UnityTearDown]
@@ -82,14 +60,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             running.Clear();
             RoutePlayer.ForgetAll();
             RoutePlayer.ReleaseClock();
-            if (fasterThanRealTime != null) { Object.Destroy(fasterThanRealTime.gameObject); }
-            if (scene.IsValid() && scene.isLoaded)
-            {
-                AsyncOperation unloading = SceneManager.UnloadSceneAsync(scene);
-                while (unloading != null && !unloading.isDone) { yield return null; }
-            }
-            TutorialPromptPresenter.Hidden = promptsWereHidden;
-            SilentScene.Restore(volumeWas);
+            yield return ring.Unload();
         }
 
         [UnityTest, Timeout(4 * 60 * 60 * 1000)]

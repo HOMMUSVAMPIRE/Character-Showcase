@@ -25,32 +25,18 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
     [TestTiming]
     public class TutorialRingGamepadTests
     {
-        private const string ScenePath = "Assets/Showcase/Scenes/TutorialRing/TutorialRing.unity";
-        private Scene scene;
+        private readonly TutorialRingScene ring = new();
         private VirtualGamepad gamepad;
         // The player's input, and whether it auto-switched schemes before the test.
         private PlayerInput player;
         private bool playerAutoSwitched;
-        // The volume before the scene was loaded (SilentScene): it plays silent.
-        private float volumeWas = 1f;
 
         [UnitySetUp]
         public IEnumerator LoadTheSceneWithAGamepad()
         {
-            volumeWas = SilentScene.Mute();
             gamepad = new VirtualGamepad();
-#if UNITY_EDITOR
-            AsyncOperation loading = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
-#else
-            AsyncOperation loading = SceneManager.LoadSceneAsync("TutorialRing", LoadSceneMode.Additive);
-#endif
-            while (!loading.isDone) { yield return null; }
-            scene = SceneManager.GetSceneByPath(ScenePath);
-            SceneManager.SetActiveScene(scene);
-            CharacterSpawner spawner = Object.FindAnyObjectByType<CharacterSpawner>();
-            Assert.That(spawner, Is.Not.Null, "The scene should be set up (Set Up Scene) with a spawner.");
-            float giveUp = Time.realtimeSinceStartup + 20f;
-            while (spawner.PlayerCharacter == null && Time.realtimeSinceStartup < giveUp) { yield return null; }
+            // At real time, as a player plays it.
+            yield return ring.Load(fast: false);
             player = PlayerInputReader.instance.playerInput;
             playerAutoSwitched = !player.neverAutoSwitchControlSchemes;
             player.neverAutoSwitchControlSchemes = true;
@@ -63,14 +49,9 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
         {
             if (player != null) { player.neverAutoSwitchControlSchemes = !playerAutoSwitched; }
             player = null;
-            if (scene.IsValid() && scene.isLoaded)
-            {
-                AsyncOperation unloading = SceneManager.UnloadSceneAsync(scene);
-                while (unloading != null && !unloading.isDone) { yield return null; }
-            }
+            yield return ring.Unload();
             Time.timeScale = 1f;
             gamepad?.Dispose();
-            SilentScene.Restore(volumeWas);
             gamepad = null;
         }
 

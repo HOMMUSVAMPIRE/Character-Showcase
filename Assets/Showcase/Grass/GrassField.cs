@@ -332,7 +332,9 @@ namespace MeridianMotion.Showcase.Grass
 
         /// <summary>A camera's blade lists start this big (near, far), never get bigger than MostBlades, and shrink after ShrinkAfter seconds roomy (see Lists.Fit).</summary>
         private const int StartNear = 65536, StartFar = 131072, MostBlades = 1 << 20;
-        private const float ShrinkAfter = 5f;
+        /// <summary>How long (s, real time) the lists hold over four times what's asked before halving: a constant but for the tests, which shorten it.</summary>
+        internal static float ShrinkAfter = DefaultShrinkAfter;
+        internal const float DefaultShrinkAfter = 5f;
 
         private readonly Dictionary<Camera, Lists> lists = new();
         private readonly List<Camera> gone = new();

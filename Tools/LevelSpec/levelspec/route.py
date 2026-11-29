@@ -10,7 +10,8 @@ on a state of the character's), and ends when all its until conditions hold (or 
 respawn). A step's press can be timed: the route player searches its moment, step by step, for the range that still
 gets across its crossing, and holds the crossing to a reaction window of it (MovementCapabilities.Window.ReactionTime).
 A crossing's variants are the moves that mustn't get across: the crossing's own steps with Sprint not held (noSprint),
-presses left out (noPress) or another direction (dir), tried at every moment of their first timed press.
+presses left out (noPress) or another direction (dir), or steps of their own (steps, played instead of the crossing's
+from its start: Section.variant_steps), tried at every moment of their first timed press.
 
 The plan's JSON is read by Unity's JsonUtility, so it keeps to fixed fields: a field left out is the C# class's default.
 """
@@ -82,13 +83,26 @@ class Section:
 
     def begin(self, name, intended, variants=(), also=()):
         """Opens a crossing (its name as the lock check's), the steps until end() are its. variants: the moves that
-        mustn't get across, as changes to its steps ({"move": ..., "noSprint": True, "noPress": [...], "dir": [x, z]})."""
+        mustn't get across, as changes to its steps ({"move": ..., "noSprint": True, "noPress": [...], "dir": [x, z]}),
+        or as steps of their own ({"move": ..., "name": ..., "steps": variant_steps(...)}). move is the lock check's
+        name for the move; name, if given, tells apart variants of the same move in the route's report."""
         self.crossing = {"name": name, "intended": intended, "variants": list(variants), "also": list(also)}
         self.crossings.append(self.crossing)
         return self.crossing
 
     def end(self):
         self.crossing = None
+
+    def variant_steps(self, build):
+        """The steps build(self) adds, kept apart from the section's: a variant's own (its "steps"), played from the
+        crossing's start instead of the crossing's steps."""
+        kept = self.steps
+        self.steps = []
+        try:
+            build(self)
+            return self.steps
+        finally:
+            self.steps = kept
 
     def to_json(self, pieces):
         """The section as the plan has it, with its hash: of its steps and the pieces it's built of (pieces: the level's

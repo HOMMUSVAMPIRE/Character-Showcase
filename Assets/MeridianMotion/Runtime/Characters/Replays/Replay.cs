@@ -51,8 +51,14 @@ namespace MeridianMotion.Characters
         /// <summary>How long it runs, in seconds.</summary>
         public float Seconds => Frames != null ? Frames.Count * Frames.StepLength : 0f;
 
-        /// <summary>The folder replays are saved in: Replays, in the player's data folder (Application.persistentDataPath).</summary>
-        public static string Folder => Path.Combine(Application.persistentDataPath, "Replays");
+        /// <summary>The folder replays are saved in: Folder Override, if it's set; else Replays, in the player's data folder (Application.persistentDataPath).</summary>
+        public static string Folder => FolderOverride ?? Path.Combine(Application.persistentDataPath, "Replays");
+
+        /// <summary>
+        /// A folder to save replays in instead of the player's data folder (null: there). Tests set one of their own, so a
+        /// run stopped mid-test leaves nothing among the player's replays.
+        /// </summary>
+        public static string FolderOverride { get; set; }
 
         /// <summary>This build, as a replay records it.</summary>
         public static string ThisBuild => $"{Application.version} (Unity {Application.unityVersion}{(Application.isEditor ? ", editor" : "")})";

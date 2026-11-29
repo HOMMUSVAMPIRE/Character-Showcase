@@ -52,6 +52,11 @@ VERSION_FILE = Path("ProjectSettings/ProjectVersion.txt")
 LOCK_FILE = Path("Temp/UnityLockfile")
 RUNS_FOLDER = Path("Logs/TestRuns")
 EVERYTHING = "everything"
+#: How many of the run's slowest fixtures the summary lists.
+SLOWEST_SHOWN = 5
+#: A fixture taking longer than this (s) is flagged in the summary, so a slow test is seen when it lands. (The Tutorial
+#: Ring's route test is over it when it searches a changed section again: that's expected.)
+FIXTURE_BUDGET_SECONDS = 60.0
 
 # Exit codes (see the module's docstring).
 EXIT_PASSED, EXIT_FAILED, EXIT_COULD_NOT_START = 0, 1, 2
@@ -60,7 +65,8 @@ EXIT_PASSED, EXIT_FAILED, EXIT_COULD_NOT_START = 0, 1, 2
 # whose path (a folder, ending in "/", or a file) the changed file is in wins, so the more specific come first. Each says
 # why, for the run's report. The test files themselves are mapped by their own categories (test_file_areas), not here.
 # A file under Assets/ that no rule names can affect anything, so it runs everything; so do Packages/ and
-# ProjectSettings/. Keep this in step with rule 5: the test test_every_rule_names_a_real_area checks the areas exist.
+# ProjectSettings/. Keep this in step with rule 5: the test test_every_rule_names_a_real_area checks the areas exist, and
+# the hygiene check (check 23) that every path does and every assembly has a rule.
 MOVEMENT = ("Movement", "Abilities", "Traversal")  # the movement reaches its own, the abilities' and the scale fixtures
 ANIMATION = ("Animation", "Models")
 LEVELS = ("Levels", "Traversal")
@@ -69,6 +75,7 @@ CHANGE_RULES = (
     ("Assets/MeridianMotion/Runtime/UI/", ("UI",), "the UI"),
     ("Assets/MeridianMotion/Editor/UI/", ("UI",), "the UI's editor tools (making its prefabs)"),
     ("Assets/MeridianMotion/Content/UI/", ("UI",), "the UI's prefabs"),
+    ("Assets/MeridianMotion/Runtime/CharacterUI/", ("UI",), "the bridge between the character and the UI"),
     ("Assets/Showcase/HUD/", ("UI",), "the showcase's HUD"),
     ("Assets/Showcase/Editor/HUD/", ("UI", "Spawning"), "the showcase HUD's Set Up Scene step"),
     ("Assets/MeridianMotion/Runtime/PhysicsQueries/", MOVEMENT + ("Camera",), "the query buffers the movement and the camera share"),
@@ -84,7 +91,10 @@ CHANGE_RULES = (
     ("Assets/MeridianMotion/Runtime/Characters/Models/", ANIMATION, "models"),
     ("Assets/MeridianMotion/Runtime/Characters/Effects/", ("Traversal",), "the water effects, played from the movement's events"),
     ("Assets/MeridianMotion/Runtime/LevelElements/", LEVELS, "the level elements"),
+    ("Assets/MeridianMotion/Editor/LevelElements/", LEVELS + ("Spawning",), "the level elements' editor tools (LevelFixtureSetup, which Set Up Scene runs)"),
     ("Assets/Showcase/Editor/Levels/", LEVELS, "the level builders"),
+    ("Assets/Showcase/TutorialRing/", ("Levels", "UI"), "the Tutorial Ring's game (its prompts are UI fixtures')"),
+    ("Assets/Showcase/Editor/TutorialRing/", ("Levels", "UI", "Spawning"), "the Tutorial Ring's editor tools (its assets, Set Up Scene)"),
     ("Assets/Showcase/Grass/", ("Levels",), "the levels' grass"),
     ("Assets/Showcase/Audio/", ("Audio",), "the audio core"),
     ("Assets/Showcase/CharacterAudio/", ("Audio",), "the character's sounds"),
@@ -114,6 +124,7 @@ CHANGE_RULES = (
     ("Assets/Showcase/Materials/Level/", ("Levels",), "the levels' materials"),
     ("Tools/LevelSpec/envelope.json", ("Levels", "Movement"), "the movement envelope"),
     ("Tools/LevelSpec/level-spec.schema.json", ("Levels",), "the level spec schema"),
+    ("Tools/LevelSpec/routes/", ("Levels",), "the Tutorial Ring's route plan and saved route"),
 )
 # Folders whose files can affect every area: the shared test code, the packages and the project's settings.
 EVERYTHING_RULES = (
@@ -461,6 +472,7 @@ class PlatformResult:
         self.counts = {"passed": 0, "failed": 0, "inconclusive": 0, "skipped": 0}
         self.problems = []  # (outcome, test name, message, first stack line)
         self.errors = []  # Unity's own errors, when it ran no tests (compile errors, say).
+        self.fixtures = []  # (seconds, fixture name, test count), for the slowest.
         self.exit_code = None
 
     def failed(self, strict):
@@ -494,6 +506,11 @@ def parse_results(path, outcome):
         outcome.problems.append((result_name(case), case.get("fullname") or case.get("name", "?"), message,
                                  stack.splitlines()[0].strip() if stack else ""))
     for suite in run.iter("test-suite"):
+        if suite.get("type") == "TestFixture":
+            own = list(suite.iter("test-case"))
+            seconds = suite.get("duration")
+            seconds = float(seconds) if seconds else sum(float(c.get("duration") or 0) for c in own)
+            outcome.fixtures.append((seconds, suite.get("fullname") or suite.get("name", "?"), len(own)))
         site = suite.get("site")
         if suite.get("result") == "Failed" and site and site != "Child" and suite.find("failure") is not None:
             stack = text_of(suite, "failure/stack-trace")
@@ -574,10 +591,26 @@ def print_summary(outcomes, folder, strict):
                         print(f"      {line}")
                 if stack:
                     print(f"      at {stack}")
+    print_slowest(outcomes)
     print(f"\nFull results and logs: {folder}")
     inconclusive = sum(o.counts["inconclusive"] for o in outcomes)
     if inconclusive and not strict:
         print(f"{inconclusive} inconclusive (not counted as failing; --strict counts them).")
+
+
+def print_slowest(outcomes):
+    """The run's slowest fixtures (SLOWEST_SHOWN of them), and any over FIXTURE_BUDGET_SECONDS."""
+    fixtures = sorted(((seconds, name, count, o.platform) for o in outcomes for seconds, name, count in o.fixtures),
+                      reverse=True)
+    if not fixtures:
+        return
+    print("\nSlowest fixtures:")
+    for seconds, name, count, platform in fixtures[:SLOWEST_SHOWN]:
+        print(f"  {seconds:7.1f} s  {name} ({platform}, {count} tests)")
+    over = [f for f in fixtures if f[0] > FIXTURE_BUDGET_SECONDS]
+    for seconds, name, _, platform in over:
+        print(f"Over the {FIXTURE_BUDGET_SECONDS:.0f} s budget (run_tests.py's FIXTURE_BUDGET_SECONDS): {name} ({platform}), "
+              f"{seconds:.1f} s.")
 
 
 # --- The command line -------------------------------------------------------------------------------------------------

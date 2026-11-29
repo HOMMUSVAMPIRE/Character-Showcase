@@ -40,12 +40,8 @@ namespace MeridianMotion.Showcase.Tests.Grass
         [UnityTest, Explicit("A diagnostic: run it by name.")]
         public IEnumerator WhereTheMemoryGoes()
         {
+            RunByName.Require("MemoryDiagnostic");
             string[] arguments = Environment.GetCommandLineArgs();
-            int filter = Array.IndexOf(arguments, "-testFilter");
-            if (Application.isBatchMode && (filter < 0 || filter + 1 >= arguments.Length || !arguments[filter + 1].Contains("MemoryDiagnostic")))
-            {
-                Assert.Ignore("A diagnostic: run it by name (-testFilter MemoryDiagnostic).");
-            }
             int given = Array.IndexOf(arguments, "-memoryScene");
             string scenePath = given >= 0 && given + 1 < arguments.Length ? arguments[given + 1] : DefaultScene;
 

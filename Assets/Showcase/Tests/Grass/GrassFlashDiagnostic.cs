@@ -49,12 +49,7 @@ namespace MeridianMotion.Showcase.Tests.Grass
 #if UNITY_EDITOR
             // Explicit isn't kept to by a category filter (-testCategory, run_tests.py --area): in batch mode, unless the
             // filter names this, it's skipped, so it never runs with a suite (it plays a whole level).
-            string[] arguments = Environment.GetCommandLineArgs();
-            int filter = Array.IndexOf(arguments, "-testFilter");
-            if (Application.isBatchMode && (filter < 0 || filter + 1 >= arguments.Length || !arguments[filter + 1].Contains("GrassFlashDiagnostic")))
-            {
-                Assert.Ignore("A diagnostic: run it by name (-testFilter GrassFlashDiagnostic).");
-            }
+            RunByName.Require("GrassFlashDiagnostic");
             AsyncOperation loading = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
             while (!loading.isDone) { yield return null; }
             scene = SceneManager.GetSceneByPath(ScenePath);

@@ -96,7 +96,7 @@ settings, and `Assets/TextMesh Pro` Unity's; none of them ship.
 | `MeridianMotion.Tests.EditMode` | `Assets/MeridianMotion/Tests/EditMode` | `MeridianMotion.Tests.EditMode`, a fixture in `.EditMode.<Area>` (its folder) | MeridianMotion.Characters, MeridianMotion.EditorTools, MeridianMotion.Tests.Shared, MeridianMotion.PhysicsQueries, MeridianMotion.Levels, MeridianMotion.Levels.EditorTools, MeridianMotion.UI, MeridianMotion.UI.EditorTools, MeridianMotion.Cameras, Unity.InputSystem |
 | `MeridianMotion.Showcase.Tests.Levels` | `Assets/Showcase/Tests/Levels` | `MeridianMotion.Showcase.Tests.Levels` | MeridianMotion.Characters, MeridianMotion.EditorTools, MeridianMotion.Tests.Shared, MeridianMotion.Showcase.Levels, MeridianMotion.Showcase.LevelChecks, MeridianMotion.Levels, MeridianMotion.Levels.EditorTools, MeridianMotion.Showcase.Ivy, Unity.RenderPipelines.Core.Runtime, Unity.RenderPipelines.Universal.Runtime (the post-processing profile's tests) (`LevelEditorTests`, `LevelSpecTests`, `MovementEnvelopeTests`, `GrayboxUV2Tests`, `LawnMaskTests`, `FloraPlacementTests`) |
 | `MeridianMotion.Tests.PlayMode` | `Assets/MeridianMotion/Tests/PlayMode` | `MeridianMotion.Tests` (shared), a fixture in `.<Area>` (its folder) | MeridianMotion.Characters, MeridianMotion.Cameras, MeridianMotion.UI, MeridianMotion.CharacterUI, MeridianMotion.Tests.Shared, MeridianMotion.PhysicsQueries, MeridianMotion.Levels, UnityEngine.UI, Unity.TextMeshPro, Unity.InputSystem |
-| `MeridianMotion.Tests.Shared` | `Assets/MeridianMotion/Tests/Shared` | `MeridianMotion.Tests` | MeridianMotion.Characters (what both test assemblies use: `TestTimingAttribute`, `TestArea`) |
+| `MeridianMotion.Tests.Shared` | `Assets/MeridianMotion/Tests/Shared` | `MeridianMotion.Tests` | MeridianMotion.Characters (what both test assemblies use: `TestTimingAttribute`, `TestArea`, `RunByName`, `RealTime`) |
 
 **Names.** The package is Meridian Motion: every namespace and assembly starts `MeridianMotion.` (the showcase's own, which doesn't
 ship, `MeridianMotion.Showcase.`); every component has `[AddComponentMenu("Meridian Motion/<Area>/...")]` and every asset type a
@@ -152,7 +152,7 @@ where it's missing), and nothing that ships names Blender or the generators (the
    read as another type), two movement settings sharing a name, a test fixture without `[TestTiming]` or a test area
    (`[Category(TestArea.…)]`), on it or on a class it derives from, a movement asset naming a component class that
    no longer exists (renamed without `[MovedFrom]`), two `CharacterState` or `MovementEvents` members sharing a bit
-   (or a bit number without its value, or a package flag past the package's bits), a `...FromCommandLine` entry point the docs or tools name that the code doesn't declare, a link in the docs to a page or heading that isn't there (or a `docs/….md` path named in the code that isn't), and an `"Assets/..."` path in shipped code (find the asset by its GUID, `MeridianMotionAssets`, or write into the output folder). And it holds every movement component
+   (or a bit number without its value, or a package flag past the package's bits), a `...FromCommandLine` entry point the docs or tools name that the code doesn't declare, a link in the docs to a page or heading that isn't there (or a `docs/….md` path named in the code that isn't), an `"Assets/..."` path in shipped code (find the asset by its GUID, `MeridianMotionAssets`, or write into the output folder), and a path in `run_tests.py`'s `CHANGE_RULES` that isn't there or an assembly with no rule there. And it holds every movement component
    to docs/adding-an-ability.md: a `[Tooltip]` on each setting, settings of kinds presets copy (numbers, bools, enums,
    curves), `Traits` and `StateEvents` on a takeover, its states set, a PlayMode fixture naming it (on the ability test
    kit, `AbilityFixture<T>`, unless the script's `NOT_YET_ON_THE_KIT` lists it), its inspector name in movement.md's
@@ -168,7 +168,7 @@ where it's missing), and nothing that ships names Blender or the generators (the
    <Unity> -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults PlayModeResults.xml
    ```
    Without Unity, push a branch or open a pull request: the `Tests` GitHub Actions workflow runs the hygiene check and
-   both suites (a new push cancels the run in progress, so batch pushes; Markdown-only and `docs/` changes don't
+   both suites, side by side (a job each; a new push cancels the run in progress, so batch pushes; Markdown-only and `docs/` changes don't
    trigger it). The Unity suites run only when something they read changed (`Assets/`, `Packages/`, `ProjectSettings/`,
    the movement envelope or level spec schema, or the workflow): a change to the Python tools alone runs the hygiene
    job, which also tests the levelspec tool, the test runner script and the playtest analysis tool (every Python test
@@ -184,7 +184,8 @@ where it's missing), and nothing that ships names Blender or the generators (the
    reaches `Camera`. `-testCategory` takes the category names (`TestArea`'s: `Animation`, `Camera`, ...), not the
    folders' (`Animations/`, `Cameras/`), and the fixtures in `InputAndDeterminism/` are in the `Movement` category.
    The easy way: `python3 Tools/run_tests.py --changed` maps your git diff to areas by this rule and says which file led
-   to which (its `CHANGE_RULES`: keep them in step with this rule); `--area Abilities`, `--filter "LedgeTests|VaultTests"`
+   to which (its `CHANGE_RULES`: keep them in step with this rule; the hygiene check fails on a rule's path that's gone, or an
+   assembly no rule covers); `--area Abilities`, `--filter "LedgeTests|VaultTests"`
    run what you name. Before committing, run both
    full suites and the hygiene check, and only commit on green.
 6. The tests don't cover the levels' looks: after changing a builder, rebuild the level and look at it.

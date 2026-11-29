@@ -219,16 +219,16 @@ namespace MeridianMotion.Tests.Animations
         }
 
         [UnityTest]
-        public IEnumerator ClimbingALadder_PlaysLadder_WithTheHandsAndFeetOnTheRungs()
+        public IEnumerator ClimbingALadder_PlaysLadder_WithTheHandsAndFeetOnTheRungs([Values(0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f)] float climbFor)
         {
             yield return Spawn();
             rig.Floor();
             float face = rig.Position.z + rig.FrontExtent + 0.3f;
             MeridianMotion.Levels.ClimbableLadder ladder = rig.Ladder(new Vector3(rig.Position.x, 0f, face + 0.03f), 12f);
             yield return ExpectState(HumanoidAnimatorStates.Ladder, 2f, _ => CharacterTestRig.Move(Vector3.forward));
-            // Climbed to where the hands stop on rungs (Wall Climb Enter Duration got quicker, so a little less climbing
-            // than before reaches the same height). Stopped at some other heights, a hand stays off its rung: open task S20.
-            yield return rig.Run(0.5f, _ => CharacterTestRig.Move(Vector3.forward), StepAnimator);
+            // Climbed for a while, stopping at heights all through a limb's move between rungs: a limb stopped partway
+            // through its move once stayed between rungs however long the climber held still (open task S20).
+            yield return rig.Run(climbFor, _ => CharacterTestRig.Move(Vector3.forward), StepAnimator);
             // Holding still, every hand and foot on a rung.
             yield return rig.Run(0.5f, _ => CharacterTestRig.Idle(), StepAnimator);
             Assert.That(rig.Movement.wallClimb.ladder, Is.SameAs(ladder), "Test setup: the character should be on the ladder.");

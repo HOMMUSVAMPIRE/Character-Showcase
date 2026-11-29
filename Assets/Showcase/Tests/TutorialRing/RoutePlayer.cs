@@ -947,21 +947,23 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             {
                 foreach (RouteVariant variant in crossing.variants)
                 {
-                    var v = new SavedVariant { move = variant.move, at = 0 };
-                    int p = steps.FindIndex(s => s.timed && !variant.noPress.Contains(s.press));
+                    var v = new SavedVariant { move = variant.Label, at = 0 };
+                    // Its own steps, if it has them, from the crossing's start; else the crossing's, changed as it says.
+                    List<RouteStep> tried = variant.steps.Length > 0 ? variant.steps.ToList() : steps;
+                    int p = tried.FindIndex(s => s.timed && !variant.noPress.Contains(s.press));
                     bool across = false; int[] triggers = null; string why = "";
-                    yield return Try(from, steps, null, variant, false, (o, w, t) => (across, why, triggers) = (o, w, t));
+                    yield return Try(from, tried, null, variant, false, (o, w, t) => (across, why, triggers) = (o, w, t));
                     v.tries = 1;
                     if (!across && p >= 0 && triggers[p] >= 0)
                     {
                         // Every timing (one lucky press is a hole), each from just before the earliest.
-                        int search = Steps(float.IsNaN(steps[p].search) ? DefaultSearch : steps[p].search);
+                        int search = Steps(float.IsNaN(tried[p].search) ? DefaultSearch : tried[p].search);
                         int lowest = Mathf.Max(-search, -triggers[p]);
                         Midway midway = null;
-                        yield return CaptureMidway(from, steps, null, variant, p, triggers[p] + lowest, m => midway = m);
+                        yield return CaptureMidway(from, tried, null, variant, p, triggers[p] + lowest, m => midway = m);
                         for (int k = lowest; k <= search && !across; k++)
                         {
-                            yield return Try(from, steps, new Dictionary<int, int> { [p] = triggers[p] + k }, variant, false, (o, _, _) => across = o, midway);
+                            yield return Try(from, tried, new Dictionary<int, int> { [p] = triggers[p] + k }, variant, false, (o, _, _) => across = o, midway);
                             v.tries++;
                             if (across) { v.at = k; }
                         }
@@ -970,7 +972,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
                     if (across)
                     {
                         passed = false;
-                        notes.Add($"a {variant.move} gets across (pressed {v.at} steps from its moment)");
+                        notes.Add($"a {variant.Label} gets across (pressed {v.at} steps from its moment)");
                     }
                     verdict.variants.Add(v);
                 }

@@ -51,6 +51,10 @@ namespace MeridianMotion.Characters
         [SerializeField] private float swingLift = 0.08f;
         [Tooltip("How strongly the hands are turned to grip (palms to the ladder), and the feet laid flat on the rungs")]
         [Range(0f, 1f)] [SerializeField] private float rotationWeight = 0.7f;
+        [Tooltip("Holding still partway up: seconds a limb on its way between rungs takes to settle onto the nearer one (the rung it left, or the one it was going to)")]
+        [Min(0f)] [SerializeField] private float settleTime = 0.15f;
+        [Tooltip("How slowly (m/s, at the authored size) the climber moves up or down the ladder to count as holding still, its limbs settling onto rungs")]
+        [Min(0f)] [SerializeField] private float stillSpeed = 0.05f;
 
         [Tooltip("Sliding down (WallClimbing's Ladder Slide Speed, holding Sprint): how far up (as a share of Hand Reach) the " +
                  "hands hold the rails, above the feet")]
@@ -61,6 +65,11 @@ namespace MeridianMotion.Characters
         private static readonly AbilityValueId LadderSlideValue = new("Ladder Slide");
         // How far into the slide's pose it is (0 on the rungs, 1 on the rails).
         private float slide;
+        // Holding still on the ladder: how far a limb on its way between rungs has settled onto the nearer (0 climbing,
+        // 1 settled), and the feet's height last frame, to tell by. Stopped partway through a limb's move, it once stayed
+        // between rungs however long the climber held still (open task S20).
+        private float settle;
+        private float lastFeet = float.NaN;
 
         // The last ladder climbed, kept while easing out
         private LadderPose ladder;
@@ -89,6 +98,9 @@ namespace MeridianMotion.Characters
 
             float size = state.scale.y > 0f ? state.scale.y : 1f;
             float feet = ladder.HeightOf(animator.transform.position);
+            bool still = !float.IsNaN(lastFeet) && DeltaTime > 0f && Mathf.Abs(feet - lastFeet) / DeltaTime <= stillSpeed * size;
+            lastFeet = feet;
+            settle = settleTime > 0f ? Mathf.MoveTowards(settle, still ? 1f : 0f, DeltaTime / settleTime) : still ? 1f : 0f;
 
             // The body in close to the ladder.
             Vector3 body = animator.bodyPosition;
@@ -137,7 +149,9 @@ namespace MeridianMotion.Characters
             if (swing <= 0f || held + 2 > ladder.rungCount - 1) { return from; }
             float t = Mathf.SmoothStep(0f, 1f, swing);
             Vector3 to = Hold(held + 2, side, hand, size);
-            return Vector3.Lerp(from, to, t) + ladder.forward * (swingLift * size * Mathf.Sin(Mathf.PI * t));
+            Vector3 moving = Vector3.Lerp(from, to, t) + ladder.forward * (swingLift * size * Mathf.Sin(Mathf.PI * t));
+            // Holding still partway through the move: onto the nearer rung, rather than held between them.
+            return settle > 0f ? Vector3.Lerp(moving, t < 0.5f ? from : to, settle) : moving;
         }
 
         /// <summary>Where a hand holding rung k is, or a foot standing on it (or on the ground, below the first).</summary>

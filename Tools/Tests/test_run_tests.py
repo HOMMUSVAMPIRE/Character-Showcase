@@ -387,6 +387,21 @@ class Running(ProjectCase):
         results = Path(argument(made[0], "-testResults"))
         self.assertEqual(self.root.resolve() / "Logs" / "TestRuns", results.parent.parent)
 
+    def test_the_summary_lists_the_slowest_fixtures_and_flags_one_over_the_budget(self):
+        both = {"results": str(DATA / "passed.xml")}
+        code, output, _ = run_main(self.root, ["--all"], {"EditMode": both, "PlayMode": both}, self)
+        self.assertEqual(run_tests.EXIT_PASSED, code)
+        self.assertIn("Slowest fixtures:", output)
+        self.assertIn("0.2 s  MeridianMotion.Tests.Movement.DashTests (PlayMode, 2 tests)", output)
+        self.assertNotIn("budget", output)
+        budget = run_tests.FIXTURE_BUDGET_SECONDS
+        run_tests.FIXTURE_BUDGET_SECONDS = 0.1
+        try:
+            _, output, _ = run_main(self.root, ["--all"], {"EditMode": both, "PlayMode": both}, self)
+        finally:
+            run_tests.FIXTURE_BUDGET_SECONDS = budget
+        self.assertIn("Over the 0 s budget (run_tests.py's FIXTURE_BUDGET_SECONDS): MeridianMotion.Tests.Movement.DashTests", output)
+
     def test_a_failure_exits_1_and_lists_it(self):
         config = {"PlayMode": {"results": str(DATA / "failed.xml"), "exit": 2}}
         code, output, _ = run_main(self.root, ["--area", "Abilities"], config, self)

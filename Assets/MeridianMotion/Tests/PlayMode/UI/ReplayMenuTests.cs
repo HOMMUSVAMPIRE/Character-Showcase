@@ -26,6 +26,11 @@ namespace MeridianMotion.Tests.UI
         private ReplayRecorder recorder;
         private ReplayMenu menu;
 
+        // Replays are saved in a folder of the test's own (Replay.FolderOverride), never among the player's.
+        [SetUp]
+        public void SaveReplaysInATestFolder() =>
+            Replay.FolderOverride = Path.Combine(Path.GetTempPath(), "MeridianMotion Tests", $"Replays {System.Guid.NewGuid():N}");
+
         // The UI Manager, the rig's character on a floor, and the Replay Recorder recording it. (Not a UnitySetUp: that
         // runs before the rig's made, in the base fixture's SetUp.)
         private IEnumerator Ready()
@@ -59,9 +64,12 @@ namespace MeridianMotion.Tests.UI
             ReplayClock.Remove();
             Time.timeScale = 1f;
             yield return null;
+            // Last, after the recorder has gone (it can save as it goes).
+            if (Replay.FolderOverride != null && Directory.Exists(Replay.FolderOverride)) { Directory.Delete(Replay.FolderOverride, true); }
+            Replay.FolderOverride = null;
         }
 
-        // This scene's replays in the player's data folder.
+        // This scene's replays in the test's folder.
         private string[] SavedHere() =>
             Directory.Exists(Replay.Folder) && recorder != null ? Directory.GetFiles(Replay.Folder, $"{recorder.SceneName} *{Replay.FileExtension}") : new string[0];
 

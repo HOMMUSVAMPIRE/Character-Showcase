@@ -105,8 +105,15 @@ namespace MeridianMotion.Showcase.Tests.Grass
             yield return Frames(5);
             float pushed = BendAt(0.3f, 0f).x;
             Object.Destroy(bender);
-            float until = Time.time + 4f * Showcase.Grass.GrassBending.SpringBack;
-            while (Time.time < until) { yield return null; }
+            // Faster than real time: the spring's decay goes by each frame's game time (exactly, however long a frame).
+            float scaleWas = Time.timeScale;
+            Time.timeScale = 10f;
+            try
+            {
+                float until = Time.time + 4f * Showcase.Grass.GrassBending.SpringBack;
+                while (Time.time < until) { yield return null; }
+            }
+            finally { Time.timeScale = scaleWas; }
             Assert.That(BendAt(0.3f, 0f).x, Is.LessThan(0.1f * pushed), "The push should have sprung back to almost nothing.");
         }
 

@@ -175,7 +175,7 @@ namespace MeridianMotion.Showcase.Tests.Audio
             yield return new WaitForSecondsRealtime(0.1f);
             Assert.That(service.IsPlaying(handle), "still fading");
             Assert.That(service.SourceOf(handle).volume, Is.LessThan(1f));
-            yield return new WaitForSecondsRealtime(0.3f);
+            yield return RealTime.Until(() => !service.IsPlaying(handle), 2f);
             Assert.That(service.IsPlaying(handle), Is.False);
             Assert.That(service.PlayingCount, Is.Zero);
         }
@@ -184,7 +184,7 @@ namespace MeridianMotion.Showcase.Tests.Audio
         public IEnumerator AOneShot_IsFreedWhenItsClipEnds()
         {
             SoundHandle handle = service.Play(Request(kit.Sound(1)));
-            yield return new WaitForSecondsRealtime(1.2f);
+            yield return RealTime.Until(() => !service.IsPlaying(handle), 3f);
             Assert.That(service.IsPlaying(handle), Is.False);
             Assert.That(service.PlayingCount, Is.Zero);
         }
@@ -204,8 +204,8 @@ namespace MeridianMotion.Showcase.Tests.Audio
             Time.timeScale = 1f;
             yield return null;
             Assert.That(service.IsPaused(effect), Is.False);
-            // The one-second clip was paused for half a second: it's still going at 1.2 s, the unpaused one isn't.
-            yield return new WaitForSecondsRealtime(0.7f);
+            // The one-second clip was paused for half a second: it's still going once the unpaused one has ended.
+            yield return RealTime.Until(() => !service.IsPlaying(tune), 3f);
             Assert.That(service.IsPlaying(effect), "it went on from where it paused");
             Assert.That(service.IsPlaying(tune), Is.False);
         }

@@ -641,8 +641,23 @@ def lesson_L09(st, taught):
     st.gap(run_up, run_up + g)
     cross(Crossing("L09 wall run", "gap", g, {"wall run"}, wall_beside=True), taught | {"wall run"})
     rt = st.route
+
+    def sprint_jump(x, steer, name):
+        """A sprint jump that mustn't get across: from x across the lane, steering steer degrees toward the run wall."""
+        a = math.radians(steer)
+
+        def build(v):
+            v.step("to the run-up", to=(x, run_up - 6.0))
+            route_jump(v, run_up, run_up + g, dir=(math.sin(a), math.cos(a)), name="sprint jump")
+        return {"move": "sprint jump", "name": name, "steps": rt.variant_steps(build)}
+    # The run-up is inside the crossing, so the variants start where it does: from beside the wall, straight on; and
+    # from the lane's middle, straight on and steering a little either way (a player sprint-jumping at the gap).
+    rt.begin("L09 wall run", "wall run", variants=[
+        sprint_jump(3.0, 0.0, "sprint jump beside the wall"),
+        sprint_jump(0.0, 0.0, "sprint jump from the middle"),
+        sprint_jump(0.0, 4.0, "sprint jump from the middle, 4 degrees toward the wall"),
+        sprint_jump(0.0, -4.0, "sprint jump from the middle, 4 degrees away from the wall")])
     rt.step("toward the run wall", to=(3.0, run_up - 6.0))
-    rt.begin("L09 wall run", "wall run", variants=[{"move": "sprint jump", "dir": [0.0, 1.0]}])
     route_jump(rt, run_up, run_up + g, then=TO_RUN_WALL, name="jump toward the wall")
     rt.end()
     rt.step("on", to=(0, run_up + g + 7.7))
@@ -989,9 +1004,9 @@ BOUNCE_RUN_PLACE = 0.3        # Where the pad stands between the nearest a bounc
 #: dash is pressed and the wall caught: measured in the movement simulation (Course 2's layout: the pad BOUNCE_RUN_PAD
 #: high, keeping bounce_keep() of the speed, against the run wall; the band bounce_band() up, from the near lip; the
 #: showcase's character with the ring's one jump; a vault or ledge grab at the far lip counted), and held in play by
-#: TutorialRingSceneTests (TheBounceWallRun_*). They're for the tuning as it is: retuning the jump, the dash, the wall run
-#: or the bounce needs them measured again. "Held" is Jump held as the pad launches (Bounce Pads' Bounce Jump Boost);
-#: "dash into the bounce" is a dash onto the pad.
+#: the route (its way across) and TutorialRingLockTests (TheBounceWallRun_*: the ways that mustn't cross). They're for
+#: the tuning as it is: retuning the jump, the dash, the wall run or the bounce needs them measured again. "Held" is
+#: Jump held as the pad launches (Bounce Pads' Bounce Jump Boost); "dash into the bounce" is a dash onto the pad.
 BOUNCE_RUN_REACHES = {
     # The intended way: bounce, air dash at the peak, catch the wall coming down, run across.
     "bounce, air dash and wall run": 25.9,
@@ -1016,9 +1031,9 @@ BOUNCE_RUN_REACHES = {
 BOUNCE_RUN_ALSO = {"bounce held and wall run", "bounce held, air dash and wall run", "dash into the bounce and wall run",
                    "dash into the bounce held and wall run"}
 BOUNCE_RUN_INTENDED = "bounce, air dash and wall run"
-#: The route's way off the pad (as the scene tests' TheBounceWallRun_ABounceAirDashAndWallRunReachesTheLanding): the air
-#: dash this long (s) after the launch, before the route player searches it, then this long (s) on, steering in to the
-#: wall this way (frame x, z: 30 degrees off the way).
+#: The route's way off the pad (a bounce, an air dash and a wall run): the air dash this long (s) after the launch,
+#: before the route player searches it, then this long (s) on, steering in to the wall this way (frame x, z: 30 degrees
+#: off the way).
 BOUNCE_RUN_DASH_AFTER = 0.64
 BOUNCE_RUN_STEER_AFTER = 0.32
 BOUNCE_RUN_STEER = (0.5, 0.866)

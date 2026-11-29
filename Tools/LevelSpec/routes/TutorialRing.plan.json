@@ -392,7 +392,8 @@
       3.0,
       10.0
      ],
-     "untilNear": 0.3
+     "untilNear": 0.3,
+     "crossing": "L09 wall run"
     },
     {
      "name": "jump toward the wall",
@@ -438,16 +439,133 @@
      "variants": [
       {
        "move": "sprint jump",
-       "dir": [
-        0.0,
-        1.0
+       "name": "sprint jump beside the wall",
+       "steps": [
+        {
+         "name": "to the run-up",
+         "sprint": true,
+         "to": [
+          3.0,
+          10.0
+         ],
+         "untilNear": 0.3
+        },
+        {
+         "name": "sprint jump",
+         "sprint": true,
+         "dir": [
+          0.0,
+          1.0
+         ],
+         "press": "jump",
+         "pressAt": 15.7,
+         "pressHold": 0.45,
+         "timed": true,
+         "untilAbove": 9.95,
+         "untilGrounded": true,
+         "untilAlong": 29.27,
+         "max": 6.0
+        }
+       ]
+      },
+      {
+       "move": "sprint jump",
+       "name": "sprint jump from the middle",
+       "steps": [
+        {
+         "name": "to the run-up",
+         "sprint": true,
+         "to": [
+          0.0,
+          10.0
+         ],
+         "untilNear": 0.3
+        },
+        {
+         "name": "sprint jump",
+         "sprint": true,
+         "dir": [
+          0.0,
+          1.0
+         ],
+         "press": "jump",
+         "pressAt": 15.7,
+         "pressHold": 0.45,
+         "timed": true,
+         "untilAbove": 9.95,
+         "untilGrounded": true,
+         "untilAlong": 29.27,
+         "max": 6.0
+        }
+       ]
+      },
+      {
+       "move": "sprint jump",
+       "name": "sprint jump from the middle, 4 degrees toward the wall",
+       "steps": [
+        {
+         "name": "to the run-up",
+         "sprint": true,
+         "to": [
+          0.0,
+          10.0
+         ],
+         "untilNear": 0.3
+        },
+        {
+         "name": "sprint jump",
+         "sprint": true,
+         "dir": [
+          0.0698,
+          0.9976
+         ],
+         "press": "jump",
+         "pressAt": 15.7,
+         "pressHold": 0.45,
+         "timed": true,
+         "untilAbove": 9.95,
+         "untilGrounded": true,
+         "untilAlong": 29.27,
+         "max": 6.0
+        }
+       ]
+      },
+      {
+       "move": "sprint jump",
+       "name": "sprint jump from the middle, 4 degrees away from the wall",
+       "steps": [
+        {
+         "name": "to the run-up",
+         "sprint": true,
+         "to": [
+          0.0,
+          10.0
+         ],
+         "untilNear": 0.3
+        },
+        {
+         "name": "sprint jump",
+         "sprint": true,
+         "dir": [
+          -0.0698,
+          0.9976
+         ],
+         "press": "jump",
+         "pressAt": 15.7,
+         "pressHold": 0.45,
+         "timed": true,
+         "untilAbove": 9.95,
+         "untilGrounded": true,
+         "untilAlong": 29.27,
+         "max": 6.0
+        }
        ]
       }
      ],
      "also": []
     }
    ],
-   "hash": "c613660e60cbef9aed0140ff31a9f08d3dffc46f",
+   "hash": "522a718612023e95e67129b9ce8f5e83ebc8954d",
    "usesClock": false
   },
   {

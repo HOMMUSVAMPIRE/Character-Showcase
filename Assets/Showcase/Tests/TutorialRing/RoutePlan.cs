@@ -101,13 +101,22 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
         public string[] also = Array.Empty<string>();
     }
 
-    /// <summary>A move that mustn't get across: the crossing's steps without Sprint (noSprint), without some presses (noPress), or along another direction (dir).</summary>
+    /// <summary>
+    /// A move that mustn't get across: the crossing's steps without Sprint (noSprint), without some presses (noPress), or
+    /// along another direction (dir); or steps of its own (steps), played from the crossing's start instead of its steps
+    /// (noSprint, noPress and dir apply to those too, if set).
+    /// move is the lock check's name for the move; name, if given, tells it apart from the crossing's other variants of it.
+    /// </summary>
     [Serializable]
     public sealed class RouteVariant
     {
-        public string move;
+        public string move, name = "";
         public bool noSprint;
         public string[] noPress = Array.Empty<string>();
         public float[] dir = Array.Empty<float>();
+        public RouteStep[] steps = Array.Empty<RouteStep>();
+
+        /// <summary>What the route's report calls it.</summary>
+        public string Label => string.IsNullOrEmpty(name) ? move : name;
     }
 }

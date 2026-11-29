@@ -27,14 +27,11 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
     [TestTiming]
     public class ParallelPlayDiagnostic
     {
-        private const string ScenePath = "Assets/Showcase/Scenes/TutorialRing/TutorialRing.unity";
         /// <summary>The steps timed for each count of characters, after a few to settle.</summary>
         private const int Measured = 1500, Settle = 100;
         private static readonly int[] Counts = { 1, 2, 4, 8 };
 
-        private Scene scene;
-        private FrameTimeLimit fasterThanRealTime;
-        private float volumeWas = 1f;
+        private readonly TutorialRingScene ring = new();
         private readonly List<GameObject> extras = new();
 
         /// <summary>Sprints in a circle, its own phase apart from the others'.</summary>
@@ -53,25 +50,10 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
         public IEnumerator TimesStepsWithMoreCharacters()
         {
 #if UNITY_EDITOR
-            string[] arguments = Environment.GetCommandLineArgs();
-            int filter = Array.IndexOf(arguments, "-testFilter");
-            if (Application.isBatchMode && (filter < 0 || filter + 1 >= arguments.Length || !arguments[filter + 1].Contains("ParallelPlayDiagnostic")))
-            {
-                Assert.Ignore("A diagnostic: run it by name (-testFilter ParallelPlayDiagnostic).");
-            }
-            volumeWas = SilentScene.Mute();
-            bool promptsWereHidden = TutorialPromptPresenter.Hidden;
-            TutorialPromptPresenter.Hidden = true;
-            AsyncOperation loading = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
-            while (!loading.isDone) { yield return null; }
-            scene = SceneManager.GetSceneByPath(ScenePath);
-            SceneManager.SetActiveScene(scene);
-            fasterThanRealTime = FrameTimeLimit.Start(CharacterTestRig.TimeScale, CharacterTestRig.MaxFrameTime);
-            CharacterSpawner spawner = Object.FindAnyObjectByType<CharacterSpawner>();
-            float giveUp = Time.realtimeSinceStartup + 20f;
-            while (spawner.PlayerCharacter == null && Time.realtimeSinceStartup < giveUp) { yield return null; }
-            Assert.That(spawner.PlayerCharacter, Is.Not.Null, "The player's character should spawn.");
-            foreach (LessonGhost ghost in Object.FindObjectsByType<LessonGhost>()) { ghost.enabled = false; }
+            RunByName.Require("ParallelPlayDiagnostic");
+            yield return ring.Load(hidePrompts: true);
+            ring.WithoutGhosts();
+            CharacterSpawner spawner = ring.Spawner;
             MMotionCharacter player = spawner.PlayerCharacter.GetComponent<MMotionCharacter>();
             player.InputSource = player.gameObject.AddComponent<Circling>();
 
@@ -100,7 +82,6 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             Directory.CreateDirectory(logs);
             File.WriteAllText(Path.Combine(logs, "parallel.txt"), report.ToString());
             Debug.Log($"[Parallel play] {report}");
-            TutorialPromptPresenter.Hidden = promptsWereHidden;
 #else
             Assert.Ignore("Editor only.");
             yield break;
@@ -112,13 +93,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
         {
             foreach (GameObject extra in extras) { if (extra != null) { Object.Destroy(extra); } }
             extras.Clear();
-            if (fasterThanRealTime != null) { Object.Destroy(fasterThanRealTime.gameObject); }
-            if (scene.IsValid() && scene.isLoaded)
-            {
-                AsyncOperation unloading = SceneManager.UnloadSceneAsync(scene);
-                while (unloading != null && !unloading.isDone) { yield return null; }
-            }
-            SilentScene.Restore(volumeWas);
+            yield return ring.Unload();
         }
     }
 }

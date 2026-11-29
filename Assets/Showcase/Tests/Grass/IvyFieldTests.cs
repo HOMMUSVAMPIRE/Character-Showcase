@@ -135,11 +135,16 @@ namespace MeridianMotion.Showcase.Tests.Grass
             yield return Frames(10);
             int grown = ivy.Capacities(camera)?.near ?? 0;
             // Far fewer leaves (thinned to a hundredth, without rebuilding the field as a new spacing would): the list
-            // holds over four times what's asked for, and after a few seconds of that it halves.
+            // holds over four times what's asked for, and after a while of that (ShrinkAfter, shortened here) it halves.
             style.thinFrom = 0.5f;
             style.thinTo = 0.01f;
-            float until = Time.realtimeSinceStartup + 7f;
-            while (Time.realtimeSinceStartup < until) { yield return null; }
+            IvyField.ShrinkAfter = 0.25f;
+            try
+            {
+                float until = Time.realtimeSinceStartup + 3f;
+                while ((ivy.Capacities(camera)?.near ?? 0) >= grown && Time.realtimeSinceStartup < until) { yield return null; }
+            }
+            finally { IvyField.ShrinkAfter = IvyField.DefaultShrinkAfter; }
             Assert.That(ivy.Capacities(camera)?.near, Is.LessThan(grown), "The near list should have shrunk.");
         }
 

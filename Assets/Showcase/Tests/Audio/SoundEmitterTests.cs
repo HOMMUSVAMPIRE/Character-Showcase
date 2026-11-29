@@ -62,7 +62,7 @@ namespace MeridianMotion.Showcase.Tests.Audio
             Assert.That(service.IsPlaying(emitter.Handle));
             SoundHandle handle = emitter.Handle;
             emitter.gameObject.SetActive(false);
-            yield return new WaitForSecondsRealtime(0.4f);
+            yield return RealTime.Until(() => !service.IsPlaying(handle), 2f);
             Assert.That(service.IsPlaying(handle), Is.False, "faded out (its Fade Out) and freed");
         }
 

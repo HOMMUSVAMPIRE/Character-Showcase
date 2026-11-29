@@ -160,10 +160,15 @@ namespace MeridianMotion.Showcase.Tests.Grass
             Look(new Vector3(0f, 9f, -1f), 80f);
             yield return Frames(10);
             int grown = grass.Counts(camera).Value.nearCapacity;
-            // Far fewer blades: the list holds over four times what's asked for, and after a few seconds of that it halves.
+            // Far fewer blades: the list holds over four times what's asked for, and after a while of that (ShrinkAfter, shortened here) it halves.
             style.spacing = 0.2f;
-            float until = Time.realtimeSinceStartup + 7f;
-            while (Time.realtimeSinceStartup < until) { yield return null; }
+            GrassField.ShrinkAfter = 0.25f;
+            try
+            {
+                float until = Time.realtimeSinceStartup + 3f;
+                while (grass.Counts(camera).Value.nearCapacity >= grown && Time.realtimeSinceStartup < until) { yield return null; }
+            }
+            finally { GrassField.ShrinkAfter = GrassField.DefaultShrinkAfter; }
             Assert.That(grass.Counts(camera).Value.nearCapacity, Is.LessThan(grown), "The near list should have shrunk.");
         }
     }

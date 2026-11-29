@@ -606,7 +606,7 @@
         {
             "id": "L09-wallrun",
             "eighth": "Lessons 2 (E)",
-            "hash": "c613660e60cbef9aed0140ff31a9f08d3dffc46f",
+            "hash": "522a718612023e95e67129b9ce8f5e83ebc8954d",
             "tuning": "12718787610478400638",
             "line": "main",
             "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
@@ -691,7 +691,25 @@
                     ],
                     "variants": [
                         {
-                            "move": "sprint jump",
+                            "move": "sprint jump beside the wall",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        },
+                        {
+                            "move": "sprint jump from the middle",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        },
+                        {
+                            "move": "sprint jump from the middle, 4 degrees toward the wall",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        },
+                        {
+                            "move": "sprint jump from the middle, 4 degrees away from the wall",
                             "crossed": false,
                             "at": 0,
                             "tries": 52

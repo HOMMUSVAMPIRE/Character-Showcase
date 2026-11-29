@@ -26,7 +26,13 @@ namespace MeridianMotion.Tests.EditMode.Models
         private byte[] tagManager;
 
         [SetUp]
-        public void NoteTheLayers() => tagManager = System.IO.File.ReadAllBytes(TagManagerPath);
+        public void NoteTheLayers()
+        {
+            // A run stopped mid-test (before its TearDown) leaves the test's layer behind: taken away first, so the
+            // layers noted are the project's own.
+            if (RemoveLayer(TestLayer)) { AssetDatabase.SaveAssets(); }
+            tagManager = System.IO.File.ReadAllBytes(TagManagerPath);
+        }
 
         [TearDown]
         public void RemoveFolder()

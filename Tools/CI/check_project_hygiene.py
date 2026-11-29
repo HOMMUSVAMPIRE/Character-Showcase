@@ -57,7 +57,13 @@ Checks:
  22. Every folder of Python tests under Tools (one holding test_*.py) is run by CI's hygiene job
      (`python3 -m unittest discover -s <folder>` in .github/workflows/tests.yml), and every folder that job runs is
      one: a new tool's tests run in CI as soon as they're added.
+ 23. Tools/run_tests.py's rules for --changed (CHANGE_RULES, EVERYTHING_RULES: AGENTS.md's "How to verify your work",
+     rule 5) keep up with the project: every path a rule names exists, and every assembly but the tests' (and a
+     project's own abilities') has a rule at, in or around its folder. So a moved folder, or a new assembly with no
+     rule at all, can't quietly fall to running everything (or nothing). (A folder within a covered assembly that no
+     rule names still runs everything: safe, just slow.)
 """
+import importlib.util
 import json
 import os
 import re
@@ -1087,6 +1093,30 @@ def check_python_tests_in_ci():
                         f"renamed?): run them where they are now")
 
 
+RUN_TESTS = ROOT / "Tools" / "run_tests.py"
+
+
+def check_change_rules():
+    if not RUN_TESTS.is_file():
+        return
+    spec = importlib.util.spec_from_file_location("run_tests", RUN_TESTS)
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    paths = [rule[0] for rule in runner.CHANGE_RULES] + [rule[0] for rule in runner.EVERYTHING_RULES]
+    where = f"{RUN_TESTS.relative_to(ROOT)}'s CHANGE_RULES"
+    for path in paths:
+        if not (ROOT / path).exists():
+            problems.append(f"{where}: '{path}' isn't there (moved or renamed?): point its rule where it is now")
+    abilities = project_abilities_folder()
+    for name, folder, _ in assemblies():
+        if "Tests" in folder.relative_to(ASSETS).parts or folder == abilities or abilities in folder.parents:
+            continue
+        at = folder.relative_to(ROOT).as_posix() + "/"
+        if not any(at.startswith(path) or path.startswith(at) for path in paths):
+            problems.append(f"{at}: the assembly {name} has no rule in {where}, so a change to it runs every test: add "
+                            f"one naming the areas it reaches (AGENTS.md's \"How to verify your work\", rule 5)")
+
+
 def main():
     if not ASSETS.is_dir():
         print(f"No Assets folder at {ASSETS}; run this from the repository.", file=sys.stderr)
@@ -1106,6 +1136,7 @@ def main():
     check_no_asset_paths_in_package()
     check_doc_links()
     check_python_tests_in_ci()
+    check_change_rules()
     if problems:
         print(f"{len(problems)} problem(s) found:")
         for problem in problems:

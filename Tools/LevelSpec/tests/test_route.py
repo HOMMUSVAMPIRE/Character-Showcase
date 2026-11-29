@@ -71,8 +71,9 @@ class Plan(unittest.TestCase):
                 for v in c["variants"]:
                     self.assertNotIn(v["move"], checked[c["name"]].intended | checked[c["name"]].also_allowed,
                                      f"{c['name']}: its variant '{v['move']}' should be a move it stops.")
-                    self.assertTrue(any(s.get("timed") for s in section["steps"] if s.get("crossing") == c["name"]),
-                                    f"{c['name']}: a crossing with variants should have a timed press to try them at.")
+                    own = v.get("steps")
+                    self.assertTrue(any(s.get("timed") for s in (own or [s for s in section["steps"] if s.get("crossing") == c["name"]])),
+                                    f"{c['name']}: a variant should have a timed press to try it at.")
 
     def test_a_sections_hash_is_of_its_own_pieces(self):
         # A change to one lesson's pieces changes its hash, not its neighbours' on the same face.

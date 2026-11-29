@@ -91,7 +91,9 @@ namespace MeridianMotion.Showcase.Ivy
 
         /// <summary>The lists' sizes to start with, the most they grow to, and how long (s) they hold over four times what's asked before halving.</summary>
         private const int StartNear = StartingLeaves, StartFar = StartingLeaves, MostLeaves = 1 << 21;
-        private const float ShrinkAfter = 5f;
+        // A constant but for the tests, which shorten it so as not to wait it out in real time.
+        internal static float ShrinkAfter = DefaultShrinkAfter;
+        internal const float DefaultShrinkAfter = 5f;
 
         /// <summary>While set, no field places or draws anything (for a benchmark: turning them off would remake them).</summary>
         public static bool Suspended;
