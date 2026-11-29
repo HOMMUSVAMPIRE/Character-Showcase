@@ -21,6 +21,34 @@ namespace MeridianMotion.Showcase.TutorialRing
         public int respawns;
     }
 
+    /// <summary>
+    /// A respawn of a play session: when, where the player was (their feet, as the respawn began), what did it, the
+    /// checkpoint it went to, and what it counted toward.
+    /// </summary>
+    [Serializable]
+    public class RespawnResult
+    {
+        /// <summary>Seconds into the session it happened.</summary>
+        public float at;
+        /// <summary>Where the player's feet were as they were respawned (the world's).</summary>
+        public Vector3 position;
+        /// <summary>
+        /// What did it: the hazard the feet came into, by its label ("Fall" for "Hazard Volume (Fall) | ..."), else its
+        /// object's name; "" for a respawn nothing in the level asked for (LevelPresence.RespawnAtCheckpoint called itself).
+        /// </summary>
+        public string cause = "";
+        /// <summary>The id of the checkpoint it went to.</summary>
+        public string checkpoint = "";
+        /// <summary>The object that checkpoint is in (its parent: in the Tutorial Ring, the lesson's or the course stretch's, "L06-roll", "Stretch 1"), or "".</summary>
+        public string section = "";
+        /// <summary>Where the feet were in that object's own space (its frame: across, up, along), or the world's with no section.</summary>
+        public Vector3 local;
+        /// <summary>The lesson it counted toward ("" for none, or the course's).</summary>
+        public string lesson = "";
+        /// <summary>Whether it happened on the course (a run under way, or started since the last lesson was entered).</summary>
+        public bool onCourse;
+    }
+
     /// <summary>A course run of a play session: its time, its splits and the respawns during it.</summary>
     [Serializable]
     public class CourseRunResult
@@ -89,6 +117,8 @@ namespace MeridianMotion.Showcase.TutorialRing
         public float seconds;
         /// <summary>Every respawn, in any lesson or none.</summary>
         public int respawns;
+        /// <summary>Each respawn, in order: when, where from, what did it and where to.</summary>
+        public List<RespawnResult> respawnLog = new();
         public List<LessonResult> lessons = new();
         public List<CourseRunResult> courseRuns = new();
         /// <summary>The control scheme in use as the session started ("Keyboard&amp;Mouse", "Gamepad").</summary>
@@ -106,7 +136,8 @@ namespace MeridianMotion.Showcase.TutorialRing
     /// <summary>
     /// Logs a play session of the Tutorial Ring for afterwards, on the player's character (added by TutorialRingSetup):
     /// the time to each lesson and the respawns in it (from its TutorialLessonTracker, and Checkpoint.Respawned), and the
-    /// time, splits and respawns of every course run (each CourseTimer's RunFinished). Times are the level's clock
+    /// time, splits and respawns of every course run (each CourseTimer's RunFinished), and each respawn's time, place and
+    /// cause (LevelPresence.Respawning, as it begins). Times are the level's clock
     /// (LevelClock), in seconds from the session's start. It also says what the player played with (from the player's input
     /// reader, PlayerInputReader): the control scheme in use as it started, every scheme used and for how long, the
     /// devices, and the controls (the bindings rebound, Sprint's mode per scheme) as it started and as the results are
@@ -140,6 +171,11 @@ namespace MeridianMotion.Showcase.TutorialRing
         private string schemeInUse;
         private float schemeSince;
         private readonly HashSet<int> devicesSeen = new();
+        // Where the character's feet were and what asked, as its respawn began (LevelPresence.Respawning): what
+        // Checkpoint.Respawned, once it's there, logs.
+        private bool respawning;
+        private Vector3 respawnFrom;
+        private LevelVolume respawnCause;
 
         /// <summary>The session's results so far.</summary>
         public SessionResults Results => results;
@@ -169,6 +205,7 @@ namespace MeridianMotion.Showcase.TutorialRing
             }
             if (recorder != null) { recorder.Saved += OnSaved; }
             Checkpoint.Respawned += OnRespawned;
+            LevelPresence.Respawning += OnRespawning;
             foreach (CourseTimer timer in FindObjectsByType<CourseTimer>(FindObjectsInactive.Include)) { Listen(timer); }
             if (reader == null) { reader = PlayerInputReader.instance; }
             results.startScheme = reader != null ? reader.Scheme ?? "" : "";
@@ -270,6 +307,7 @@ namespace MeridianMotion.Showcase.TutorialRing
             }
             if (recorder != null) { recorder.Saved -= OnSaved; }
             Checkpoint.Respawned -= OnRespawned;
+            LevelPresence.Respawning -= OnRespawning;
             foreach ((CourseTimer timer, Action<CourseRun> listener) in timers) { if (timer != null) { timer.RunFinished -= listener; } }
             timers.Clear();
         }
@@ -299,12 +337,55 @@ namespace MeridianMotion.Showcase.TutorialRing
             if (result.completedAfter < 0f) { result.completedAfter = Now - result.firstEntered; }
         }
 
+        private bool IsTheCharacters(IRespawnable who) => (character == null || ReferenceEquals(who, character)) && !Replaying;
+
+        private void OnRespawning(IRespawnable who, Checkpoint point, LevelVolume cause)
+        {
+            if (!IsTheCharacters(who)) { return; }
+            respawning = true;
+            respawnFrom = who.Feet;
+            respawnCause = cause;
+        }
+
         private void OnRespawned(IRespawnable who, Checkpoint point)
         {
-            if ((character != null && !ReferenceEquals(who, character)) || Replaying) { return; }
+            if (!IsTheCharacters(who)) { return; }
             results.respawns++;
             bool onTheCourse = runUnderWay || runStartedAt > lessonEnteredAt;
-            if (!onTheCourse && tracker != null && tracker.Last != null) { ResultFor(tracker.Last).respawns++; }
+            LessonResult lesson = !onTheCourse && tracker != null && tracker.Last != null ? ResultFor(tracker.Last) : null;
+            if (lesson != null) { lesson.respawns++; }
+            // Respawning comes first, from the same respawn; without it (a respawn not through LevelPresence), the feet
+            // are already at the checkpoint, and nothing's known of the cause.
+            Vector3 from = respawning ? respawnFrom : who.Feet;
+            Transform section = point != null ? point.transform.parent : null;
+            results.respawnLog.Add(new RespawnResult
+            {
+                at = Now,
+                position = from,
+                cause = respawning ? CauseName(respawnCause) : "",
+                checkpoint = point != null ? point.Id : "",
+                section = section != null ? section.name : "",
+                local = section != null ? section.InverseTransformPoint(from) : from,
+                lesson = lesson != null ? lesson.id : "",
+                onCourse = onTheCourse,
+            });
+            respawning = false;
+            respawnCause = null;
+        }
+
+        /// <summary>
+        /// What a respawn's cause is called in the results: a volume's label, the "(…)" after its fixture name
+        /// ("Hazard Volume (Fall) | size=…": "Fall"), else its object's name up to its settings; "" for none.
+        /// </summary>
+        public static string CauseName(LevelVolume cause)
+        {
+            if (cause == null) { return ""; }
+            string name = cause.gameObject.name;
+            int bar = name.IndexOf('|');
+            if (bar >= 0) { name = name.Substring(0, bar); }
+            name = name.Trim();
+            int open = name.IndexOf('('), close = name.LastIndexOf(')');
+            return open >= 0 && close > open + 1 ? name.Substring(open + 1, close - open - 1).Trim() : name;
         }
 
         private void OnRunFinished(CourseTimer timer, CourseRun run)

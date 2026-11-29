@@ -1354,6 +1354,9 @@ PrefabInstance:
       addedObject: {fileID: 7773795490201837114}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 017f04d4cf0de447e948b59cd016e132, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 907991742335548685}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 017f04d4cf0de447e948b59cd016e132, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 3161437083920345409}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 017f04d4cf0de447e948b59cd016e132, type: 3}
       insertIndex: -1
@@ -1361,6 +1364,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 017f04d4cf0de447e948b59cd016e132, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2319037539799998779}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 017f04d4cf0de447e948b59cd016e132, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3663309045504554000}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 017f04d4cf0de447e948b59cd016e132, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2678338386401776504}
@@ -1513,6 +1519,26 @@ MonoBehaviour:
   stepUpTuckReach: 0.3
   stepUpFadeTime: 0.05
   drawGizmos: 1
+--- !u!114 &907991742335548685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7104156343065361311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b172fd90f62e4d85a28ed241738d17a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MeridianMotion.Characters::MeridianMotion.Characters.HardLandingIK
+  weight: 1
+  minImpactSpeed: 7
+  fullImpactSpeed: 15
+  squatDepth: 0.32
+  leanDistance: 0.12
+  leanAngle: 14
+  fullLeanSpeed: 8
+  recoverTime: 0.4
 --- !u!114 &3161437083920345409
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1581,6 +1607,22 @@ MonoBehaviour:
   swingShare: 0.4
   swingLift: 0.08
   rotationWeight: 0.7
+--- !u!114 &3663309045504554000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7104156343065361311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63fc1097e2d54986b73bc95f0c071bcf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MeridianMotion.Characters::MeridianMotion.Characters.ClimbLeapIK
+  weight: 1
+  reach: 0.4
+  trailingReach: 0.5
+  catchSag: 0.12
 --- !u!114 &2678338386401776504
 MonoBehaviour:
   m_ObjectHideFlags: 0

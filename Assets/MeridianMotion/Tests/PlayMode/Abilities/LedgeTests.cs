@@ -35,7 +35,8 @@ namespace MeridianMotion.Tests.Abilities
             BuildLedge(1f);
         }
 
-        protected override StepInputs InputsFor(int step) => CharacterTestRig.Move(Vector3.forward);
+        // Idle: the character falls facing the ledge's wall and grabs it, then hangs (steering into it would climb at once).
+        protected override StepInputs InputsFor(int step) => CharacterTestRig.Idle();
 
         protected override string OffSetting => "ledgeClimbDuration";
 
@@ -63,10 +64,13 @@ namespace MeridianMotion.Tests.Abilities
             rig.Box("Ledge Block", new Vector3(0f, top / 2f, face + 2f), new Vector3(10f, top, 4f));
         }
 
-        /// <summary>Lets the character fall toward the ledge, steering into it, until it has settled into hanging.</summary>
+        /// <summary>
+        /// Lets the character fall, facing the ledge's wall without steering (steering into it would climb straight over),
+        /// until it has settled into hanging.
+        /// </summary>
         private IEnumerator GrabAndHang()
         {
-            yield return rig.RunUntilStill(_ => CharacterTestRig.Move(Vector3.forward), timeoutSeconds: 3f);
+            yield return rig.RunUntilStill(_ => CharacterTestRig.Idle(), timeoutSeconds: 3f);
             Assert.That(Hanging, Is.True, "Test setup: the character should be hanging from the ledge.");
         }
 
@@ -258,6 +262,61 @@ namespace MeridianMotion.Tests.Abilities
             yield return GrabAndHang();
             Assert.That(rig.Movement.dash.airDashesUsed, Is.EqualTo(0), "Grabbing a ledge should give back the character's air dashes.");
             Assert.That(rig.AirJumpsLeft, Is.EqualTo(rig.AirJumpCount), "Grabbing a ledge should give back the character's air jumps.");
+        }
+
+        /// <summary>
+        /// Grabbing a ledge with the move input toward its wall climbs straight over, from the step after the grab, in the
+        /// quick climb's time, without hanging (playtests: the hang waited for Jump and lost the run's speed).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator GrabbingWithInputTowardTheWall_ClimbsAtOnce()
+        {
+            yield return SetUpLedge();
+            rig.ClearEvents();
+            int hangingSteps = 0, climbingSteps = 0;
+            bool up = false;
+            // Steering in until the climb's over, then standing.
+            yield return rig.Run(2f, _ => up ? CharacterTestRig.Idle() : CharacterTestRig.Move(Vector3.forward), _ =>
+            {
+                if (Hanging && !Climbing) { hangingSteps++; }
+                if (Climbing) { climbingSteps++; }
+                if (climbingSteps > 0 && !Climbing) { up = true; }
+            });
+            Assert.That(rig.EventsRaised, Has.Member(MovementEvents.LedgeGrabbed), "The ledge should be grabbed.");
+            Assert.That(hangingSteps, Is.LessThanOrEqualTo(1), "Steering into the wall, it shouldn't hang (but for the grab's own step).");
+            float quick = rig.MovementSetting<float>("ledgeQuickClimbDuration") * rig.Movement.DurationScale;
+            Assert.That(climbingSteps, Is.EqualTo(CharacterTestRig.StepsFor(quick)).Within(1), "It should climb in the quick climb's time.");
+            Assert.That(rig.Position.y, Is.EqualTo(top).Within(0.03f), "It should be on the ledge's top.");
+        }
+
+        /// <summary>A quick climb soon after the grab carries a share of the speed into the grab on over the top.</summary>
+        [UnityTest]
+        public IEnumerator AQuickClimb_KeepsAShareOfTheSpeedIntoTheGrab()
+        {
+            yield return SetUpLedge();
+            const float intoGrab = 5f;  // As if it had come in at a run (the grab's speed is set as it grabs).
+            bool set = false;
+            float overTop = -1f;
+            int climbing = 0;
+            yield return rig.Run(2f, _ => CharacterTestRig.Move(Vector3.forward), _ =>
+            {
+                if (!set && Hanging) { rig.Movement.ledge.grabSpeed = intoGrab; set = true; }
+                if (Climbing) { climbing++; }
+                else if (climbing > 0 && overTop < 0f) { overTop = new Vector3(rig.Velocity.x, 0f, rig.Velocity.z).magnitude; }
+            });
+            Assume.That(set && climbing > 0, Is.True, "Test setup: the character should grab and climb.");
+            float kept = rig.MovementSetting<float>("ledgeClimbSpeedKept");
+            Assert.That(overTop, Is.GreaterThanOrEqualTo(0.8f * kept * intoGrab), "Over the top it should keep a share of its speed into the grab.");
+        }
+
+        /// <summary>With Ledge Climb On Input off, steering into the wall hangs, as before.</summary>
+        [UnityTest]
+        public IEnumerator WithClimbOnInputOff_SteeringIntoTheWallHangs()
+        {
+            yield return SetUpLedge();
+            rig.SetMovementSetting("ledgeClimbOnInput", false);
+            yield return rig.RunUntilStill(_ => CharacterTestRig.Move(Vector3.forward), timeoutSeconds: 3f);
+            Assert.That(Hanging, Is.True, "With climbing on input off, it should hang.");
         }
     }
 }

@@ -37,6 +37,8 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
         private MMotionMotor motor;
         private Driver driver;
         private bool promptsWereHidden;
+        // Run as an attempt starts driving the character, where it stands still (for recording it as a lesson's ghost pass).
+        private Action attemptStarting;
 
         /// <summary>Drives the character from the test: each step's inputs are Inputs' (idle by default).</summary>
         private sealed class Driver : CharacterInputSource
@@ -187,6 +189,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             blocker.PoseAt(0, out Vector3 openPosition, out _);
             bool IsOpen() => Vector3.Distance(body.position, openPosition) < 0.05f;
 
+            attemptStarting?.Invoke();
             driver.Inputs = () => CharacterTestRig.Crouch(forward);
             yield return Until(() => along() >= windowStart - 0.9f, 12f);
             Assume.That(along(), Is.GreaterThanOrEqualTo(windowStart - 1.2f), "Test setup: the character should crouch-walk up to the blockers.");
@@ -266,6 +269,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             yield return RespawnAt("L09-wallrun");
             motor.Teleport(gap.start.Feet + gap.toWall * lateral, gap.start.Facing);
             yield return Steps(10);
+            attemptStarting?.Invoke();
             int respawns = motor.levelPresence.respawns;
             float radians = steer * Mathf.Deg2Rad;
             Vector3 heading = (gap.forward * Mathf.Cos(radians) + gap.toWall * Mathf.Sin(radians)).normalized;
@@ -591,10 +595,210 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             yield return Steps(2);
             Assert.That(Vector3.Distance(motor.Feet, reached.Feet), Is.LessThan(1f), $"It should be back at '{reached.Id}' (it's at {motor.Feet}).");
         }
+
+        // ---- The lessons' ghosts (LessonGhost) ----
+
+        private TutorialGhostRecorder Recorder => player.GetComponent<TutorialGhostRecorder>();
+        // Which way the character faces, by its physics pose (a ghost starts facing so).
+        private Quaternion Facing() => motor.TryGetComponent(out Rigidbody body) ? body.rotation : motor.transform.rotation;
+        private LessonGhost Ghosts => Object.FindAnyObjectByType<LessonGhost>();
+
+        /// <summary>Records a pass through the roll lesson: the scripted roll that gets through, then on out of its zone.</summary>
+        private IEnumerator RecordARollPass(Action<TutorialGhostPass> recorded)
+        {
+            TutorialGhostRecorder recorder = Recorder;
+            Assert.That(recorder, Is.Not.Null, "The player's character should have a ghost recorder (TutorialRingSetup).");
+            Vector3 forward = Checkpoint.Find("L06-roll").Facing * Vector3.forward;
+            attemptStarting = () => recorder.BeginPass("L06-roll", motor.Feet, Facing());
+            bool rolled = false;
+            yield return TryTheRollLesson(() => CharacterTestRig.Roll(forward), p => rolled = p);
+            attemptStarting = null;
+            Assume.That(rolled, Is.True, "Test setup: the scripted roll should get through the blockers.");
+            driver.Inputs = () => CharacterTestRig.Move(forward);
+            yield return Until(() => recorder.LastPass("L06-roll") != null, 6f);
+            driver.Inputs = CharacterTestRig.Idle;
+            recorded(recorder.LastPass("L06-roll"));
+        }
+
+        /// <summary>Runs a ghost of the pass; whether it left the lesson's zone through its far end, its lesson done, before respawning.</summary>
+        private IEnumerator RunAGhost(TutorialGhostPass pass, Action<bool> through)
+        {
+            LessonGhost ghosts = Ghosts;
+            Assert.That(ghosts, Is.Not.Null, "The scene should have a Lesson Ghost (Set Up Scene).");
+            Assert.That(ghosts.Show(pass), Is.True, "The ghost should show.");
+            MMotionMotor ghost = ghosts.Ghost.GetComponent<MMotionMotor>();
+            TutorialLesson lesson = Object.FindAnyObjectByType<TutorialRingSetup>().Catalog.Find(pass.LessonId);
+            LessonZone zone = TutorialGhostRecorder.ZoneOf(pass.LessonId);
+            bool done = lesson.clearsOnLeavingAhead;
+            void Heard(MovementEvents raised, MovementStep step) { if (lesson.ClearedBy(raised, step.state)) { done = true; } }
+            ghost.MovementEventRaised += Heard;
+            int respawns = ghost.levelPresence.respawns;
+            float seconds = pass.Frames.Count * Time.fixedDeltaTime + 8f;  // Its settling and its wait for the beat, too.
+            yield return Until(() => TutorialLessonTracker.IsPastFarEnd(zone, ghost.Feet) || ghost.levelPresence.respawns != respawns, seconds);
+            bool past = TutorialLessonTracker.IsPastFarEnd(zone, ghost.Feet) && ghost.levelPresence.respawns == respawns;
+            ghost.MovementEventRaised -= Heard;
+            ghosts.Hide();
+            through(past && done);
+        }
+
+        /// <summary>A recorded pass, run by a ghost, gets the ghost through its lesson as it got the player through.</summary>
+        [UnityTest]
+        public IEnumerator ALessonsGhost_RunsItsRecordedPass_ThroughTheLesson()
+        {
+            yield return Steps(2);
+            TutorialGhostPass pass = null;
+            yield return RecordARollPass(p => pass = p);
+            Assert.That(pass, Is.Not.Null, "Leaving the roll lesson's zone through its far end, having rolled, should keep the pass.");
+            bool through = false;
+            yield return RunAGhost(pass, t => through = t);
+            Assert.That(through, Is.True, "The ghost should roll through the blockers and out of the lesson, in step with them.");
+        }
+
+        /// <summary>
+        /// Respawned twice in a lesson it hasn't done, the player is shown its ghost (playtests: the roll lesson took two or
+        /// three respawns each); doing the lesson takes the ghost away.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator RespawnsInALesson_ShowItsGhost_AndDoingItTakesItAway()
+        {
+            yield return Steps(2);
+            LessonGhost ghosts = Ghosts;
+            Assert.That(ghosts, Is.Not.Null, "The scene should have a Lesson Ghost (Set Up Scene).");
+            Assume.That(ghosts.Passes != null && ghosts.Passes.Find("L06-roll") != null, "No roll lesson ghost recorded yet.");
+            TutorialLessonTracker lessons = Object.FindAnyObjectByType<TutorialRingSetup>().Lessons;
+            try
+            {
+                yield return RespawnAt("L06-roll");
+                Assume.That(lessons.IsCompleted("L06-roll"), Is.False, "Test setup: the roll lesson shouldn't be done yet this session.");
+                Assume.That(lessons.Current?.id, Is.EqualTo("L06-roll"), "Test setup: the character should be in the roll lesson.");
+                for (int i = 0; i < ghosts.RespawnsBeforeGhost - 1; i++)
+                {
+                    motor.levelPresence.RespawnAtCheckpoint(motor);
+                    yield return Steps(5);
+                }
+                Assert.That(ghosts.Ghost, Is.Null, "One respawn short, there should be no ghost yet.");
+                motor.levelPresence.RespawnAtCheckpoint(motor);
+                yield return Steps(5);
+                Assert.That(ghosts.Showing, Is.EqualTo("L06-roll"), "Respawned enough times in the lesson, its ghost should show.");
+                lessons.Heard(MovementEvents.RollStarted, CharacterState.None);
+                yield return Steps(2);
+                Assert.That(ghosts.Ghost, Is.Null, "Doing the lesson should take its ghost away.");
+            }
+            finally { ghosts.Hide(); }
+        }
+
+        /// <summary>
+        /// Showing a ghost leaves the game's idea of the player alone: the spawner's character and every course timer's
+        /// racer are as they were (spawned through the spawner's On Character Spawned, it was handed to the course timer
+        /// and the audio as the player, and they stayed broken after it went).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ShowingAGhost_LeavesThePlayersCharacterAndTheCoursesRacerAsTheyWere()
+        {
+            yield return Steps(2);
+            LessonGhost ghosts = Ghosts;
+            Assume.That(ghosts.Passes != null && ghosts.Passes.Find("L06-roll") != null, "No roll lesson ghost recorded yet.");
+            CharacterSpawner spawner = Object.FindAnyObjectByType<CharacterSpawner>();
+            CourseTimer[] timers = Object.FindObjectsByType<CourseTimer>(FindObjectsSortMode.None);
+            Transform[] racers = timers.Select(c => c.Racer).ToArray();
+            GameObject character = spawner.Character, playerCharacter = spawner.PlayerCharacter;
+            try
+            {
+                Assert.That(ghosts.Show(ghosts.Passes.Find("L06-roll")), Is.True, "The ghost should show.");
+                yield return Steps(5);
+                Assert.That(spawner.Character, Is.SameAs(character), "The spawner's character should still be the player's.");
+                Assert.That(spawner.PlayerCharacter, Is.SameAs(playerCharacter));
+                Assert.That(timers.Select(c => c.Racer), Is.EqualTo(racers), "Every course timer should still be timing the player.");
+            }
+            finally { ghosts.Hide(); }
+        }
+
+        /// <summary>
+        /// A fall in a lesson counts toward its ghost: the character drops out of the lesson's zone through its bottom
+        /// before the hazard below respawns it, so it's in no zone as it's respawned (the wall-run lesson, missed).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FallingInALesson_CountsTowardItsGhost()
+        {
+            yield return Steps(2);
+            LessonGhost ghosts = Ghosts;
+            Assume.That(ghosts.Passes != null && ghosts.Passes.Find("L09-wallrun") != null, "No wall-run lesson ghost recorded yet.");
+            TutorialLessonTracker lessons = Object.FindAnyObjectByType<TutorialRingSetup>().Lessons;
+            WallRunGap gap = FindTheWallRunGap();
+            try
+            {
+                for (int fall = 0; fall < ghosts.RespawnsBeforeGhost; fall++)
+                {
+                    yield return RespawnAt("L09-wallrun");
+                    Assume.That(lessons.IsCompleted("L09-wallrun"), Is.False, "Test setup: the wall-run lesson shouldn't be done yet this session.");
+                    int respawns = motor.levelPresence.respawns;
+                    driver.Inputs = () => CharacterTestRig.Move(gap.forward);  // Walks off the lip into the gap.
+                    yield return Until(() => motor.levelPresence.respawns != respawns, 10f);
+                    driver.Inputs = CharacterTestRig.Idle;
+                    Assume.That(motor.levelPresence.respawns, Is.Not.EqualTo(respawns), "Test setup: walking off the lip should fall into the hazard.");
+                    yield return Steps(5);
+                }
+                Assert.That(ghosts.Showing, Is.EqualTo("L09-wallrun"), "Falling in the lesson enough times should show its ghost.");
+            }
+            finally { ghosts.Hide(); }
+        }
+
+        /// <summary>Every lesson's recorded ghost pass (the scene's catalog) gets its ghost through its lesson.</summary>
+        [UnityTest]
+        public IEnumerator EveryRecordedGhost_GetsThroughItsLesson()
+        {
+            yield return Steps(2);
+            LessonGhost ghosts = Ghosts;
+            Assert.That(ghosts, Is.Not.Null, "The scene should have a Lesson Ghost (Set Up Scene).");
+            Assume.That(ghosts.Passes != null && ghosts.Passes.Passes.Count > 0, "No ghost passes recorded yet.");
+            var failed = new List<string>();
+            foreach (TextAsset file in ghosts.Passes.Passes)
+            {
+                TutorialGhostPass pass = TutorialGhostPass.FromBytes(file.bytes);
+                bool through = false;
+                yield return RunAGhost(pass, t => through = t);
+                if (!through) { failed.Add(pass.LessonId); }
+            }
+            Assert.That(failed, Is.Empty, $"These lessons' ghosts didn't get through (record them again: TutorialRingDevKeys): {string.Join(", ", failed)}.");
+        }
+
+        /// <summary>
+        /// Records the roll and wall-run lessons' ghost passes from the scripted attempts that get through, into the Tutorial
+        /// Ring's Ghosts folder (then Create Tutorial Ring Assets lists them). Run by name, after a change to either lesson:
+        /// -testFilter RecordTheScriptedGhostPasses.
+        /// </summary>
+        [UnityTest]
+        [Explicit("Writes the ghost passes: run by name.")]
+        public IEnumerator RecordTheScriptedGhostPasses()
+        {
+            yield return Steps(2);
+            string folder = Path.Combine(Application.dataPath, "Showcase", "TutorialRing", "Ghosts");
+            TutorialGhostPass roll = null;
+            yield return RecordARollPass(p => roll = p);
+            Assert.That(roll, Is.Not.Null, "The roll lesson's pass should be recorded.");
+            TutorialGhostRecorder.Save(roll, folder);
+
+            WallRunGap gap = FindTheWallRunGap();
+            int leave = -1;
+            yield return StepLeavingTheLip(gap, l => leave = l);
+            Assume.That(leave, Is.GreaterThan(0), "Test setup: a sprint from the checkpoint should run off the lip.");
+            TutorialGhostRecorder recorder = Recorder;
+            attemptStarting = () => recorder.BeginPass("L09-wallrun", motor.Feet, Facing());
+            bool reached = false, ran = false;
+            yield return TryTheWallRunGap(gap, 3f, 20f, leave - 4, (r, w) => (reached, ran) = (r, w));
+            attemptStarting = null;
+            Assert.That(reached && ran, Is.True, "The scripted wall run should get across.");
+            driver.Inputs = () => CharacterTestRig.Move(gap.forward);
+            yield return Until(() => recorder.LastPass("L09-wallrun") != null, 6f);
+            driver.Inputs = CharacterTestRig.Idle;
+            Assert.That(recorder.LastPass("L09-wallrun"), Is.Not.Null, "Leaving the wall-run lesson through its far end should keep the pass.");
+            TutorialGhostRecorder.Save(recorder.LastPass("L09-wallrun"), folder);
+        }
     }
 
     internal static class VectorExtensions
     {
         public static Vector3 WithY(this Vector3 v, float y) => new(v.x, y, v.z);
+
     }
 }

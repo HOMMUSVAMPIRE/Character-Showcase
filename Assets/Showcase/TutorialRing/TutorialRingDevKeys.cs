@@ -24,6 +24,11 @@ namespace MeridianMotion.Showcase.TutorialRing
         [SerializeField] private Key endSessionKey = Key.F8;
         [Tooltip("Puts every control back as the game has it (rebound buttons and Sprint choices forgotten), for the next tester")]
         [SerializeField] private Key resetControlsKey = Key.F9;
+        [Tooltip("Respawns the player at the checkpoint it last reached (a lesson's start), which starts a pass through the lesson to save as its ghost. " +
+                 "It counts as a respawn (in the session's log, and toward showing the lesson's ghost)")]
+        [SerializeField] private Key restartLessonKey = Key.F11;
+        [Tooltip("Saves the last clean lesson pass as that lesson's ghost (in the editor only: into the Tutorial Ring's Ghosts folder)")]
+        [SerializeField] private Key saveGhostKey = Key.F10;
         [Tooltip("The scene's tutorial setup, whose session End Session Key ends")]
         [SerializeField] private TutorialRingSetup setup;
 
@@ -49,6 +54,34 @@ namespace MeridianMotion.Showcase.TutorialRing
                 Debug.Log($"[TutorialRingDevKeys] Session saved: {setup.Session.End()}");
             }
             if (keyboard[resetControlsKey].wasPressedThisFrame) { ResetControls(); }
+            if (keyboard[restartLessonKey].wasPressedThisFrame) { RestartLesson(); }
+            if (keyboard[saveGhostKey].wasPressedThisFrame) { SaveGhost(); }
+        }
+
+        /// <summary>Respawns the player's character at the checkpoint it last reached (starting a pass through its lesson).</summary>
+        private void RestartLesson()
+        {
+            MMotionMotor player = setup != null && setup.Lessons != null ? setup.Lessons.Character : null;
+            if (player != null) { player.levelPresence.RespawnAtCheckpoint(player); }
+        }
+
+        /// <summary>Saves the last clean pass the player made through a lesson as its ghost (editor only).</summary>
+        private void SaveGhost()
+        {
+            TutorialGhostPass pass = setup != null && setup.Passes != null ? setup.Passes.Latest : null;
+            if (pass == null)
+            {
+                Debug.Log("[TutorialRingDevKeys] No lesson pass to save yet: press Restart Lesson Key in a lesson, then do it cleanly through its far end.");
+                return;
+            }
+            if (!Application.isEditor)
+            {
+                Debug.Log("[TutorialRingDevKeys] Ghost passes are saved in the editor only.");
+                return;
+            }
+            string folder = System.IO.Path.Combine(Application.dataPath, "Showcase", "TutorialRing", "Ghosts");
+            Debug.Log($"[TutorialRingDevKeys] Saved {pass.LessonId}'s ghost ({pass.Frames.Count} steps) to '{TutorialGhostRecorder.Save(pass, folder)}'. " +
+                      "Run Create Tutorial Ring Assets to list it.");
         }
 
         /// <summary>

@@ -24,10 +24,14 @@ namespace MeridianMotion.Showcase.TutorialRing
         [TextArea] public string prompt = "";
         [Tooltip("Shown once the lesson's done, until the character leaves its zone (the combo it leads to); empty: none")]
         [TextArea] public string followUp = "";
-        [Tooltip("The movement event that says the lesson's done (its name in MovementEvents, \"Jumped\"); empty: done on leaving its zone")]
+        [Tooltip("The movement event that says the lesson's done (its name in MovementEvents, \"Jumped\"; several, any of which does it, " +
+                 "separated by |: \"CrouchStarted|SlideStarted\"); empty: done on leaving its zone")]
         public string clearsOn = "";
         [Tooltip("If set, the event only counts while the character's in this state (its name in CharacterState, \"Running\")")]
         public string clearsOnlyWhile = "";
+        [Tooltip("Also done on leaving its zone through its far end (past what it teaches), however it was crossed: for a lesson " +
+                 "a player may get through another way (a vault wall jumped over), so they aren't held up by it")]
+        public bool clearsOnLeavingAhead;
 
         [NonSerialized] private bool resolved;
         [NonSerialized] private MovementEvents clearingEvent;
@@ -46,7 +50,12 @@ namespace MeridianMotion.Showcase.TutorialRing
         {
             if (resolved) { return; }
             resolved = true;
-            clearingEvent = Named<MovementEvents>(clearsOn);
+            // Several events, any of which does it ("CrouchStarted|SlideStarted": a slide through a crouch tunnel counts).
+            clearingEvent = default;
+            foreach (string name in (clearsOn ?? "").Split('|'))
+            {
+                if (name.Trim().Length > 0) { clearingEvent |= Named<MovementEvents>(name.Trim()); }
+            }
             clearingState = Named<CharacterState>(clearsOnlyWhile);
         }
 

@@ -60,6 +60,19 @@ namespace MeridianMotion.Tests
             return ladder;
         }
 
+        /// <summary>
+        /// A conveyor belt: a box of the given size whose top is at topCenter, carrying what stands on it along its forward
+        /// (+Z, unless turned) at speed m/s.
+        /// </summary>
+        public ConveyorBelt ConveyorBelt(Vector3 topCenter, Vector3 size, float speed, Quaternion? rotation = null)
+        {
+            Quaternion turn = rotation ?? Quaternion.identity;
+            GameObject box = Box("Conveyor Belt", topCenter - turn * Vector3.up * (size.y / 2f), size, turn);
+            var belt = box.AddComponent<ConveyorBelt>();
+            belt.Speed = speed;
+            return belt;
+        }
+
         /// <summary>A bounce pad: a box of the given size whose top is at topCenter, launching characters the given height.</summary>
         public LaunchPad BouncePad(Vector3 topCenter, Vector3 size, float launchHeight, Quaternion? rotation = null)
         {

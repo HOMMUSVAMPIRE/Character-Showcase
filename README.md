@@ -115,9 +115,20 @@ Every tunable value is a setting in the inspector: the movement assets in Assets
 - Import and export the movement tuning as CSV spreadsheets
 - Tune performance
 - Refactor for improved readability in some areas
+- Roll adjustment (splitting into a dive and a roll, with the roll part giving more steering and the dive adding distance, extending slightly while the roll input is held)
+- Ledge grab upgraded to allow shimmying along the edge of a ledge
+- Pressing against a wall and walking alongside it or on top of ledges against a wall
+- Ropes and Ziplines that move like actual rope
+- Hooks for resource consumption tied to player actions
+- Grappling Hook moves (grapple and pull, grapple and zip towards the target, and/or grapple and swing)
+- Z-targeting for strafe maneuvers
+- Buttons, switches, and other interactables for the player character.
 
 ### Low Priority Changes (these would be really cool but realistically I won't get to them for a while)
 - Add Juice and polish
+- Dialog System
+- Combat
+- Stealth
 - Coordinate system re-centering to avoid floating point precision related bugs
 - Gravity in any direction: the movement assumes it's straight down (gravity, the grounded check and the ground's carry all do)
-- Pathfinding for the NPCs, which use the same character scripts (they walk routes of waypoints now)
+- Proper NPC AI and Pathfinding for the NPCs, which use the same character scripts (they walk routes of waypoints now)

@@ -24,8 +24,8 @@ namespace MeridianMotion.Characters
         [Tooltip("Landing from a fall at least this high (as a share of the character's standing height: from where it " +
                  "last wasn't falling, as at the top of a jump or in a dash, or was on the ground or held by a wall or a " +
                  "ledge) while moving, the character rolls on impact, the way it's going, without the button. 0 turns " +
-                 "rolling on landing off")]
-        [Min(0f)] [SerializeField] private float landingRollMinFall = 2f;
+                 "rolling on landing off (the default: a hard landing is taken in the legs instead, HardLandingIK)")]
+        [Min(0f)] [SerializeField] private float landingRollMinFall = 0f;
         [Tooltip("The slowest (m/s, horizontally, at the character's authored size) the character can land moving and " +
                  "still roll on landing; slower, steering counts as moving")]
         [Min(0f)] [SerializeField] private float landingRollMinSpeed = 2f;

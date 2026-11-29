@@ -11,8 +11,8 @@ namespace MeridianMotion.Showcase.TutorialRing
     /// TutorialRingSetup), following its Lesson Zones (LevelPresence's VolumeEntered and VolumeExited) and its movement
     /// events (MMotionMotor.MovementEventRaised).
     /// - Zones are a stack: the one entered last is current, and leaving it goes back to the one under it.
-    /// - A lesson's event (TutorialLesson.clearsOn) in its zone does it, once a session; a lesson with none is done on
-    ///   leaving its zone.
+    /// - A lesson's event (TutorialLesson.clearsOn: one or several) in its zone does it, once a session; a lesson with none
+    ///   is done on leaving its zone, and one with Clears On Leaving Ahead also on leaving it through its far end.
     /// - Doing it the first time shows its follow-up, if it has one, until the character leaves the zone; otherwise the
     ///   prompt clears. Coming back into a zone shows its prompt again (done or not), cleared by its event as before.
     /// Changed is raised whenever what should be shown changes (Showing, Current). While the scene's ReplayRecorder plays a
@@ -134,7 +134,7 @@ namespace MeridianMotion.Showcase.TutorialRing
         private void OnVolumeExited(IRespawnable who, LevelVolume volume)
         {
             if (!ReferenceEquals(who, motor) || Replaying || volume is not LessonZone zone) { return; }
-            Leave(zone.LessonId);
+            Leave(zone.LessonId, LeftAhead(zone));
         }
 
         private void OnMovementEvent(MovementEvents raised, MovementStep step)
@@ -159,15 +159,35 @@ namespace MeridianMotion.Showcase.TutorialRing
             Changed?.Invoke();
         }
 
-        /// <summary>The character left a lesson's zone (by its id): the one under it (if any) is current again, showing its prompt.</summary>
-        public void Leave(string lessonId)
+        /// <summary>
+        /// Whether the character's feet are past the zone's far end (its local +z, the way the lesson runs), so it left
+        /// by crossing the lesson rather than going back.
+        /// </summary>
+        private bool LeftAhead(LessonZone zone) => IsPastFarEnd(zone, motor.Feet);
+
+        /// <summary>Whether feet are at or past a lesson zone's far end (its local +z, the way the lesson runs).</summary>
+        public static bool IsPastFarEnd(LessonZone zone, Vector3 feet)
+        {
+            Vector3 local = zone.transform.InverseTransformPoint(feet);
+            return local.z >= zone.Center.z + zone.Size.z * 0.5f - FarEndSlack;
+        }
+
+        // How close (m) to the zone's far end the feet may be and still count as having left through it: the step a
+        // character leaves a volume in finds its feet just past the edge, or on it.
+        private const float FarEndSlack = 0.5f;
+
+        /// <summary>
+        /// The character left a lesson's zone (by its id): the one under it (if any) is current again, showing its prompt.
+        /// leftAhead: it left through the zone's far end (a lesson with Clears On Leaving Ahead is then done).
+        /// </summary>
+        public void Leave(string lessonId, bool leftAhead = false)
         {
             int at = stack.FindLastIndex(l => l.id == lessonId);
             if (at < 0) { return; }
             TutorialLesson lesson = stack[at];
             bool wasCurrent = at == stack.Count - 1;
             stack.RemoveAt(at);
-            if (lesson.ClearingEvent.IsEmpty) { Complete(lesson); }
+            if (lesson.ClearingEvent.IsEmpty || (leftAhead && lesson.clearsOnLeavingAhead)) { Complete(lesson); }
             Left?.Invoke(lesson);
             if (wasCurrent) { Showing = stack.Count > 0 ? Shown.Prompt : Shown.Nothing; }
             Changed?.Invoke();

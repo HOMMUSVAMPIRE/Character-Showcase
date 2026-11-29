@@ -44,10 +44,20 @@ namespace MeridianMotion.Characters
         [Min(0f)] [SerializeField] private float wallClimbRegrabDelay = 0.4f;
         [Tooltip("Seconds taking hold of a climbable surface from standing on the ground takes (stepping up onto it: the " +
                  "character holds still meanwhile), at its authored size. 0 = at once")]
-        [Min(0f)] [SerializeField] private float wallClimbEnterDuration = 0.7f;
+        [Min(0f)] [SerializeField] private float wallClimbEnterDuration = 0.4f;
         [Tooltip("Seconds stepping off the bottom of a climbable surface onto the ground takes (the character holds still " +
                  "meanwhile), at its authored size. 0 = at once")]
         [Min(0f)] [SerializeField] private float wallClimbExitDuration = 0.7f;
+
+        [Header("Leaping")]
+        [Tooltip("How far (m, at the character's authored size) Jump with the move input leaps along the surface the way the " +
+                 "input points (up, down, sideways or between on a wall; up or down a ladder), catching hold again at its end. " +
+                 "Without the move input, Jump jumps off as before. 0 turns leaping off")]
+        [Min(0f)] [SerializeField] private float wallClimbLeapDistance = 1.6f;
+        [Tooltip("Seconds a leap along the surface takes, at the character's authored size")]
+        [Min(0.05f)] [SerializeField] private float wallClimbLeapDuration = 0.3f;
+        [Tooltip("Seconds the character holds still catching hold at the end of a leap, at its authored size, before it climbs on")]
+        [Min(0f)] [SerializeField] private float wallClimbCatchDuration = 0.15f;
 
         // How much further (m, at the authored size) than its holding distance the surface may be from the character's
         // grip for the character to climb there. Going round an outside corner, the grip swings round the corner's edge at
@@ -81,6 +91,14 @@ namespace MeridianMotion.Characters
         /// <summary>The events of a moment it raises (see MovementComponent.OneOffEvents): a jump off the wall (MovementRules.JumpOffWall).</summary>
         public override MovementEvents OneOffEvents => MovementEvents.WallJumped;
         public override bool IsActive(MMotionMotor motor) => motor.wallClimb.IsClimbing;
+
+        // What a leap shows its look (see AbilityValues): how far through the leap and the catch after it (0 to 1; 0 when
+        // neither), and the way it leaps over the surface (x along its right, y along its up, as the move input).
+        private static readonly AbilityValueId LeapValue = new("Wall Climb Leap"), CatchValue = new("Wall Climb Catch"),
+            LeapXValue = new("Wall Climb Leap X"), LeapYValue = new("Wall Climb Leap Y");
+        private static readonly string[] abilityValueNames = { "Wall Climb Leap", "Wall Climb Catch", "Wall Climb Leap X", "Wall Climb Leap Y" };
+        /// <summary>The leap's progress, the catch's, and the leap's way over the surface (see AbilityValues).</summary>
+        public override string[] AbilityValueNames => abilityValueNames;
         /// <summary>Climbing, the character holds on to the surface, which holds it up.</summary>
         public override AbilityTraits Traits => AbilityTraits.Supported | AbilityTraits.Attached;
         /// <summary>The events of WallClimbing starting and ending (see MovementComponent.StateEvents).</summary>
@@ -156,11 +174,42 @@ namespace MeridianMotion.Characters
                 LetGoOfWall(motor, normal);
                 return false;
             }
-            if (Mode.HasFreshJumpPress(inputs, motor))
+            if (Mode.HasFreshJumpPress(inputs, motor) && !climb.IsLeaping)
             {
-                WallClimbJump(step, motor, normal);
-                return true;
+                // With the move input, a leap along the surface the way it points (a ladder's only up or down); without
+                // it, a jump off as before. Not while still stepping on from the ground.
+                ClimbAxes(normal, out Vector3 leapRight, out Vector3 leapUp);
+                Vector2 leap = ClimbInput(step, inputs, leapRight, leapUp);
+                if (here.ladder != null) { leap.x = 0f; }
+                if (wallClimbLeapDistance > 0f && !climb.IsEntering && leap.magnitude >= 0.5f)
+                {
+                    motor.jump.press.Use();
+                    climb.phase = WallClimbState.Phase.Leaping;
+                    climb.leap = leap.normalized;
+                    climb.stepElapsed = 0f;
+                    climb.stepDuration = Mathf.Max(wallClimbLeapDuration * motor.DurationScale, 1e-4f);
+                }
+                else
+                {
+                    WallClimbJump(step, motor, normal);
+                    ShowLeap(motor, climb);
+                    return true;
+                }
             }
+
+            if (climb.IsLeaping) { return Leap(step, motor, climb, here, normal, feet, reach, carry); }
+            if (climb.IsCatching)
+            {
+                if (!MovementRules.HasElapsed(climb.stepElapsed, climb.stepDuration, step.deltaTime))
+                {
+                    climb.stepElapsed += step.deltaTime;
+                    HoldStill(step, motor, here, carry);
+                    ShowLeap(motor, climb);
+                    return true;
+                }
+                climb.phase = WallClimbState.Phase.Climbing;
+            }
+            ShowLeap(motor, climb);
 
             // Stepping onto the surface from the ground: held still until it's done, then climbing.
             if (climb.IsEntering)
@@ -250,6 +299,87 @@ namespace MeridianMotion.Characters
             step.state |= CharacterState.WallClimbing;
             if (move.sqrMagnitude > 1e-12f) { step.state |= CharacterState.Moving; }
             return true;
+        }
+
+        /// <summary>
+        /// A step of a leap along the surface: the way climb.leap points, the leap's distance over its time, fast at first
+        /// and easing into the catch (1 - (1 - t)², so it reads as a throw and a reach). Where the grip would leave the
+        /// climbable area it stops there and catches; going up, with a walkable top there, it climbs over onto it as a
+        /// climb up would. At its end it catches hold (Phase.Catching), held still for the catch's time.
+        /// </summary>
+        private bool Leap(MovementStep step, MMotionMotor motor, WallClimbState climb, ClimbContact here, Vector3 normal, Vector3 feet,
+            float reach, Vector3 carry)
+        {
+            float t0 = climb.StepProgress;
+            climb.stepElapsed += step.deltaTime;
+            float t1 = MovementRules.HasElapsed(climb.stepElapsed, climb.stepDuration, step.deltaTime) ? 1f : climb.StepProgress;
+            float Thrown(float t) => 1f - (1f - t) * (1f - t);
+            float along = (Thrown(t1) - Thrown(t0)) * wallClimbLeapDistance * motor.HeightScale;
+            ClimbAxes(normal, out Vector3 right, out Vector3 up);
+            Vector3 delta = right * (climb.leap.x * along) + up * (climb.leap.y * along);
+            Vector3 move = Vector3.zero;
+            ClimbContact there = here;
+            if (delta.sqrMagnitude > 1e-12f)
+            {
+                Vector3 upPart = up * (climb.leap.y * along), sidePart = right * (climb.leap.x * along);
+                if (CanClimbTo(motor, feet + delta, normal, reach, here, out ClimbContact reached))
+                {
+                    move = delta;
+                    there = reached;
+                }
+                // Blocked one way (an edge of the area, or round an outside corner), as much of it as the other way goes,
+                // as a climb does: so it reaches the edge and swings round corners, rather than stopping a step short.
+                else if (Mathf.Abs(climb.leap.y) > 1e-3f && Mathf.Abs(climb.leap.x) > 1e-3f
+                         && CanClimbTo(motor, feet + upPart, normal, reach, here, out ClimbContact upOnly))
+                {
+                    move = upPart;
+                    there = upOnly;
+                }
+                else if (Mathf.Abs(climb.leap.y) > 1e-3f && Mathf.Abs(climb.leap.x) > 1e-3f
+                         && CanClimbTo(motor, feet + sidePart, normal, reach, here, out ClimbContact sideOnly))
+                {
+                    move = sidePart;
+                    there = sideOnly;
+                }
+                else
+                {
+                    // Off the climbable area's edge: going up, over its top if there's one to stand on; else caught here.
+                    Ledges ledges = Mode.Get<Ledges>();
+                    if (climb.leap.y > 0.5f && ledges != null
+                        && ledges.TryClimbOverTop(step, motor, -FlatNormal(normal, step), withinReach: false, requireFloor: here.ladder != null))
+                    {
+                        EndWallClimb(motor);
+                        return true;
+                    }
+                    t1 = 1f;
+                }
+            }
+            float snap = wallClimbSnapSpeed * motor.SpeedScale * step.deltaTime;
+            Vector3 hold = -there.normal * Mathf.Clamp(there.distance - WallClimbHoldDistance(motor), -snap, snap)
+                           + LadderCentring(there.ladder, feet + move, snap);
+            if (CanHoldAt(motor, there, here.distance)) { HoldSurface(climb, there); }
+            step.velocityOverride = Vector3.zero;
+            step.directMovementVector = carry + move + hold;
+            step.targetRotation = Quaternion.LookRotation(-FlatNormal(climb.normal, step), Vector3.up);
+            step.state |= CharacterState.WallClimbing | CharacterState.Moving;
+            if (t1 >= 1f)
+            {
+                climb.phase = WallClimbState.Phase.Catching;
+                climb.stepElapsed = 0f;
+                climb.stepDuration = wallClimbCatchDuration * motor.DurationScale;
+            }
+            ShowLeap(motor, climb, t1);
+            return true;
+        }
+
+        /// <summary>Publishes the leap's look (see AbilityValueNames): its progress (leaping, else 0), the catch's, its way.</summary>
+        private static void ShowLeap(MMotionMotor motor, WallClimbState climb, float leapProgress = -1f)
+        {
+            bool leaping = climb.IsLeaping || leapProgress >= 0f;
+            motor.AbilityValues.Set(LeapValue, leaping ? Mathf.Clamp01(leapProgress >= 0f ? leapProgress : climb.StepProgress) : 0f);
+            motor.AbilityValues.Set(CatchValue, climb.IsCatching && !leaping ? climb.StepProgress : 0f);
+            motor.AbilityValues.Set(LeapXValue, climb.leap.x);
+            motor.AbilityValues.Set(LeapYValue, climb.leap.y);
         }
 
         /// <summary>
@@ -423,6 +553,7 @@ namespace MeridianMotion.Characters
             climb.ladder = null;
             climb.hasLocalFeet = false;
             climb.closingIn = 0f;
+            ShowLeap(motor, climb: motor.wallClimb);  // No leap or catch under way: its look shows none.
         }
     }
 
@@ -436,7 +567,7 @@ namespace MeridianMotion.Characters
         /// Holding on and climbing; or, at the bottom, stepping onto the surface from the ground or back off it onto the
         /// ground, held still while it's done.
         /// </summary>
-        public enum Phase { Climbing, Entering, Exiting }
+        public enum Phase { Climbing, Entering, Exiting, Leaping, Catching }
 
         /// <summary>Whether the character is holding on to a climbable surface (in any phase).</summary>
         public bool IsClimbing;
@@ -477,6 +608,12 @@ namespace MeridianMotion.Characters
         public bool IsEntering => IsClimbing && phase == Phase.Entering;
         /// <summary>Whether the character is stepping off the surface onto the ground.</summary>
         public bool IsExiting => IsClimbing && phase == Phase.Exiting;
+        /// <summary>Whether it's leaping along the surface (Jump with the move input).</summary>
+        public bool IsLeaping => IsClimbing && phase == Phase.Leaping;
+        /// <summary>Whether it's catching hold at the end of a leap, held still.</summary>
+        public bool IsCatching => IsClimbing && phase == Phase.Catching;
+        /// <summary>The way it's leaping (or last leapt) over the surface: x along its right, y along its up (unit length).</summary>
+        public Vector2 leap;
         /// <summary>
         /// How far through stepping onto the surface or off it the character is, or was on its last step: 0 at its start,
         /// 1 at its end, and held at 1 once it's done, until the next begins (0 if it took hold in mid-air, without a

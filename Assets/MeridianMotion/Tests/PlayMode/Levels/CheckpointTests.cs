@@ -11,7 +11,8 @@ namespace MeridianMotion.Tests.Levels
     /// <summary>
     /// Tests of checkpoints, hazards and crates that reset (Checkpoint, HazardVolume, ResetOnRespawn), with the character
     /// walking through them: the checkpoint reached last is the one respawned at (going back through an earlier one makes
-    /// it the one again), a hazard before any checkpoint respawns at the start, a crate that falls into a hazard or whose
+    /// it the one again), a respawn says as it begins where the character was and what asked for it (the hazard, or nothing),
+    /// a hazard before any checkpoint respawns at the start, a crate that falls into a hazard or whose
     /// checkpoint a respawn goes to goes back where it started (and one elsewhere stays put), the respawn point is kept
     /// with the character's saved state, and a character with no model is respawned all the same.
     /// </summary>
@@ -86,6 +87,32 @@ namespace MeridianMotion.Tests.Levels
             Assert.That(Vector3.Distance(rig.Position, second.Feet), Is.LessThan(0.3f), $"The character should be at the checkpoint (it's at {rig.Position}).");
             Assert.That(Quaternion.Angle(rig.Body.rotation, second.Facing), Is.LessThan(1f), "It should face the checkpoint's way.");
             Assert.That(Presence.respawns, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator ARespawn_SaysAsItBegins_WhereTheCharacterWas_AndWhatAskedForIt()
+        {
+            yield return SetUpCourse(-4f);
+            Checkpoint start = Checkpoint.Start;
+            HazardVolume hazard = rig.Hazard(new Vector3(0f, 1f, 6f), new Vector3(6f, 3f, 2f));
+            var heard = new List<(Vector3 feet, Checkpoint point, LevelVolume cause)>();
+            void Respawning(IRespawnable who, Checkpoint point, LevelVolume cause) => heard.Add((who.Feet, point, cause));
+            LevelPresence.Respawning += Respawning;
+            try
+            {
+                yield return WalkUntilRespawned();
+                Assert.That(heard.Count, Is.EqualTo(1), "Walking into the hazard should raise Respawning once.");
+                Assert.That(heard[0].cause, Is.SameAs(hazard), "The hazard should be what asked for it.");
+                Assert.That(heard[0].point, Is.SameAs(start), "It should name the checkpoint the respawn goes to.");
+                Assert.That(hazard.Contains(heard[0].feet), Is.True, $"The feet should still be in the hazard as it begins (they're at {heard[0].feet}).");
+                Assert.That(Presence.RespawnAtCheckpoint(rig.Movement), Is.True);
+                Assert.That(heard.Count, Is.EqualTo(2));
+                Assert.That(heard[1].cause, Is.Null, "A respawn called for directly has no volume that asked.");
+            }
+            finally
+            {
+                LevelPresence.Respawning -= Respawning;
+            }
         }
 
         [UnityTest]

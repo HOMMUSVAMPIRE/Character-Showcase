@@ -82,6 +82,11 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
             presenter.PromptPrefab = prompt;
             if (context.inputReader != null && context.inputReader.playerInput != null) { presenter.Actions = context.inputReader.playerInput.actions; }
             keys.Setup = setup;
+            LessonGhost ghost = Need<LessonGhost>(obj, context.withUndo);
+            ghost.Passes = AssetDatabase.LoadAssetAtPath<TutorialGhostCatalog>(TutorialRingAssets.GhostCatalogPath) ?? TutorialRingAssets.ListGhosts();
+            ghost.GhostMaterial = AssetDatabase.LoadAssetAtPath<Material>(TutorialRingAssets.GhostMaterialPath) ?? TutorialRingAssets.MakeGhostMaterial();
+            ghost.Spawner = context.spawner;
+            EditorUtility.SetDirty(ghost);
             EditorUtility.SetDirty(setup);
             EditorUtility.SetDirty(presenter);
             EditorUtility.SetDirty(keys);
@@ -94,7 +99,7 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
                 if (!Connected(spawner, setup)) { UnityEventTools.AddPersistentListener(spawner.OnCharacterSpawned, setup.CharacterSpawned); }
                 EditorUtility.SetDirty(spawner);
             }
-            context.notes.Add("Added the Tutorial Ring's game (its lessons and prompts, the session log, the development keys) and its character's tuning (one jump).");
+            context.notes.Add("Added the Tutorial Ring's game (its lessons and prompts, the session log, the lessons' ghosts, the development keys) and its character's tuning (one jump).");
         }
 
         private static bool Connected(CharacterSpawner spawner, TutorialRingSetup setup)

@@ -115,7 +115,7 @@ MonoBehaviour:
         wallClimbJumpAwaySpeed: 7
         wallClimbJumpUpSpeed: 8
         wallClimbRegrabDelay: 0.4
-        wallClimbEnterDuration: 0.7
+        wallClimbEnterDuration: 0.4
         wallClimbExitDuration: 0.7
     - rid: 5929479653649547268
       type: {class: WallRunning, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
@@ -187,7 +187,7 @@ MonoBehaviour:
           m_RotationOrder: 4
         rollCooldown: 0.2
         rollInputBuffer: 0.15
-        landingRollMinFall: 2
+        landingRollMinFall: 0
         landingRollMinSpeed: 2
     - rid: 5929479654000558081
       type: {class: Crouching, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}

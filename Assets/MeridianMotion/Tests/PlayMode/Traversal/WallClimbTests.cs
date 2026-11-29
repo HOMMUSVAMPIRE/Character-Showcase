@@ -483,5 +483,67 @@ namespace MeridianMotion.Tests.Traversal
             Assert.That(Climbing, Is.True, "Test setup: the character should have taken hold.");
             Assert.That(entered, Is.False, "Taking hold in mid-air shouldn't play stepping onto the wall.");
         }
+
+        private float LeapDistance => rig.MovementSetting<float>("wallClimbLeapDistance") * rig.Movement.HeightScale;
+        private float LeapTime => (rig.MovementSetting<float>("wallClimbLeapDuration") + rig.MovementSetting<float>("wallClimbCatchDuration")) * rig.Movement.DurationScale;
+
+        /// <summary>
+        /// Jump with the move input up leaps up the wall its leap distance and catches hold again, still climbing, rather
+        /// than jumping off (the user's tweak).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator JumpingWithInputUp_LeapsUpTheWall_AndCatchesHold()
+        {
+            yield return SetUpWall();
+            yield return TakeHold();
+            yield return rig.Run(0.5f, _ => Up);
+            rig.ClearEvents();
+            float startY = rig.Position.y;
+            bool caught = false;
+            yield return rig.Run(LeapTime + 0.1f, step => step == 0 ? CharacterTestRig.Jump(Vector3.forward) : CharacterTestRig.Idle(),
+                _ => caught |= rig.Movement.wallClimb.IsCatching);
+            Assert.That(Climbing, Is.True, "After a leap the character should still be climbing.");
+            Assert.That(caught, Is.True, "The leap should end in a catch.");
+            Assert.That(rig.EventsRaised, Has.No.Member(MovementEvents.WallJumped), "With the move input, Jump should leap, not jump off.");
+            Assert.That(rig.Position.y - startY, Is.EqualTo(LeapDistance).Within(0.1f * LeapDistance), "It should leap its leap distance up.");
+        }
+
+        /// <summary>A leap sideways goes along the wall the way the input points, keeping its height.</summary>
+        [UnityTest]
+        public IEnumerator JumpingWithInputSideways_LeapsAlongTheWall()
+        {
+            yield return SetUpWall();
+            yield return TakeHold();
+            yield return rig.Run(0.5f, _ => Up);
+            Vector3 start = rig.Position;
+            yield return rig.Run(LeapTime + 0.1f, step => step == 0 ? CharacterTestRig.Jump(Vector3.right) : CharacterTestRig.Idle());
+            Assert.That(Climbing, Is.True);
+            Assert.That(rig.Position.x - start.x, Is.EqualTo(LeapDistance).Within(0.1f * LeapDistance), "It should leap its distance to the right.");
+            Assert.That(rig.Position.y, Is.EqualTo(start.y).Within(0.05f), "A sideways leap shouldn't rise or fall.");
+        }
+
+        /// <summary>A leap toward the climbable area's edge stops at it, still holding on.</summary>
+        [UnityTest]
+        public IEnumerator ALeap_StopsAtTheEdgeOfTheClimbableArea()
+        {
+            yield return SetUpPanel();
+            yield return rig.Run(0.5f, _ => Up);
+            yield return rig.Run(LeapTime + 0.1f, step => step == 0 ? CharacterTestRig.Jump(Vector3.right) : CharacterTestRig.Idle());
+            Assert.That(Climbing, Is.True, "Leaping at the panel's edge, it should catch hold there.");
+            Assert.That(rig.Position.x, Is.LessThan(1f + rig.SideExtent), "It should stop at the panel's edge, not leap on along the plain wall.");
+        }
+
+        /// <summary>With Wall Climb Leap Distance 0, Jump with the input jumps off, as before.</summary>
+        [UnityTest]
+        public IEnumerator WithLeapingOff_JumpWithTheInputJumpsOff()
+        {
+            yield return SetUpWall();
+            yield return TakeHold();
+            yield return rig.Run(0.5f, _ => Up);
+            rig.SetMovementSetting("wallClimbLeapDistance", 0f);
+            rig.ClearEvents();
+            yield return rig.Run(0.3f, step => step == 0 ? CharacterTestRig.Jump(Vector3.forward) : CharacterTestRig.Idle());
+            Assert.That(rig.EventsRaised, Has.Member(MovementEvents.WallJumped), "With leaping off, Jump should jump off the wall.");
+        }
     }
 }

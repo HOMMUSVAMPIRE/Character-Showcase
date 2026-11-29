@@ -185,21 +185,27 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>
-        /// Spawns a new character at the given spawn point, for the owner given (the local player unless said), and
-        /// returns it. Returns null, with an error, if there's no prefab or the index is out of range. Only the local
-        /// player's is handed to the camera (onCameraTargetSpawned).
+        /// Spawns a character as SpawnAt does (at the spawn point, with the spawner's movement mode, tuning preset and model),
+        /// but unannounced: it raises neither CharacterSpawned nor On Character Spawned, isn't the spawner's Character, and
+        /// isn't handed to the camera. For a character that's only for show (a tutorial's ghost), which whatever listens for
+        /// spawned characters (a course timer taking its racer, the audio taking its player) mustn't take for the player's.
         /// </summary>
-        public GameObject SpawnAt(int index, ControlledBy owner = ControlledBy.LocalPlayer)
+        public GameObject SpawnUnannounced(int index, ControlledBy owner = ControlledBy.Npc) => Make(index, owner, out _);
+
+        // A character made at a spawn point, with the spawner's overrides on (null, with an error, if it can't be).
+        private GameObject Make(int index, ControlledBy owner, out CharacterModelSlot host)
         {
             if (characterPrefab == null)
             {
                 Debug.LogError($"[{nameof(CharacterSpawner)}] '{name}' has no character prefab, so no character was spawned.", this);
+                host = null;
                 return null;
             }
             if (spawnPoints == null || index < 0 || index >= spawnPoints.Count)
             {
                 Debug.LogError($"[{nameof(CharacterSpawner)}] '{name}' has no spawn point {index} (it has " +
                                $"{spawnPoints?.Count ?? 0}), so no character was spawned.", this);
+                host = null;
                 return null;
             }
 
@@ -216,8 +222,20 @@ namespace MeridianMotion.Characters
                 if (tuningPreset != null) { GiveOwnTunedMode(character, movement); }
             }
             if (character.TryGetComponent(out MMotionCharacter controller)) { controller.ControlledBy = owner; }
-            character.TryGetComponent(out CharacterModelSlot host);
+            character.TryGetComponent(out host);
             if (modelSource != null && host != null) { host.SetModelSourceBeforeStart(modelSource); }
+            return character;
+        }
+
+        /// <summary>
+        /// Spawns a new character at the given spawn point, for the owner given (the local player unless said), and
+        /// returns it. Returns null, with an error, if there's no prefab or the index is out of range. Only the local
+        /// player's is handed to the camera (onCameraTargetSpawned).
+        /// </summary>
+        public GameObject SpawnAt(int index, ControlledBy owner = ControlledBy.LocalPlayer)
+        {
+            GameObject character = Make(index, owner, out CharacterModelSlot host);
+            if (character == null) { return null; }
             Character = character;
             if (owner == ControlledBy.LocalPlayer) { PlayerCharacter = character; }
             LastSpawnIndex = index;

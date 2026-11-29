@@ -168,6 +168,12 @@ def _shapes(piece, f, state):
         return [(layer, "poly", _rect(g("x0"), g("x1"), g("z0"), g("z1")), g("y0"), g("y1"), {"label": label})]
     if name == "Platform":
         return [("solid", "poly", _rect(g("x0"), g("x1"), g("z0"), g("z1")), g("y0"), g("top"), {"label": label})]
+    if name == "ConveyorBelt":
+        x0, x1, z0, z1, top, speed = g("x0"), g("x1"), g("z0"), g("z1"), g("top"), g("speed")
+        mid, way = (x0 + x1) / 2, 1 if speed >= 0 else -1
+        a, b = (mid, (z0 + z1) / 2 - way * abs(z1 - z0) / 4), (mid, (z0 + z1) / 2 + way * abs(z1 - z0) / 4)
+        return [("solid", "poly", _rect(x0, x1, z0, z1), top - g("thickness", 0.5), top,
+                 {"label": f"Conveyor Belt ({g('label')}, {_n(speed)} m/s)", "arrow": (a, b)})]
     if name in ("BoxXZ", "Trim"):
         return [("solid" if name == "BoxXZ" else "structure", "poly", _oriented(g("centre"), g("size"), g("yaw", 0)), g("y0"), g("y1"), {"label": label})]
     if name == "Box":

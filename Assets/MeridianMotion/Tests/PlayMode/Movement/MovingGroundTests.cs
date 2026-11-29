@@ -1,4 +1,5 @@
 using System.Collections;
+using MeridianMotion.Levels;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -184,6 +185,62 @@ namespace MeridianMotion.Tests.Movement
             Assert.That(travelled, Is.GreaterThan(0.6f * platformSpeed * airTime),
                 "Character stopped dead on leaving the platform instead of keeping its velocity.");
             Assert.That(travelled, Is.LessThan(1.4f * platformSpeed * airTime), "Character gained far more speed than the platform had.");
+        }
+
+        /// <summary>
+        /// A conveyor belt carries a character standing still on it at its speed, though it never moves (the lessons
+        /// shortcut's belts: playtests, a shuttle kept players waiting).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator StandingOnAConveyorBelt_CarriesTheCharacterAtItsSpeed()
+        {
+            const float speed = 4f;
+            rig.ConveyorBelt(Vector3.zero, new Vector3(4f, 0.3f, 60f), speed);
+            rig.SpawnCharacter(new Vector3(0f, 0.05f, -20f));
+            yield return rig.Run(0.3f, _ => CharacterTestRig.Idle());
+            Assert.That(rig.Grounded, Is.True, "Test setup: the character should be standing on the belt.");
+            float startZ = rig.Position.z;
+            const float seconds = 1f;
+            yield return rig.Run(seconds, _ => CharacterTestRig.Idle());
+            Assert.That(rig.Grounded, Is.True, "It should stay on the belt.");
+            Assert.That(rig.Position.z - startZ, Is.EqualTo(speed * seconds).Within(0.05f * speed * seconds), "The belt should carry it at its speed.");
+            Assert.That(Mathf.Abs(rig.Position.x), Is.LessThan(0.05f), "Only along the belt's way.");
+        }
+
+        /// <summary>Walking against a belt slower than a walk still makes way, at the walk less the belt.</summary>
+        [UnityTest]
+        public IEnumerator WalkingAgainstAConveyorBelt_MakesWayAtTheWalkLessTheBelt()
+        {
+            ConveyorBelt belt = rig.ConveyorBelt(Vector3.zero, new Vector3(4f, 0.3f, 60f), 0f);
+            rig.SpawnCharacter(new Vector3(0f, 0.05f, 20f));
+            float speed = belt.Speed = rig.WalkSpeed * 0.4f;  // Read once the character is there.
+            yield return rig.Run(0.3f, _ => CharacterTestRig.Idle());
+            yield return rig.Run(1f, _ => CharacterTestRig.Move(Vector3.back));  // Up to walking speed.
+            float startZ = rig.Position.z;
+            const float seconds = 1f;
+            yield return rig.Run(seconds, _ => CharacterTestRig.Move(Vector3.back));
+            float made = startZ - rig.Position.z;
+            Assert.That(made, Is.EqualTo((rig.WalkSpeed - speed) * seconds).Within(0.1f * rig.WalkSpeed * seconds),
+                "Walking against the belt should make way at the walk less the belt's speed.");
+        }
+
+        /// <summary>Jumping off a belt keeps its speed, as jumping off a moving platform keeps the platform's.</summary>
+        [UnityTest]
+        public IEnumerator JumpingOffAConveyorBelt_KeepsItsSpeed()
+        {
+            const float speed = 5f;
+            rig.ConveyorBelt(Vector3.zero, new Vector3(4f, 0.3f, 60f), speed);
+            rig.SpawnCharacter(new Vector3(0f, 0.05f, -20f));
+            yield return rig.Run(0.4f, _ => CharacterTestRig.Idle());
+            Assert.That(rig.Grounded, Is.True);
+            float startZ = rig.Position.z;
+            int holdSteps = CharacterTestRig.StepsFor(0.15f);
+            const float airTime = 0.3f;
+            yield return rig.Run(airTime, step => step < holdSteps ? CharacterTestRig.Jump() : CharacterTestRig.Idle());
+            Assert.That(rig.Grounded, Is.False, "Test setup: the character should still be in the air.");
+            float travelled = rig.Position.z - startZ;
+            Assert.That(travelled, Is.GreaterThan(0.6f * speed * airTime), "Leaving the belt, it should keep the belt's speed.");
+            Assert.That(travelled, Is.LessThan(1.4f * speed * airTime), "And no more.");
         }
     }
 }

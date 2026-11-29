@@ -106,6 +106,31 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
         }
 
         [Test]
+        public void ALessonClearedBySeveralEvents_IsDoneByAnyOfThem()
+        {
+            // Playtests: a tester slid through the crouch tunnel, and the crouch lesson (CrouchStarted only) stayed undone.
+            catalog.Lessons.Add(new TutorialLesson { id = "tunnel", prompt = "Crouch through.", clearsOn = "CrouchStarted|SlideStarted" });
+            tracker.Enter("tunnel");
+            tracker.Heard(MovementEvents.Jumped, CharacterState.None);
+            Assert.That(completed, Is.Empty, "An event not listed shouldn't do it.");
+            tracker.Heard(MovementEvents.SlideStarted, CharacterState.None);
+            Assert.That(completed, Is.EqualTo(new[] { "tunnel" }), "Either of its events should do it.");
+        }
+
+        [Test]
+        public void ALessonClearedOnLeavingAhead_IsDoneOnlyByLeavingThroughItsFarEnd()
+        {
+            // Playtests: two testers of three jumped the vault wall, and the vault lesson stayed undone.
+            catalog.Lessons.Add(new TutorialLesson { id = "wall", prompt = "Vault it.", clearsOn = "VaultStarted", clearsOnLeavingAhead = true });
+            tracker.Enter("wall");
+            tracker.Leave("wall", leftAhead: false);
+            Assert.That(completed, Is.Empty, "Going back out shouldn't do it.");
+            tracker.Enter("wall");
+            tracker.Leave("wall", leftAhead: true);
+            Assert.That(completed, Is.EqualTo(new[] { "wall" }), "Crossing it, however it was crossed, should do it.");
+        }
+
+        [Test]
         public void AnEventThatCountsInAState_NeedsIt()
         {
             tracker.Enter("sprint");

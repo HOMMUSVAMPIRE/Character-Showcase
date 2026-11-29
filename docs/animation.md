@@ -178,6 +178,8 @@ The IK that places limbs for the character derives from `AbilityIK`, which solve
 | Component | What it places | Described in |
 | --- | --- | --- |
 | HumanoidFootPlacementIK | the feet on the ground | [Foot placement](#foot-placement) |
+| ClimbLeapIK | the hands reaching ahead through a leap along a climbable surface or a ladder, and the body's sag as it catches hold (from WallClimbing's ability values) | [Wall Climbing](traversal.md#wall-climbing) |
+| HardLandingIK | the body on a hard landing: dropped into a squat (the feet planted, so the knees bend) and leaned along the way it was moving, springing back upright over its Recover Time; from Min Impact Speed to Full Impact Speed of fall, the lean scaled by the speed across the ground up to Full Lean Speed. The model's only: the movement lands as always | [Crouching, Sliding and Rolling](abilities.md#crouching-sliding-and-rolling) |
 | LedgeHandIK | the hands on a ledge hung from, and the planted hand on what's vaulted | [Ledges](abilities.md#ledges), [Vaulting](abilities.md#vaulting) |
 | WallContactIK | the hands on a wall slid down, the body against a wall climbed, the feet on a wall run along | [Wall Sliding](abilities.md#wall-sliding), [Climbing animations](traversal.md#climbing-animations), [Wall-Running](abilities.md#wall-running) |
 | LadderIK | the hands and feet on a ladder's rungs | [Ladders](traversal.md#ladders) |

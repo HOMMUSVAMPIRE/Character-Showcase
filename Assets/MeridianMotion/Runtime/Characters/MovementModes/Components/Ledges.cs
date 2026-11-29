@@ -37,6 +37,22 @@ namespace MeridianMotion.Characters
         [Tooltip("Seconds after letting go of a ledge before one can be grabbed again, so dropping doesn't catch the same ledge")]
         [SerializeField] private float ledgeRegrabDelay = 0.4f;
 
+        [Header("Climbing on input")]
+        [Tooltip("Whether a ledge grabbed (or hung from) with the move input toward its wall is climbed at once, without " +
+                 "waiting for Jump. With no input, or input away, the character hangs as before")]
+        [SerializeField] private bool ledgeClimbOnInput = true;
+        [Tooltip("How far (degrees) from straight at the wall the move input can point and still climb at once")]
+        [Range(0f, 90f)] [SerializeField] private float ledgeClimbInputAngle = 50f;
+        [Tooltip("Seconds a climb started by the move input takes, at the character's authored size: quicker than a climb " +
+                 "from hanging (Ledge Climb Duration), as the character goes straight over")]
+        [Min(0.05f)] [SerializeField] private float ledgeQuickClimbDuration = 0.4f;
+        [Tooltip("The share of the character's speed into the grab it carries on over the top, climbing on input soon " +
+                 "enough after grabbing (Ledge Quick Climb Window): 0 stops it dead on top, as a climb from hanging does")]
+        [Range(0f, 1f)] [SerializeField] private float ledgeClimbSpeedKept = 0.6f;
+        [Tooltip("How soon (s) after grabbing a climb on input still keeps the speed into the grab (Ledge Climb Speed Kept); " +
+                 "later, it's a climb from hanging and keeps none")]
+        [Min(0f)] [SerializeField] private float ledgeQuickClimbWindow = 0.25f;
+
         // The share of a climb spent rising to the ledge's height, before moving forward onto it.
         private const float ClimbRiseShare = 0.6f;
 
@@ -112,6 +128,12 @@ namespace MeridianMotion.Characters
                     motor.jump.press.Use();
                     TryStartClimb(step, motor, ledgePosition, ledgeRotation);
                 }
+                else if (ledgeClimbOnInput && ledge.grabTick != motor.StepIndex && TowardTheWall(InputDirection(step, inputs), wallNormal))
+                {
+                    // Steering into the wall climbs straight over, from the step after the grab (the hands catch first),
+                    // keeping some of its speed if it's soon after grabbing (playtests: a hang for a second lost it all).
+                    TryStartClimb(step, motor, ledgePosition, ledgeRotation, quick: true);
+                }
             }
 
             if (ledge.IsClimbing) { return Climb(step, motor, ledgePosition, ledgeRotation); }
@@ -149,8 +171,17 @@ namespace MeridianMotion.Characters
             Vector3 hang = HangPosition(motor, wallNormal, edge);
             if (!motor.CanFitAt(hang)) { return false; }
             HoldLedge(motor, top, wallNormal, edge, hang);
+            ledge.grabTick = motor.StepIndex;
+            ledge.grabSpeed = Flat(step.initialVelocity).magnitude;
             Mode.InterruptOthers(step, motor, this); // A slide down the wall, the only other thing it can be doing.
             return true;
+        }
+
+        /// <summary>Whether the move input points at the wall (its normal toward the character), within Ledge Climb Input Angle.</summary>
+        private bool TowardTheWall(Vector3 input, Vector3 wallNormal)
+        {
+            if (input.sqrMagnitude < 0.25f) { return false; }  // Under half the stick: no climb.
+            return Vector3.Angle(input, -wallNormal) <= ledgeClimbInputAngle;
         }
 
         /// <summary>Where the character's feet hang from a ledge with the given edge and wall normal below it.</summary>
@@ -180,6 +211,10 @@ namespace MeridianMotion.Characters
             ledge.localEdge = toLedgeSpace * (edge - ledgePosition);
             ledge.localWallNormal = toLedgeSpace * wallNormal;
             ledge.phase = LedgeState.Phase.Hanging;
+            // Taken now, with no speed into it (TryGrabLedge sets the speed, for a grab out of the air), so a hang this
+            // falls back to (from a climb over a top) reads its own grab, not the last one.
+            ledge.grabTick = motor.StepIndex;
+            ledge.grabSpeed = 0f;
             // Holding onto a ledge counts as touching the ground: the character's jumps and air dashes come back.
             GiveBackAirMoves(motor);
             // Hanging is done standing up: a character crouched in the air (walked off an edge crouched) stands to grab.
@@ -269,7 +304,7 @@ namespace MeridianMotion.Characters
         /// Starts climbing up onto the ledge, if there's room on top to stand, or else to crouch (the climb then ends
         /// crouched). Without room for either, the character keeps hanging.
         /// </summary>
-        private void TryStartClimb(MovementStep step, MMotionMotor motor, Vector3 ledgePosition, Quaternion ledgeRotation)
+        private void TryStartClimb(MovementStep step, MMotionMotor motor, Vector3 ledgePosition, Quaternion ledgeRotation, bool quick = false)
         {
             LedgeState ledge = motor.ledge;
             Vector3 target = ledgePosition + ledgeRotation * ledge.localClimbTarget;
@@ -285,7 +320,9 @@ namespace MeridianMotion.Characters
 
             ledge.phase = LedgeState.Phase.Climbing;
             ledge.climbElapsed = 0f;
-            ledge.climbDuration = Mathf.Max(ledgeClimbDuration * motor.DurationScale, 1e-4f);
+            ledge.climbDuration = Mathf.Max((quick ? ledgeQuickClimbDuration : ledgeClimbDuration) * motor.DurationScale, 1e-4f);
+            // A quick climb soon after grabbing carries on over the top at a share of the speed into the grab.
+            ledge.keepSpeed = quick && motor.SecondsSince(ledge.grabTick) <= ledgeQuickClimbWindow ? ledge.grabSpeed * ledgeClimbSpeedKept : 0f;
             // The climb starts from wherever the character is (it may not have settled into its hanging position yet).
             ledge.localHangPosition = Quaternion.Inverse(ledgeRotation) * (step.initialPosition - ledgePosition);
             if (ledge.climbToCrouch)
@@ -342,11 +379,18 @@ namespace MeridianMotion.Characters
             step.state |= CharacterState.LedgeClimbing;
             if (t >= 1f)
             {
-                // On top: the character stands (or crouches) there from the next step, with no momentum left over.
+                // On top: the character stands (or crouches) there from the next step, with no momentum left over, but for
+                // a quick climb's kept speed, carried on over the top the way it was climbing (away from the wall).
                 ledge.phase = LedgeState.Phase.None;
                 ledge.ledge = null;
                 step.velocityOverride = Vector3.zero;
                 step.directMovementVector = point - step.initialPosition;
+                if (ledge.keepSpeed > 0f)
+                {
+                    Vector3 over = NormalizedOr(Flat(-(ledgeRotation * ledge.localWallNormal)), Facing(step));
+                    step.velocityOverride = over * ledge.keepSpeed;
+                    ledge.keepSpeed = 0f;
+                }
             }
             return true;
         }
@@ -395,6 +439,12 @@ namespace MeridianMotion.Characters
         public bool climbToCrouch;
         /// <summary>Seconds until a ledge can be grabbed again after letting go of one.</summary>
         public float regrabCooldown;
+        /// <summary>The step (MMotionMotor.StepIndex) the ledge was grabbed in (NeverTick if never).</summary>
+        public long grabTick = MMotionMotor.NeverTick;
+        /// <summary>How fast (m/s) the character was moving across the ground's plane as it grabbed.</summary>
+        public float grabSpeed;
+        /// <summary>The speed (m/s) a quick climb carries on over the top once it's up (0: none).</summary>
+        public float keepSpeed;
 
         /// <summary>Whether the character is hanging from or climbing a ledge.</summary>
         public bool IsActive => phase != Phase.None;

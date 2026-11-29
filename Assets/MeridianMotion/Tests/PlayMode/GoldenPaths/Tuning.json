@@ -14,7 +14,7 @@
         },
         {
             "type": "MeridianMotion.Characters.Ledges",
-            "settings": "{\"enabled\":true,\"ledgeClimbDuration\":0.699999988079071,\"ledgeGrabMinHeight\":0.699999988079071,\"ledgeGrabMaxHeight\":1.2999999523162842,\"ledgeHangHeight\":1.100000023841858,\"ledgeGrabReach\":0.30000001192092896,\"ledgeMaxGrabRiseSpeed\":2.0,\"ledgeMaxGrabAngle\":50.0,\"ledgeSnapSpeed\":12.0,\"ledgeClimbInset\":0.10000000149011612,\"ledgeRegrabDelay\":0.4000000059604645}"
+            "settings": "{\"enabled\":true,\"ledgeClimbDuration\":0.699999988079071,\"ledgeGrabMinHeight\":0.699999988079071,\"ledgeGrabMaxHeight\":1.2999999523162842,\"ledgeHangHeight\":1.100000023841858,\"ledgeGrabReach\":0.30000001192092896,\"ledgeMaxGrabRiseSpeed\":2.0,\"ledgeMaxGrabAngle\":50.0,\"ledgeSnapSpeed\":12.0,\"ledgeClimbInset\":0.10000000149011612,\"ledgeRegrabDelay\":0.4000000059604645,\"ledgeClimbOnInput\":false,\"ledgeClimbInputAngle\":50.0,\"ledgeQuickClimbDuration\":0.4000000059604645,\"ledgeClimbSpeedKept\":0.0,\"ledgeQuickClimbWindow\":0.25}"
         },
         {
             "type": "MeridianMotion.Characters.Vaulting",
@@ -26,7 +26,7 @@
         },
         {
             "type": "MeridianMotion.Characters.WallClimbing",
-            "settings": "{\"enabled\":true,\"wallClimbSpeed\":2.5,\"wallClimbStartMaxAngle\":80.0,\"wallClimbStartReach\":0.10000000149011612,\"wallClimbMinApproachSpeed\":1.0,\"wallClimbGripHeight\":0.6000000238418579,\"wallClimbMaxLeanBack\":30.0,\"wallClimbMaxOverhang\":30.0,\"wallClimbSnapSpeed\":3.0,\"wallClimbJumpAwaySpeed\":7.0,\"wallClimbJumpUpSpeed\":8.0,\"wallClimbRegrabDelay\":0.4000000059604645,\"wallClimbEnterDuration\":0.699999988079071,\"wallClimbExitDuration\":0.699999988079071}"
+            "settings": "{\"enabled\":true,\"wallClimbSpeed\":2.5,\"wallClimbStartMaxAngle\":80.0,\"wallClimbStartReach\":0.10000000149011612,\"wallClimbMinApproachSpeed\":1.0,\"wallClimbGripHeight\":0.6000000238418579,\"wallClimbMaxLeanBack\":30.0,\"wallClimbMaxOverhang\":30.0,\"wallClimbSnapSpeed\":3.0,\"wallClimbJumpAwaySpeed\":7.0,\"wallClimbJumpUpSpeed\":8.0,\"wallClimbRegrabDelay\":0.4000000059604645,\"wallClimbEnterDuration\":0.699999988079071,\"wallClimbExitDuration\":0.699999988079071,\"wallClimbLeapDistance\":0.0,\"wallClimbLeapDuration\":0.30000001192092898,\"wallClimbCatchDuration\":0.15000000596046449}"
         },
         {
             "type": "MeridianMotion.Characters.Swimming",

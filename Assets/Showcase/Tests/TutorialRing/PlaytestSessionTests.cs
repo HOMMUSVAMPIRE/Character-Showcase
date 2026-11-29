@@ -16,7 +16,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
     /// <summary>
     /// Tests of the playtest session log (PlaytestSessionLog), on the rig's character: a lesson entered and done is logged
     /// with when and how long; respawns are counted toward the lesson last in, and not once the player's been on the
-    /// course; a course run is logged with its time,
+    /// course; each respawn is logged with when, where (in its section's frame too) and what did it; a course run is logged with its time,
     /// splits and respawns; the results are written beside the replay, saying what the player played with (the scheme they
     /// started on, each scheme's time, the devices, the rebound buttons and Sprint's mode per scheme); ending twice writes
     /// once; and the dev keys' Reset Controls puts every control back.
@@ -207,6 +207,38 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             yield return rig.Run(2, _ => CharacterTestRig.Idle());
             Assert.That(log.Results.respawns, Is.EqualTo(2));
             Assert.That(log.Results.lessons[0].respawns, Is.EqualTo(2), "Respawns count toward the lesson the player was last in.");
+        }
+
+        [UnityTest]
+        public IEnumerator ARespawn_IsLoggedWithWhereItHappened_AndWhatDidIt()
+        {
+            yield return SetUpSession();
+            // A section (a lesson's or a stretch's object, as the Tutorial Ring's are) with its checkpoint, and a pit past it.
+            var section = rig.Track(new GameObject("Stretch 9"));
+            section.transform.SetPositionAndRotation(new Vector3(0f, 0f, 2f), Quaternion.identity);
+            Checkpoint point = rig.Checkpoint("S9-start", new Vector3(0f, 0f, 3f), new Vector3(4f, 3f, 2f));
+            point.transform.SetParent(section.transform, true);
+            HazardVolume pit = rig.Hazard(new Vector3(0f, 1f, 8f), new Vector3(6f, 3f, 2f));
+            pit.gameObject.name = "Hazard Volume (Pit) | size=6,3,2";
+            tracker.Enter("jump");
+            rig.LevelTick += 100;
+            yield return rig.RunUntil(() => log.Results.respawns > 0, _ => CharacterTestRig.Move(Vector3.forward), timeoutSeconds: 8f);
+            Assume.That(log.Results.respawns, Is.EqualTo(1), "Test setup: walking on should take the character into the pit.");
+            rig.Movement.levelPresence.RespawnAtCheckpoint(rig.Movement); // One nothing in the level asked for.
+
+            string path = log.Write(Path.Combine(folder, "Session.mmreplay"));
+            var read = JsonUtility.FromJson<SessionResults>(File.ReadAllText(path));
+            Assert.That(read.respawnLog.Count, Is.EqualTo(2), "Each respawn should be logged.");
+            RespawnResult fell = read.respawnLog[0];
+            Assert.That(fell.cause, Is.EqualTo("Pit"), "The hazard's label should say what did it.");
+            Assert.That(fell.checkpoint, Is.EqualTo("S9-start"));
+            Assert.That(fell.section, Is.EqualTo("Stretch 9"), "The checkpoint's object should be its section.");
+            Assert.That(pit.Contains(fell.position), Is.True, $"Where it happened should be where the feet came into the pit (logged at {fell.position}).");
+            Assert.That(Vector3.Distance(fell.local, fell.position - section.transform.position), Is.LessThan(1e-3f), "Where, in the section's own frame.");
+            Assert.That(fell.at, Is.GreaterThanOrEqualTo(100 * StepLength - 1e-4f).And.LessThanOrEqualTo(read.seconds), "When, in the session's seconds.");
+            Assert.That((fell.lesson, fell.onCourse), Is.EqualTo(("jump", false)), "What it counted toward.");
+            Assert.That(read.respawnLog[1].cause, Is.EqualTo(""), "A respawn nothing asked for has no cause.");
+            Assert.That(read.respawns, Is.EqualTo(2), "The count stays as it was.");
         }
 
         [UnityTest]

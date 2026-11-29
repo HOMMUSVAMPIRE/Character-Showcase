@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87c0f74891134742a4416bce528aca5d, type: 3}
+  m_Name: Tutorial Ghosts
+  m_EditorClassIdentifier: MeridianMotion.Showcase.TutorialRing::MeridianMotion.Showcase.TutorialRing.TutorialGhostCatalog
+  passes:
+  - {fileID: 4900000, guid: 036c45a29b80d4c298ce21b216cabe9f, type: 3}
+  - {fileID: 4900000, guid: af40148a412d54ffeabe587a2131b918, type: 3}

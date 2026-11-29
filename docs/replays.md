@@ -24,9 +24,27 @@ Nothing goes to a file until it's saved. A recording that reaches the recorder's
 - **macOS:** `~/Library/Application Support/<company>/<product>/Replays`
 - **Linux:** `~/.config/unity3d/<company>/<product>/Replays`
 
-**Results beside it.** In the Tutorial Ring, each saved replay gets a results file beside it, `[replay].results.json`: the time to each lesson and the respawns in it, the time, splits and respawns of every course run, and what the player played with: the control scheme they started on, each scheme's time, the devices, and the controls (the rebound buttons and Sprint's mode per scheme) as the session started and as it was written (its `PlaytestSessionLog`: see [The Tutorial Ring](showcase/levels.md#the-tutorial-ring)).
+**Results beside it.** In the Tutorial Ring, each saved replay gets a results file beside it, `[replay].results.json`: the time to each lesson and the respawns in it, the time, splits and respawns of every course run, each respawn (when, where the player was, what did it: the hazard, by its label, and the checkpoint it went to), and what the player played with: the control scheme they started on, each scheme's time, the devices, and the controls (the rebound buttons and Sprint's mode per scheme) as the session started and as it was written (its `PlaytestSessionLog`: see [The Tutorial Ring](showcase/levels.md#the-tutorial-ring)).
 
 **Playtests save themselves.** In a build, quitting from the pause menu saves the run first if nothing's been saved this session, and so does Load Replay. (`ReplayMenu`'s Save On Quit: In Builds by default, or Always, or Never.) A tester who plays and quits leaves a replay; ask them to send the Replays folder. Closing the window some other way (Alt+F4, the dock) doesn't save.
+
+## Analysing playtests
+`Tools/Playtest/analyse_replays.py` (Python 3, nothing to install) reads a folder of replays, with the results files beside them, and says how each session went:
+
+```
+python3 Tools/Playtest/analyse_replays.py                        # the Replays folder above, for this project
+python3 Tools/Playtest/analyse_replays.py <folder or replay> ...  # a tester's
+python3 Tools/Playtest/analyse_replays.py --json > sessions.json # the same, as data
+```
+
+It finds the default folder from the project's company and product names (ProjectSettings), for the platform it runs on. Per session, it reports:
+- **Input:** the control scheme the tester started on, each scheme's time, the devices, the rebound buttons and Sprint's mode, from the results file; without one, a guess from the move input (a stick gives values a keyboard can't).
+- **Sprint:** the share of the time moving with Sprint held (on, if it's toggled), its presses, the median and longest hold.
+- **Each lesson:** when it was first entered, how long until the next was (or the course started), whether it was done and how quickly, its respawns, and each button's presses in it; and the lessons never entered.
+- **Each course run:** each stretch's time (from the run's splits), its setbacks and where along the stretch they happened, and, where they cluster, the metres they cluster in. A run starts again each time its start gate's passed, so the first stretch also says how long since the tester first came into it.
+- **The shortcuts:** when each was opened (its trigger reached) and taken. **Idle stretches:** no input for `--idle` seconds or more.
+
+It reads only what hasn't changed with the movement's state: a replay's header, the position at the end of each keyframe's character state, and the input frames, so old replays read too. Where the lessons and stretches are comes from the level spec (`--spec`, the Tutorial Ring's by default: each `Placed` piece's frame, its `LessonZone`, `Checkpoint`, `TimingGate` and `ShortcutTrigger` pieces). Respawns come from the results' `respawnLog`; a results file from before it had one, or none, leaves them guessed from the keyframes (a jump back along a lesson or stretch), and the report says so. Its tests (`python3 -m unittest discover -s Tools/Playtest/tests`, as CI's hygiene job does) write small replays as the game does, so they need no Unity.
 
 ## Playing a replay
 **Load Replay** plays the newest replay saved for the scene: put a tester's file in your own Replays folder to watch it. The pause menu closes, and then:

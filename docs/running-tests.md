@@ -70,5 +70,8 @@ For comparing the animation before and after a change to how it's driven or buil
 
 `AnimatorControllerDescription.DescribeFromCommandLine` writes a controller's structure as text, to compare two builds of it (see [Animator layouts](animation.md#animator-layouts)).
 
+## The playtest analysis tool's tests
+`python3 -m unittest discover -s Tools/Playtest/tests`: small replays written as the game writes them, read back; a level's lessons, stretches and frames from a spec; each session's lessons, stretches, setbacks and their clusters, shortcuts and idle stretches, with a results file and without one; a stick told from a keyboard; and the default Replays folder per platform (see [Replays](replays.md#analysing-playtests)).
+
 ## The levelspec tool's tests
 The levelspec tool's tests run with `python3 -m unittest discover -s Tools/LevelSpec/tests`: the exported specs valid, every format converting to every other and back unchanged, XML and CSV written by hand reading as meant, mistakes reported where they are, groups' placement carried to their contents, gaps and climbs graded by the moves that cross and reach them (made-up moves, and the character's own from envelope.json, whatever it's tuned to), and schematics drawn.

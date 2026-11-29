@@ -7,7 +7,9 @@ namespace MeridianMotion.Showcase.TutorialRing
     /// The Tutorial Ring's game, in its scene (added by Set Up Scene, with the spawner's On Character Spawned connected to
     /// CharacterSpawned): the player's character, as it spawns, is given a TutorialLessonTracker (following the lessons'
     /// zones and its events) and a PlaytestSessionLog (written beside each replay the scene's ReplayRecorder saves), and
-    /// the prompt presenter shows its lessons. The character's tuning (one jump) is the spawner's Tuning Preset.
+    /// the prompt presenter shows its lessons; a TutorialGhostRecorder records its clean passes through the lessons, and the
+    /// scene's LessonGhost (on this object) shows a lesson's ghost when it keeps failing it. The character's tuning (one
+    /// jump) is the spawner's Tuning Preset.
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("Meridian Motion/Showcase/Tutorial Ring Setup")]
@@ -26,6 +28,8 @@ namespace MeridianMotion.Showcase.TutorialRing
         public TutorialLessonTracker Lessons { get; private set; }
         /// <summary>The player's character's session log (null before it spawns).</summary>
         public PlaytestSessionLog Session { get; private set; }
+        /// <summary>The player's character's lesson passes, for the lessons' ghosts (null before it spawns).</summary>
+        public TutorialGhostRecorder Passes { get; private set; }
 
         /// <summary>For the spawner's On Character Spawned: sets up the player's character (an NPC's is left alone).</summary>
         public void CharacterSpawned(Transform character)
@@ -38,6 +42,9 @@ namespace MeridianMotion.Showcase.TutorialRing
             Session = character.TryGetComponent(out PlaytestSessionLog log) ? log : character.gameObject.AddComponent<PlaytestSessionLog>();
             Session.Begin(Lessons, FindAnyObjectByType<ReplayRecorder>());
             if (presenter != null) { presenter.Show(Lessons); }
+            Passes = character.TryGetComponent(out TutorialGhostRecorder recorder) ? recorder : character.gameObject.AddComponent<TutorialGhostRecorder>();
+            if (character.TryGetComponent(out MMotionCharacter player)) { Passes.Follow(player, catalog); }
+            if (TryGetComponent(out LessonGhost ghost)) { ghost.Follow(Lessons, motor); }
         }
     }
 }

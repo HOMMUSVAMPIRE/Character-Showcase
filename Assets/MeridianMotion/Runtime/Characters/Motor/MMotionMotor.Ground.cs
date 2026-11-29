@@ -47,6 +47,12 @@ namespace MeridianMotion.Characters
                     carry = Vector3.zero; // Teleported: don't drag the character across the level.
                     turn = Quaternion.identity;
                 }
+                // A conveyor belt doesn't move, but carries what stands on it as if it did: its surface's velocity,
+                // carried as a moving platform's would be (and kept on leaving it, below).
+                if (carrierGround.TryGetComponent(out MeridianMotion.Levels.ConveyorBelt belt))
+                {
+                    carry += belt.SurfaceVelocity * data.deltaTime;
+                }
             }
 
             Vector3 carriedPosition = data.initialPosition + carry;

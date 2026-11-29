@@ -163,7 +163,7 @@ namespace MeridianMotion.Tests.Animations
             rig.Body.position = new Vector3(0f, 3f, 0f);
             float top = 3f + rig.StandingHeight, face = rig.FrontExtent + 0.15f;
             rig.Box("Ledge Block", new Vector3(0f, top / 2f, face + 2f), new Vector3(10f, top, 4f));
-            yield return ExpectState(HumanoidAnimatorStates.Hang, 0.6f, _ => CharacterTestRig.Move(Vector3.forward));
+            yield return ExpectState(HumanoidAnimatorStates.Hang, 0.6f, _ => CharacterTestRig.Idle());
             yield return rig.Run(0.4f, _ => CharacterTestRig.Idle(), StepAnimator);
 
             // The hands hold the ledge: the wrists on its top, just back from its edge, either side of the character, the
@@ -205,7 +205,7 @@ namespace MeridianMotion.Tests.Animations
             rig.Box("Ledge Block", new Vector3(0f, top / 2f, face + 2f), new Vector3(10f, top, 4f));
             float clearance = rig.StandingHeight * Mathf.Lerp(rig.Component<Crouching>().CrouchHeight, 1f, 0.5f);
             rig.Box("Low Ceiling", new Vector3(0f, top + clearance + 0.5f, face + 2f), new Vector3(10f, 1f, 4f));
-            yield return ExpectState(HumanoidAnimatorStates.Hang, 0.6f, _ => CharacterTestRig.Move(Vector3.forward));
+            yield return ExpectState(HumanoidAnimatorStates.Hang, 0.6f, _ => CharacterTestRig.Idle());
 
             // Through the climb (crouched, as there's only room to crouch on top), the Animator stays in Climb.
             int climbingSteps = 0, outOfClimb = 0;
@@ -290,11 +290,66 @@ namespace MeridianMotion.Tests.Animations
         public IEnumerator LandingFromAHighFallWhileMoving_PlaysRoll()
         {
             yield return Spawn();
+            // The landing roll is off by default (HardLandingIK takes a hard landing instead): on, at the height it had.
+            rig.SetMovementSetting("landingRollMinFall", 2f);
             float fall = 1.2f * rig.MovementSetting<float>("landingRollMinFall") * rig.StandingHeight;
             rig.Floor();
             rig.Body.position = new Vector3(0f, fall, 0f);
             yield return rig.Launch(Vector3.right * 5f, CharacterTestRig.Move(Vector3.right));
             yield return ExpectState(HumanoidAnimatorStates.Roll, 2f, _ => CharacterTestRig.Move(Vector3.right));
+        }
+
+        /// <summary>
+        /// A hard landing, with the landing roll off (the default), is taken in the legs: the model's HardLandingIK squats
+        /// it and springs it back up, and nothing rolls (playtests: the roll felt wrong after some landings).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LandingHard_SquatsTheModel_AndDoesntRoll()
+        {
+            yield return Spawn();
+            HardLandingIK landing = rig.Character.GetComponentInChildren<HardLandingIK>();
+            Assume.That(landing, Is.Not.Null, "The model should have a HardLandingIK (Prepare Humanoid Models adds it).");
+            rig.Floor();
+            rig.Body.position = new Vector3(0f, 8f * rig.StandingHeight, 0f);  // Falls fast enough for the fullest squat.
+            rig.ClearEvents();
+            float deepest = 0f;
+            bool recovered = false;
+            yield return rig.Launch(Vector3.right * 5f, CharacterTestRig.Move(Vector3.right));
+            yield return rig.Run(3f, _ => CharacterTestRig.Move(Vector3.right), step =>
+            {
+                StepAnimator(step);
+                deepest = Mathf.Max(deepest, landing.Squat);
+                if (deepest > 0f && !landing.Recovering) { recovered = true; }
+            });
+            Assert.That(rig.EventsRaised, Has.No.Member(MovementEvents.RollStarted), "A hard landing shouldn't roll by default.");
+            Assert.That(deepest, Is.GreaterThan(0.5f), "A hard landing should squat the model.");
+            Assert.That(recovered, Is.True, "And spring it back up.");
+        }
+
+        /// <summary>
+        /// Jumping straight out of a hard landing ends its squat: off the ground, the feet aren't held to the floor, so a
+        /// squat there would sink the model below its body.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator JumpingOutOfAHardLanding_EndsTheSquat()
+        {
+            yield return Spawn();
+            HardLandingIK landing = rig.Character.GetComponentInChildren<HardLandingIK>();
+            Assume.That(landing, Is.Not.Null, "The model should have a HardLandingIK (Prepare Humanoid Models adds it).");
+            rig.Floor();
+            rig.Body.position = new Vector3(0f, 8f * rig.StandingHeight, 0f);
+            yield return rig.Launch(Vector3.zero, CharacterTestRig.Idle());
+            bool squatted = false, squatInTheAir = false;
+            int sinceSquat = -1;
+            yield return rig.Run(3f, _ => sinceSquat >= 0 && sinceSquat < 3 ? CharacterTestRig.Jump() : CharacterTestRig.Idle(), step =>
+            {
+                StepAnimator(step);
+                if (landing.Squat > 0f && !squatted) { squatted = true; sinceSquat = 0; }
+                else if (sinceSquat >= 0) { sinceSquat++; }
+                if (squatted && sinceSquat > 3 && !rig.Grounded && landing.Squat > 0f) { squatInTheAir = true; }
+            });
+            Assume.That(squatted, Is.True, "Test setup: the landing should squat.");
+            Assert.That(squatInTheAir, Is.False, "Off the ground again, the squat should have ended.");
         }
 
         /// <summary>
@@ -309,7 +364,7 @@ namespace MeridianMotion.Tests.Animations
             rig.Body.position = new Vector3(0f, 3f, 0f);
             float top = 3f + rig.StandingHeight, face = rig.FrontExtent + 0.15f;
             rig.Box("Ledge Block", new Vector3(0f, top / 2f, face + 2f), new Vector3(10f, top, 4f));
-            yield return ExpectState(HumanoidAnimatorStates.Hang, 0.8f, _ => CharacterTestRig.Move(Vector3.forward));
+            yield return ExpectState(HumanoidAnimatorStates.Hang, 0.8f, _ => CharacterTestRig.Idle());
             Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips), parent = rig.Models.ModelParent;
             bool climbed = false;
             int afterClimb = 0;

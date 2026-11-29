@@ -29,6 +29,12 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
         public const string PromptPath = Folder + "/Lesson Prompt.prefab";
         /// <summary>The tutorial character's tuning: one jump.</summary>
         public const string PresetPath = "Assets/Showcase/Movement/Tutorial No Air Jumps.asset";
+        /// <summary>Where the lessons' recorded ghost passes are kept ([lesson id].ghost.bytes: TutorialGhostRecorder.Save).</summary>
+        public const string GhostsFolder = Folder + "/Ghosts";
+        /// <summary>The catalog of the ghost passes, listed from GhostsFolder each time the assets are made.</summary>
+        public const string GhostCatalogPath = Folder + "/Tutorial Ghosts.asset";
+        /// <summary>The see-through material a lesson's ghost is drawn in (made where missing, then hand-tuned).</summary>
+        public const string GhostMaterialPath = Folder + "/Ghost.mat";
 
         // The prompt: its size, how far above the screen's bottom, its text's size, and its backing's opacity and corners.
         private static readonly Vector2 PromptSize = new(900f, 84f);
@@ -43,7 +49,7 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
             ("L01-move", "Move and look", "Move with {Move} and look around with {Look}.", "", "", ""),
             ("L02-jump", "Jump", "Press {Jump} to jump up the step.", "", "Jumped", ""),
             ("L03-sprint", "Sprint and sprint jump", "Sprint with {Sprint}, then press {Jump} to leap the gap.", "", "Jumped", ""),
-            ("L04-crouch", "Crouch", "Press {Crouch} to crouch through the tunnel, and again to stand.", "", "CrouchStarted", ""),
+            ("L04-crouch", "Crouch", "Press {Crouch} to crouch through the tunnel, and again to stand.", "", "CrouchStarted|SlideStarted", ""),
             ("L05-slide", "Slide", "Sprint with {Sprint}, then press {Crouch} to slide under the bar.", "A slide keeps your speed: carry it across the gap.", "SlideStarted", ""),
             ("L06-roll", "Roll", "Slides stop short of the blockers: press {Roll} to roll through as they open.", "Caught? Wait close to the blockers, and roll just as they open.", "RollStarted", ""),
             ("L07-vault", "Vault", "Run at the low wall: you vault it by yourself.", "", "VaultStarted", ""),
@@ -59,6 +65,12 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
             ("L17-swim", "Swim and dive", "Swim out, then press {Crouch} to dive under the arch.", "", "DiveStarted", ""),
             ("L18-dash", "Dash and air dash", "Press {Dash} to dash.", "In the air, {Dash} carries a sprint jump further: cross the gap.", "DashStarted", ""),
         };
+
+        /// <summary>
+        /// The lessons also done on leaving their zone through its far end, however they were crossed (playtests: two testers
+        /// of three jumped the vault wall rather than vaulting it, and were left with the lesson undone).
+        /// </summary>
+        public static readonly string[] ClearsOnLeavingAhead = { "L07-vault" };
 
         [MenuItem("Tools/Meridian Motion/Showcase/Tutorial Ring/Create Tutorial Ring Assets", priority = 210)]
         public static void CreateFromMenu() => Create();
@@ -101,6 +113,8 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
                 finally { UnityEngine.Object.DestroyImmediate(made); }
             }
             InstallHeightShade();
+            MakeGhostMaterial();
+            ListGhosts();
             AssetDatabase.SaveAssets();
             Debug.Log($"[TutorialRingAssets] The Tutorial Ring's assets are ready in '{Folder}' (and '{PresetPath}').");
         }
@@ -109,6 +123,56 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
         public const string HeightShadeMaterialPath = "Assets/Showcase/Materials/Height Shade.mat";
         /// <summary>What the height shading's pass is called on the renderers.</summary>
         public const string HeightShadeFeatureName = "Height Shade";
+
+        /// <summary>
+        /// The ghosts' catalog (made where missing), listing every pass file in GhostsFolder: run again after recording a
+        /// lesson's pass (Create Tutorial Ring Assets does).
+        /// </summary>
+        public static TutorialGhostCatalog ListGhosts()
+        {
+            AssetFolders.Ensure(GhostsFolder);
+            var catalog = AssetDatabase.LoadAssetAtPath<TutorialGhostCatalog>(GhostCatalogPath);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<TutorialGhostCatalog>();
+                AssetDatabase.CreateAsset(catalog, GhostCatalogPath);
+            }
+            catalog.Passes.Clear();
+            foreach (string guid in AssetDatabase.FindAssets("t:TextAsset", new[] { GhostsFolder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!path.EndsWith(TutorialGhostPass.FileExtension, StringComparison.Ordinal)) { continue; }
+                catalog.Passes.Add(AssetDatabase.LoadAssetAtPath<TextAsset>(path));
+            }
+            catalog.Passes.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            catalog.Forget();
+            EditorUtility.SetDirty(catalog);
+            return catalog;
+        }
+
+        /// <summary>The ghosts' material: a see-through, cyan URP Lit (made where missing; then hand-tuned).</summary>
+        public static Material MakeGhostMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(GhostMaterialPath);
+            if (material != null) { return material; }
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) { Debug.LogWarning("[TutorialRingAssets] URP's Lit shader isn't there: no ghost material."); return null; }
+            material = new Material(shader) { name = "Ghost" };
+            // Transparent, alpha-blended, not writing depth (URP Lit's surface options, as its inspector sets them).
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetColor("_BaseColor", new Color(0.35f, 0.9f, 1f, 0.35f));
+            material.SetColor("_EmissionColor", new Color(0.1f, 0.4f, 0.5f));
+            material.EnableKeyword("_EMISSION");
+            AssetDatabase.CreateAsset(material, GhostMaterialPath);
+            return material;
+        }
 
         /// <summary>
         /// Makes the height shading's material where it's missing, and adds its pass (a Full Screen Pass Renderer Feature,
@@ -167,6 +231,7 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
                 catalog.Lessons.Add(new TutorialLesson
                 {
                     id = id, title = title, prompt = prompt, followUp = followUp, clearsOn = clearsOn, clearsOnlyWhile = clearsOnlyWhile,
+                    clearsOnLeavingAhead = Array.IndexOf(ClearsOnLeavingAhead, id) >= 0,
                 });
             }
             return catalog;

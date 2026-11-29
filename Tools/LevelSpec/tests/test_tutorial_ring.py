@@ -87,6 +87,18 @@ class Ring(unittest.TestCase):
             self.assertGreater(math.dist(t, hub), math.dist(g, hub), f"The {gate} gate's trigger should be on its side away from the hub.")
             self.assertGreater(math.dist(g, hub), tutorial_ring.hub_reach(), f"The {gate} gate should stand outside the hub, or it can be walked round.")
 
+    def test_each_stretch_has_a_checkpoint_after_its_first_obstacle_and_its_crates_reset_to_it(self):
+        # Playtests: a fall near a stretch's end sent newcomers back through all of it. Each stretch's crates stand past
+        # its mid checkpoint, so they reset to it (a respawn there with a crate stuck in a pit would strand the player).
+        ids = {p["id"] for _, p in pieces(self.spec, "Checkpoint")}
+        for n in range(1, 5):
+            self.assertIn(f"C{n}-mid", ids, f"Stretch {n} should have a checkpoint after its first obstacle.")
+        for _, crate in pieces(self.spec, "PushableCrate"):
+            if crate["parent"].split("/")[-1].startswith("Stretch "):
+                ids = crate["reset"].split(",")
+                self.assertTrue(any(i.endswith("-mid") for i in ids) and any(i.endswith("-start") for i in ids),
+                                f"A course crate should reset at both its stretch's checkpoints, not {crate['reset']}.")
+
     def test_every_checkpoint_stands_on_a_floor(self):
         floors = [s for s in self.shapes if s.layer in ("solid", "deck") and s.kind == "poly"]
         for s in self.shapes:
@@ -292,6 +304,19 @@ class Mastery(unittest.TestCase):
                                 f"{stretch}'s opening {z0}..{z1} isn't over main route floor")
                 for b0, b1 in m["blocked"]:
                     self.assertFalse(b0 < z1 and z0 < b1, f"{stretch}'s opening {z0}..{z1} is over {b0}..{b1}, which stands up into it")
+
+    def test_a_pits_bounce_pad_lifts_out_of_it_but_never_to_the_roof(self):
+        pads = 0
+        for stretch, m in tutorial_ring.MASTERY.items():
+            for pit in m["pits"]:
+                pad = pit.get("pad")
+                if not pad:
+                    continue
+                pads += 1
+                top = pad["floor"] + pad["height"]
+                self.assertGreater(top, tutorial_ring.FLOOR, f"{stretch}: the pad should lift the feet out of the pit.")
+                self.assertLess(top + tutorial_ring.ENV["standHeight"], m["roof"] - tutorial_ring.DECK, f"{stretch}: the pad mustn't reach the roof.")
+        self.assertGreater(pads, 0, "The ladder pits should have bounce pads.")
 
     def test_the_roof_is_out_of_the_main_routes_reach(self):
         out_of_reach = tutorial_ring.reach("jump to the ledge", "climb") / locks.OTHER_SHARE

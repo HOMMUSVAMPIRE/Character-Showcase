@@ -193,7 +193,17 @@ namespace MeridianMotion.Tests.Abilities
             Assert.That(doubled, Is.EqualTo(2f * normal).Within(0.05f * normal), "A roll should scale with the character's size.");
         }
 
-        private float LandingRollMinFall => rig.MovementSetting<float>("landingRollMinFall") * rig.StandingHeight;
+        // The landing roll is off by default (a hard landing is taken in the legs: HardLandingIK); these tests turn it on,
+        // at the height it had, to test it.
+        private const float LandingRollTestFall = 2f;
+        private float LandingRollMinFall
+        {
+            get
+            {
+                if (rig.MovementSetting<float>("landingRollMinFall") <= 0f) { rig.SetMovementSetting("landingRollMinFall", LandingRollTestFall); }
+                return rig.MovementSetting<float>("landingRollMinFall") * rig.StandingHeight;
+            }
+        }
 
         /// <summary>A floor, and the character in mid-air above it, its feet the given share of the landing roll's fall above the floor.</summary>
         private IEnumerator SpawnAbove(float shareOfLandingRollFall)

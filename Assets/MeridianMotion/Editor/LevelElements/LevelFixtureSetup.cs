@@ -72,6 +72,10 @@ namespace MeridianMotion.Levels.EditorTools
         public const string BouncePadPrefix = "Bounce Pad";
         /// <summary>How a body of water's name starts (Graybox.WaterPrefix).</summary>
         public const string WaterPrefix = "Water";
+        /// <summary>How a conveyor belt's name starts (Graybox.ConveyorBeltPrefix): "Conveyor Belt (label) | speed=…".</summary>
+        public const string ConveyorBeltPrefix = "Conveyor Belt";
+        /// <summary>The name of a conveyor belt's child holding the stripes slid along it, for show.</summary>
+        public const string ConveyorStripesName = "Stripes";
         /// <summary>The name of a bounce pad's child that squashes when it launches someone.</summary>
         public const string BouncePadSpringName = "Spring";
         /// <summary>How a climbable panel's name starts (Graybox.ClimbablePrefix).</summary>
@@ -238,6 +242,23 @@ namespace MeridianMotion.Levels.EditorTools
             return pad;
         }
 
+        /// <summary>Sets a conveyor belt up from its name's settings (adding what it needs), its "Stripes" child slid along it.</summary>
+        public static ConveyorBelt SetUpConveyorBelt(GameObject obj, bool withUndo)
+        {
+            Dictionary<string, string> p = Parameters(obj.name);
+            ConveyorBelt belt = Need<ConveyorBelt>(obj, withUndo);
+            if (withUndo) { Undo.RecordObject(belt, "Set Up Scene"); }
+            belt.Speed = Float(p, "speed", 12f);
+            belt.StripeSpacing = Float(p, "spacing", 2f);
+            Transform stripes = obj.transform.Find(ConveyorStripesName);
+            if (stripes != null)
+            {
+                GameObjectUtility.SetStaticEditorFlags(stripes.gameObject, 0);  // They move.
+                belt.Stripes = stripes;
+            }
+            return belt;
+        }
+
         /// <summary>
         /// Makes a body of water swimmable, from its name's settings (adding what it needs), keeping the level's surface
         /// (its mesh and material).
@@ -376,6 +397,8 @@ namespace MeridianMotion.Levels.EditorTools
             foreach (Transform t in all.Where(t => IsFixture(t.name, ZiplinePrefix))) { SetUpZipline(t.gameObject, withUndo); ziplines++; }
             foreach (Transform t in all.Where(t => IsFixture(t.name, BouncePadPrefix))) { SetUpBouncePad(t.gameObject, withUndo); pads++; }
             foreach (Transform t in all.Where(t => IsFixture(t.name, WaterPrefix))) { SetUpWater(t.gameObject, withUndo); waters++; }
+            int belts = 0;
+            foreach (Transform t in all.Where(t => IsLabelledFixture(t.name, ConveyorBeltPrefix))) { SetUpConveyorBelt(t.gameObject, withUndo); belts++; }
             int markedWalls = 0;
             foreach (Transform t in all)
             {
@@ -462,6 +485,7 @@ namespace MeridianMotion.Levels.EditorTools
             if (ropes > 0) { parts.Add($"{ropes} rope{(ropes == 1 ? "" : "s")}"); }
             if (ziplines > 0) { parts.Add($"{ziplines} zipline{(ziplines == 1 ? "" : "s")}"); }
             if (pads > 0) { parts.Add($"{pads} bounce pad{(pads == 1 ? "" : "s")}"); }
+            if (belts > 0) { parts.Add($"{belts} conveyor belt{(belts == 1 ? "" : "s")}"); }
             if (climbables > 0) { parts.Add($"{climbables} climbable panel{(climbables == 1 ? "" : "s")}"); }
             if (waters > 0) { parts.Add($"{waters} bod{(waters == 1 ? "y" : "ies")} of water"); }
             if (markedWalls > 0) { parts.Add($"{markedWalls} wall{(markedWalls == 1 ? "" : "s")} for wall runs or slides"); }

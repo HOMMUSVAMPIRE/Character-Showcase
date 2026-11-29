@@ -14,9 +14,9 @@ The layout (metres, +z north; the ring's decks FLOOR up, over ground that's a ha
 - The hub (the spawn point and the start checkpoint) at the corner between the south and south-east faces.
 - The lessons on the first four faces (south-east, east, north-east, north), in the design's order; the agility
   course on the other four (north-west, west, south-west, south), back to the hub.
-- The lessons shortcut, a shuttle platform straight across the middle from the lessons' end (the north/north-west
-  corner) to the hub, waiting SHUTTLE_PAUSE at each end, its hub dock closed by a gate until the player reaches its
-  trigger at the lessons' end; the course's end gate, at
+- The lessons shortcut, two conveyor belts straight across the middle between the lessons' end (the north/north-west
+  corner) and the hub, one each way, with a bounce pad on each dock beside them, its hub dock closed by a gate until the
+  player reaches its trigger at the lessons' end; the course's end gate, at
   the hub, closed until the player reaches it from the course. Both stay open for the session, both ways.
 - Each lesson and course stretch is built in a frame of its own (a Placed group): z along the way, x out from the
   ring's middle, its floor FLOOR. Each lesson has a checkpoint at its start and a lesson zone over it.
@@ -48,9 +48,10 @@ DECK = 1.0                    # A deck's thickness.
 MASS = 6.0                    # How far a ceiling's mass goes up (so nothing over a low passage can be stood on).
 HUB_APOTHEM = 14.0            # The hub's size.
 HUB_ANGLE = 157.5             # Where the hub is: the corner between the south (180) and south-east (135) faces.
-SHUTTLE_SIZE = 8.0            # The lessons shortcut's shuttle: a platform this big each way,
-SHUTTLE_TRIP = 10.0           # crossing the middle in this many seconds (eased in and out),
-SHUTTLE_PAUSE = 5.0           # and waiting this long at each end.
+BELT_SPEED = 16.0             # The lessons shortcut's conveyor belts (one each way): faster than a sprint, so riding beats
+                              # running and walking on one beats both (playtests: the shuttle it replaced kept players
+                              # waiting when it was at the far end). Walking against one still makes way, slowly.
+SHORTCUT_PAD_HEIGHT = 6.0     # The bounce pads on the shortcut's docks, for fun ("wheee!"): under its glass roof.
 DOCK_WIDTH = 8.0              # The docks it stops at, at the lessons' end and the hub.
 # The ring's walls, along both edges of every lane, gaps and climbs included: only walls marked for it can be wall-run
 # along or slid down (a MarkedWall: the lessons and stretches meant for those moves have them, in the ring wall's place),
@@ -651,7 +652,22 @@ def slide_into_jump(st, z, share, taught):
     st.deck(lip + g, lip + 6 + g, name="Landing")
     st.gap(lip, lip + g)
     cross(Crossing(f"{st.name}: slide into a jump", "gap", g, {"sprint jump"}, also_allowed={"sprint jump and air dash"}), taught)
+    # A checkpoint on its landing, so a fall later in the stretch replays only what's after this first obstacle
+    # (playtests: a miss near a stretch's end sent newcomers back through all of it, 78 to 112 s a stretch). The course
+    # timer runs on, so a fast run, which never falls, is unchanged.
+    st.checkpoint(mid_checkpoint(st), z=lip + g + 3)
     return lip + 6 + g
+
+
+def crate_resets(st):
+    """The checkpoints a course stretch's crates reset at: its start's and its mid one's, so a respawn at either puts them back."""
+    start = st.name.replace("Stretch ", "C") + "-start"
+    return f"{start},{mid_checkpoint(st)}"
+
+
+def mid_checkpoint(st):
+    """The id of a course stretch's checkpoint after its first obstacle (C1-mid ...): what's past it resets to it."""
+    return st.name.replace("Stretch ", "C") + "-mid"
 
 
 def ledge_block(st, z, share, taught, name="Ledge"):
@@ -818,7 +834,7 @@ def stretch_3(st, share, taught):
     ledge_reach = reach("jump to the ledge", "climb")
     hc = gap_between(ledge_reach, ledge_reach + CRATE)
     st.deck(z, z + 8, name="Crate Deck")
-    st.A("PushableCrate", at=[0, r(z + 3)], floor=FLOOR, size=CRATE, reset="C4-start")
+    st.A("PushableCrate", at=[0, r(z + 3)], floor=FLOOR, size=CRATE, reset=crate_resets(st))
     st.block(z + 8, z + 13, GROUND, FLOOR + hc - DECK, name=f"Crate Wall (+{hc:g})")
     st.deck(z + 8, z + 13, FLOOR + hc, name="Crate Wall Top")
     cross(Crossing(f"{st.name}: crate", "climb", hc, {"crate"}, fixtures={"crate"}), taught)
@@ -855,6 +871,7 @@ HURDLE_EVERY = 4.5            # How far apart its hurdles are, where there are n
 PIT_LENGTH = 8.0              # Its pit's length, its wall in the middle,
 PIT_DOOR = 2.4                # and the way under that wall, from the pit's floor (over standing height).
 PIT_LADDER_DEPTH = 5.5        # A ladder pit's depth: deeper than a ledge grab climbs out of, its floor clear of the hazard.
+PIT_PAD_RISE = 1.5            # How far over the deck a ladder pit's bounce pad launches the feet: out of the pit, under the roof.
 MOUTH_DOOR = 4.0              # How wide the main route's way in under the roof's front edge is (the rest is the wall grabbed).
 CATWALK_RUN_UP = 10.0         # The least run-up on a catwalk before a gap,
 CATWALK_LANDING = 6.0         # and the least landing after one.
@@ -1012,11 +1029,16 @@ def mastery_route(st, z, share, taught, line):
         main_floor += [(p0, mid - 0.5), (mid + 0.5, p1)]
         name = f"{st.name}: mastery pit{f' {i + 1}' if count > 1 else ''} (main route)"
         if crate_out:
-            st.A("PushableCrate", at=[0, r(p1 - 2.5)], floor=r(pit_floor), size=CRATE, reset=st.name.replace("Stretch ", "C") + "-start")
+            st.A("PushableCrate", at=[0, r(p1 - 2.5)], floor=r(pit_floor), size=CRATE, reset=crate_resets(st))
             cross(Crossing(name, "climb", depth, {"crate"}, fixtures={"crate"}), taught)
         else:
             st.A("Ladder", at=[0, r(p1)], floor=r(pit_floor), height=depth, facing=[0, -1])
             cross(Crossing(name, "climb", depth, {"ladder"}, fixtures={"ladder"}), taught)
+            # An optional, quicker way out beside the ladder (playtests: "more bounce pads: wheee!"): a pad on the pit's
+            # floor launching the feet PIT_PAD_RISE over the deck, far under the roof (it's no way onto the mastery line).
+            pad_x = -inside + 1.5
+            st.A("BouncePad", at=[r(pad_x), r(p1 - 2)], floor=r(pit_floor), size=2, height=r(depth + PIT_PAD_RISE))
+            pits[-1]["pad"] = {"height": r(depth + PIT_PAD_RISE), "floor": r(pit_floor)}
         st.stripes(p0, -1)
         deck_from = p1
     st.deck(deck_from, end, name="Undercroft Deck")
@@ -1703,7 +1725,7 @@ def inner_joint(A, k, h, inner_a, thickness, y0, y1, name):
 
 def build_lessons_end(s, face, h):
     """The lessons' end (the north face's end, at the north/north-west corner): the course's start, and the lessons
-    shortcut: a shuttle straight across the middle between a dock there and one at the hub, between tall walls, the trigger
+    shortcut: two conveyor belts straight across the middle between a dock there and one at the hub, between tall walls, the trigger
     over the lane's corner there (the ring's halfway point) opening the gate on the hub's dock. Built in a frame of its own (a Turned group) whose +z runs from the middle toward
     the hub: the hub's middle is at z = corner, the lessons' end at z = -corner."""
     A = s.add
@@ -1722,11 +1744,15 @@ def build_lessons_end(s, face, h):
         # Skirted all round from the ground, as the lanes' decks are.
         wall_chain(A, frame, [[-w + SKIRT / 2, r(z0 + SKIRT / 2)], [w - SKIRT / 2, r(z0 + SKIRT / 2)], [w - SKIRT / 2, r(z1 - SKIRT / 2)],
                               [-w + SKIRT / 2, r(z1 - SKIRT / 2)], [-w + SKIRT / 2, r(z0 + SKIRT / 2)]], SKIRT, GROUND, FLOOR - DECK, "Dock Skirt")
-    # The shuttle, from the lessons' dock to the hub's and back, its deck level with theirs.
-    size = SHUTTLE_SIZE
-    za, zb = dock_a[1] + size / 2 + 0.05, dock_b[0] - size / 2 - 0.05
-    A("MovingPlatform", parent=frame, label="Shortcut Shuttle", top=[0, FLOOR, r(za)], size=[size, 0.5, size], travel=[0, 0, r(zb - za)],
-      period=2 * (SHUTTLE_TRIP + SHUTTLE_PAUSE), pause=SHUTTLE_PAUSE)
+    # The belts, between the docks, their tops level with them: the west lane (-x) runs to the hub, the east back to the
+    # lessons' end, each half the way's width. The way is walled along both sides, so nothing falls off them.
+    za, zb = dock_a[1], dock_b[0]
+    A("ConveyorBelt", parent=frame, label="To the Hub", x0=-w, x1=0, z0=r(za), z1=r(zb), top=FLOOR, speed=BELT_SPEED)
+    A("ConveyorBelt", parent=frame, label="To the Course", x0=0, x1=w, z0=r(za), z1=r(zb), top=FLOOR, speed=-BELT_SPEED)
+    # A bounce pad on each dock, for fun: at its end away from the belts (the lessons' dock's at the lane's corner, the
+    # hub's past its gate, on the hub's side), to one side, so half the dock's width is a clear way past it.
+    A("BouncePad", parent=frame, at=[r(w / 2), r(dock_a[0] + 2.5)], floor=FLOOR, size=2, height=SHORTCUT_PAD_HEIGHT)
+    A("BouncePad", parent=frame, at=[r(w / 2), r(dock_b[1] - 2.5)], floor=FLOOR, size=2, height=SHORTCUT_PAD_HEIGHT)
     # The trigger over the lane's corner at the lessons' end (the ring's halfway point): reaching it opens the gate across
     # the hub's dock, just outside the hub (clear of its corners).
     A("ShortcutTrigger", parent=frame, gate="lessons", centre=[0, FLOOR + 1.5, r(-corner)], size=[LANE + 8, 4, LANE + 8])

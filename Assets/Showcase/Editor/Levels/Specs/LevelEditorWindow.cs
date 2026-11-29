@@ -61,7 +61,7 @@ namespace MeridianMotion.Showcase.Levels
             ("Groups", new[] { "Group", "Placed", "Turned" }),
             ("Solids", new[] { "Block", "Platform", "Prism", "BoxXZ", "Box", "Wall", "Column", "IBeamColumn", "SlabWithHoles", "Ground", "Cells", "ShaftWalls" }),
             ("Stairs and decks", new[] { "Flight", "Ramp", "Walkway", "Bridge" }),
-            ("Mechanics", new[] { "MovingPlatform", "PushableCrate", "TimingGate", "LowBeam" }),
+            ("Mechanics", new[] { "MovingPlatform", "ConveyorBelt", "PushableCrate", "TimingGate", "LowBeam" }),
             ("Rails and structure", new[] { "Rail", "RailAround", "Truss", "BracedFrame", "Bracket", "OverheadCrane", "Trim" }),
             ("Markings and signs", new[] { "FloorLabel", "AreaSign", "Banner", "GuideLine", "HazardStripes", "CornerBrackets", "Ruler", "TowerBands", "Coping" }),
             ("Lights and utilities", new[] { "Bollard", "Bollards", "Floodlight", "AccentPost", "CellLighting", "CellUtilities", "UtilityStation" }),

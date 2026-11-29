@@ -54,6 +54,9 @@ Checks:
      #section to a heading there (as GitHub names it); and every docs/….md path the code, the tools and the docs name
      in their text is a page that exists. Moving or renaming a page, or a heading others link to, fails until its links
      follow.
+ 22. Every folder of Python tests under Tools (one holding test_*.py) is run by CI's hygiene job
+     (`python3 -m unittest discover -s <folder>` in .github/workflows/tests.yml), and every folder that job runs is
+     one: a new tool's tests run in CI as soon as they're added.
 """
 import json
 import os
@@ -1066,6 +1069,24 @@ def check_doc_links():
                                     f"renamed?): name the page where it is now")
 
 
+WORKFLOW = ROOT / ".github" / "workflows" / "tests.yml"
+UNITTEST_FOLDER = re.compile(r"python3 -m unittest discover -s (\S+)")
+
+
+def check_python_tests_in_ci():
+    if not WORKFLOW.is_file():
+        return
+    run = set(UNITTEST_FOLDER.findall(WORKFLOW.read_text(encoding="utf-8")))
+    folders = {path.parent.relative_to(ROOT).as_posix() for path in (ROOT / "Tools").rglob("test_*.py")
+               if "__pycache__" not in path.parts}
+    for folder in sorted(folders - run):
+        problems.append(f"{folder}: Python tests CI doesn't run: add a step `python3 -m unittest discover -s {folder}` "
+                        f"to {WORKFLOW.relative_to(ROOT)}'s hygiene job, as the others are")
+    for folder in sorted(run - folders):
+        problems.append(f"{WORKFLOW.relative_to(ROOT)}: runs the Python tests in {folder}, which has none (moved or "
+                        f"renamed?): run them where they are now")
+
+
 def main():
     if not ASSETS.is_dir():
         print(f"No Assets folder at {ASSETS}; run this from the repository.", file=sys.stderr)
@@ -1084,6 +1105,7 @@ def main():
     check_command_line_entry_points()
     check_no_asset_paths_in_package()
     check_doc_links()
+    check_python_tests_in_ci()
     if problems:
         print(f"{len(problems)} problem(s) found:")
         for problem in problems:

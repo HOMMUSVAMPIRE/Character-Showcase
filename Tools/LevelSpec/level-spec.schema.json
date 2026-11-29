@@ -684,6 +684,48 @@
       "required": ["piece", "parent", "name", "centre", "size", "y0", "y1"],
       "additionalProperties": false
     },
+    "piece.ConveyorBelt": {
+      "type": "object",
+      "properties": {
+        "piece": {
+          "const": "ConveyorBelt"
+        },
+        "parent": {
+          "$ref": "#/$defs/path"
+        },
+        "label": {
+          "type": ["string", "null"]
+        },
+        "x0": {
+          "type": "number"
+        },
+        "x1": {
+          "type": "number"
+        },
+        "z0": {
+          "type": "number"
+        },
+        "z1": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "thickness": {
+          "type": "number",
+          "default": 0.5
+        },
+        "spacing": {
+          "type": "number",
+          "default": 2
+        }
+      },
+      "required": ["piece", "parent", "label", "x0", "x1", "z0", "z1", "top", "speed"],
+      "additionalProperties": false
+    },
     "piece.Coping": {
       "type": "object",
       "properties": {
@@ -2217,6 +2259,9 @@
         },
         {
           "$ref": "#/$defs/piece.Column"
+        },
+        {
+          "$ref": "#/$defs/piece.ConveyorBelt"
         },
         {
           "$ref": "#/$defs/piece.Coping"

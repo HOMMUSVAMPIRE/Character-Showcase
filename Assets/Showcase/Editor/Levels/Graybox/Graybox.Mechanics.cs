@@ -248,6 +248,56 @@ namespace MeridianMotion.Showcase.Levels
             return pad;
         }
 
+        /// <summary>How a conveyor belt's name starts: "Conveyor Belt (label) | speed=…".</summary>
+        public const string ConveyorBeltPrefix = LevelFixtureSetup.ConveyorBeltPrefix;
+
+        /// <summary>
+        /// A conveyor belt (labelled label) over x0..x1 and z0..z1, its top at top: a graphite belt on a steel frame
+        /// thickness deep, carrying what stands on it along its z at speed m/s (negative: toward -z; see ConveyorBelt,
+        /// which the game setup adds), with orange stripes across it every spacing metres that slide along with it, for
+        /// show. A box collider; the belt is static (it never moves), its stripes aren't (they're slid along).
+        /// </summary>
+        [Piece]
+        public static GameObject ConveyorBelt(Transform parent, string label, float x0, float x1, float z0, float z1, float top, float speed,
+            float thickness = 0.5f, float spacing = 2f)
+        {
+            using LevelSpecRecorder.Scope recording = LevelSpecRecorder.Call(nameof(ConveyorBelt), parent, label, x0, x1, z0, z1, top, speed, thickness, spacing);
+            float hx = Mathf.Abs(x1 - x0) / 2f, hz = Mathf.Abs(z1 - z0) / 2f, band = 0.05f;
+            spacing = Mathf.Max(0.5f, spacing);
+            var belt = new GameObject($"{ConveyorBeltPrefix} ({label}) | speed={F(speed)} | spacing={F(spacing)}");
+            belt.transform.SetParent(parent, false);
+            belt.transform.localPosition = new Vector3((x0 + x1) / 2f, top, (z0 + z1) / 2f);
+            var mesh = new GrayboxMesh();
+            mesh.Box(GrayboxMaterial.Steel, new Vector3(-hx, -thickness, -hz), new Vector3(hx, -band, hz), top: false);
+            mesh.Box(GrayboxMaterial.Graphite, new Vector3(-hx, -band, -hz), new Vector3(hx, 0f, hz), bottom: false);
+            mesh.AddTo(belt, belt.name);
+            var collider = belt.AddComponent<BoxCollider>();
+            collider.center = new Vector3(0f, -thickness / 2f, 0f);
+            collider.size = new Vector3(2f * hx, thickness, 2f * hz);
+            MakeStatic(belt);
+
+            // The stripes: chevrons pointing the way it runs, across it every spacing, from its start up to a spacing short
+            // of its end, so slid on by up to a spacing (and wrapped back) they never pass its end. No colliders.
+            var stripes = new GameObject(LevelFixtureSetup.ConveyorStripesName);
+            stripes.transform.SetParent(belt.transform, false);
+            var stripeMesh = new GrayboxMesh();
+            float way = speed >= 0f ? 1f : -1f, arm = 0.35f, bar = 0.18f, inset = 0.25f;
+            for (float z = -hz + inset; z <= hz - spacing - inset + 1e-3f; z += spacing)
+            {
+                // A chevron of two bars, its point toward the way it runs: each arm from the side in to the middle.
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float xa = side * (hx - inset), xb = 0f;
+                    float za = z, zb = z + way * arm;
+                    stripeMesh.Box(GrayboxMaterial.Accent, new Vector3(Mathf.Min(xa, xb), 0f, Mathf.Min(za, zb)),
+                        new Vector3(Mathf.Max(xa, xb), 0.01f, Mathf.Min(za, zb) + bar), bottom: false);
+                }
+            }
+            stripeMesh.AddTo(stripes, stripes.name);
+            GameObjectUtility.SetStaticEditorFlags(stripes, 0);
+            return belt;
+        }
+
         /// <summary>
         /// A body of water (named name): its surface at surface, over a footprint on the ground plane (centre and size,
         /// turned yaw), down to bottom. Only its surface is drawn, in the Water surface (its own see-through, rippling
