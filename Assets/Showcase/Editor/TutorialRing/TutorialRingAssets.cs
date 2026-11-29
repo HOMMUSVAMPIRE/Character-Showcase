@@ -42,7 +42,7 @@ namespace MeridianMotion.Showcase.TutorialRing.EditorTools
         {
             ("L01-move", "Move and look", "Move with {Move} and look around with {Look}.", "", "", ""),
             ("L02-jump", "Jump", "Press {Jump} to jump up the step.", "", "Jumped", ""),
-            ("L03-sprint", "Sprint and sprint jump", "Hold {Sprint} to run, then press {Jump} to leap the gap.", "", "Jumped", ""),
+            ("L03-sprint", "Sprint and sprint jump", "Sprint with {Sprint}, then press {Jump} to leap the gap.", "", "Jumped", ""),
             ("L04-crouch", "Crouch", "Press {Crouch} to crouch through the tunnel, and again to stand.", "", "CrouchStarted", ""),
             ("L05-slide", "Slide", "Sprint with {Sprint}, then press {Crouch} to slide under the bar.", "A slide keeps your speed: carry it across the gap.", "SlideStarted", ""),
             ("L06-roll", "Roll", "Slides stop short of the blockers: press {Roll} to roll through as they open.", "Caught? Wait close to the blockers, and roll just as they open.", "RollStarted", ""),

@@ -23,5 +23,10 @@ namespace MeridianMotion.UI
         public bool Rebindable;
         /// <summary>Whether its binding's been changed from the asset's (an override).</summary>
         public bool Overridden;
+        /// <summary>
+        /// The other actions of its map (shown or not) using its button in the scheme, by name ("Attack, Interact"); "" if
+        /// none.
+        /// </summary>
+        public string AlsoUsedBy = "";
     }
 }

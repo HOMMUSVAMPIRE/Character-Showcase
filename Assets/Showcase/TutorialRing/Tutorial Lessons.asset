@@ -27,7 +27,7 @@ MonoBehaviour:
     clearsOnlyWhile: 
   - id: L03-sprint
     title: Sprint and sprint jump
-    prompt: Hold {Sprint} to run, then press {Jump} to leap the gap.
+    prompt: Sprint with {Sprint}, then press {Jump} to leap the gap.
     followUp: 
     clearsOn: Jumped
     clearsOnlyWhile: 

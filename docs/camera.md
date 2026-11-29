@@ -67,7 +67,7 @@ Prefer working it out from the Transform where that's enough, as the tracker doe
 | Look | Mouse | Right stick |
 | Zoom | Scroll wheel | D-pad up / down |
 | Toggle first / third person | V | Right stick press |
-| Swap shoulder | Q | Right bumper |
+| Swap shoulder | Q | Left bumper |
 | Aim | Right mouse button | Left trigger |
 | Pause menu (frees the cursor) | Escape | B (the Cancel button) |
 | Release cursor, in a scene without the UI | Escape (click to re-lock) | |

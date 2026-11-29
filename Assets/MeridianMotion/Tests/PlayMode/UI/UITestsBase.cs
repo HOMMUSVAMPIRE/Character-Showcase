@@ -49,6 +49,23 @@ namespace MeridianMotion.Tests.UI
             yield return null;
         }
 
+        /// <summary>
+        /// Before a test resets the controls (SavedBindings.ResetToDefaults, ControlOptions.ResetAll), which forgets what's
+        /// kept of them: skips it if anything keeps the player's own (a SavedBindings or a Sprint option under a key not the
+        /// tests'), so a test never wipes the machine's rebinding.
+        /// </summary>
+        protected static void AssumeOnlyTestControlsAreKept()
+        {
+            foreach (SavedBindings saved in Object.FindObjectsByType<SavedBindings>(FindObjectsInactive.Exclude))
+            {
+                Assume.That(saved.Key, Does.StartWith("MeridianMotion.Tests"), $"A Saved Bindings keeps the player's rebinding ({saved.Key}).");
+            }
+            foreach (MeridianMotion.CharacterUI.SprintModeOption sprint in Object.FindObjectsByType<MeridianMotion.CharacterUI.SprintModeOption>(FindObjectsInactive.Exclude))
+            {
+                Assume.That(sprint.Key, Does.StartWith("MeridianMotion.Tests"), $"A Sprint option keeps the player's choice ({sprint.Key}).");
+            }
+        }
+
         protected T Track<T>(T obj) where T : Object
         {
             created.Add(obj);

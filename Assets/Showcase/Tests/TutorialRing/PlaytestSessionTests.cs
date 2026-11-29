@@ -1,10 +1,14 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
+using MeridianMotion.Characters;
 using MeridianMotion.Levels;
 using MeridianMotion.Showcase.TutorialRing;
 using MeridianMotion.Tests;
+using MeridianMotion.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 
 namespace MeridianMotion.Showcase.Tests.TutorialRing
@@ -13,7 +17,9 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
     /// Tests of the playtest session log (PlaytestSessionLog), on the rig's character: a lesson entered and done is logged
     /// with when and how long; respawns are counted toward the lesson last in, and not once the player's been on the
     /// course; a course run is logged with its time,
-    /// splits and respawns; the results are written beside the replay; and ending twice writes once.
+    /// splits and respawns; the results are written beside the replay, saying what the player played with (the scheme they
+    /// started on, each scheme's time, the devices, the rebound buttons and Sprint's mode per scheme); ending twice writes
+    /// once; and the dev keys' Reset Controls puts every control back.
     /// </summary>
     [Category(TestArea.Levels)]
     public class PlaytestSessionTests : CharacterRigFixture
@@ -40,11 +46,139 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             log.Begin(tracker, null);
         }
 
+        private const string SavedKey = "MeridianMotion.Tests.PlaytestSessionTests";
+        private const string KeyboardScheme = "Keyboard&Mouse", GamepadScheme = "Gamepad";
+        private readonly List<InputDevice> devices = new();
+        private PlayerInput playerInput;
+
         [TearDown]
         public void TearDown()
         {
             if (catalog != null) { Object.Destroy(catalog); }
             if (folder != null && Directory.Exists(folder)) { Directory.Delete(folder, true); }
+            // At once, and the reader forgotten: the next test's reader mustn't find this one still there (it would destroy itself).
+            if (playerInput != null)
+            {
+                if (PlayerInputReader.instance != null && PlayerInputReader.instance.gameObject == playerInput.gameObject) { PlayerInputReader.instance = null; }
+                Object.DestroyImmediate(playerInput.gameObject);
+            }
+            playerInput = null;
+            foreach (InputDevice device in devices) { if (device.added) { InputSystem.RemoveDevice(device); } }
+            devices.Clear();
+            PlayerPrefs.DeleteKey(SavedKey);
+        }
+
+        // The player's input made in code: a Player Input on actions with a keyboard and a gamepad scheme (Jump, Sprint and
+        // Attack bound in each), on the test's own keyboard and gamepad, switched by the test; the input reader on it.
+        private PlayerInputReader MakePlayerInput(out Keyboard keyboard, out Gamepad gamepad)
+        {
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            gamepad = InputSystem.AddDevice<Gamepad>();
+            devices.Add(keyboard);
+            devices.Add(gamepad);
+            var actions = rig.Track(ScriptableObject.CreateInstance<InputActionAsset>());
+            actions.AddControlScheme(KeyboardScheme).WithRequiredDevice("<Keyboard>").WithOptionalDevice("<Mouse>");
+            actions.AddControlScheme(GamepadScheme).WithRequiredDevice("<Gamepad>");
+            InputActionMap player = actions.AddActionMap("Player");
+            foreach ((string name, string key, string button) in new[] { ("Jump", "space", "buttonSouth"), ("Sprint", "leftShift", "leftStickPress"), ("Attack", "f", "rightTrigger") })
+            {
+                InputAction action = player.AddAction(name, InputActionType.Button);
+                action.AddBinding($"<Keyboard>/{key}", groups: KeyboardScheme);
+                action.AddBinding($"<Gamepad>/{button}", groups: GamepadScheme);
+            }
+            var input = rig.Track(new GameObject("Input Manager"));
+            input.SetActive(false);
+            playerInput = input.AddComponent<PlayerInput>();
+            playerInput.actions = actions;
+            playerInput.defaultActionMap = "Player";
+            playerInput.neverAutoSwitchControlSchemes = true;
+            var reader = input.AddComponent<PlayerInputReader>();
+            reader.playerInput = playerInput;
+            input.SetActive(true);
+            return reader;
+        }
+
+        private sealed class Option : IControlOption
+        {
+            public string Name => "Test Option";
+            public string OffText => "Off";
+            public string OnText => "On";
+            public bool Value { get; set; }
+            public void ResetToDefault() => Value = false;
+        }
+
+        [UnityTest]
+        public IEnumerator TheResults_SayWhatThePlayerPlayedWith()
+        {
+            PlayerInputReader reader = MakePlayerInput(out Keyboard keyboard, out Gamepad gamepad);
+            Assert.That(PlayerInputReader.instance, Is.SameAs(reader), "Test setup: the reader should be the scene's.");
+            Assert.That(playerInput.SwitchCurrentControlScheme(keyboard), Is.True, "Test setup: the keyboard should be in use.");
+            InputAction jump = playerInput.actions.FindAction("Jump");
+            jump.ApplyBindingOverride(0, "<Keyboard>/j"); // A tester's rebinding from before.
+            yield return SetUpSession();
+            Assert.That(log.Reader, Is.SameAs(reader), "The log should find the player's input reader.");
+
+            rig.LevelTick += 100;
+            Assert.That(playerInput.SwitchCurrentControlScheme(gamepad), Is.True, "Test setup: switching to the gamepad.");
+            reader.SetToggleSprintFor(GamepadScheme, false);
+            yield return null; // The log's Update notes the switch.
+            rig.LevelTick += 50;
+            string path = log.Write(Path.Combine(folder, "Session.mmreplay"));
+            var read = JsonUtility.FromJson<SessionResults>(File.ReadAllText(path));
+
+            Assert.That(read.startScheme, Is.EqualTo(KeyboardScheme));
+            Assert.That(read.schemes.ConvertAll(use => use.scheme), Is.EqualTo(new[] { KeyboardScheme, GamepadScheme }), "Every scheme used, in order.");
+            Assert.That(read.schemes[0].seconds, Is.EqualTo(100 * StepLength).Within(1e-3f), "The keyboard's time.");
+            Assert.That(read.schemes[1].seconds, Is.EqualTo(50 * StepLength).Within(1e-3f), "The gamepad's time.");
+            Assert.That(read.devices, Has.Some.EndsWith("(Keyboard)"), "The devices used: the keyboard...");
+            Assert.That(read.devices, Has.Some.EndsWith("(Gamepad)"), "...and the gamepad.");
+
+            Assert.That(read.controlsAtStart.bindingOverrides.Count, Is.EqualTo(1));
+            BindingOverrideResult rebound = read.controlsAtStart.bindingOverrides[0];
+            Assert.That((rebound.action, rebound.path, rebound.overridePath), Is.EqualTo(("Player/Jump", "<Keyboard>/space", "<Keyboard>/j")));
+            Assert.That(read.controlsAtStart.bindingOverridesJson, Does.Contain("<Keyboard>/j"));
+            SprintModeResult StartMode(string scheme) => read.controlsAtStart.sprintModes.Find(mode => mode.scheme == scheme);
+            SprintModeResult EndMode(string scheme) => read.controlsAtEnd.sprintModes.Find(mode => mode.scheme == scheme);
+            Assert.That((StartMode(GamepadScheme).mode, StartMode(GamepadScheme).chosen), Is.EqualTo(("Toggle", false)), "The gamepad's default, as it started.");
+            Assert.That((StartMode(KeyboardScheme).mode, StartMode(KeyboardScheme).chosen), Is.EqualTo(("Hold", false)), "The keyboard's default.");
+            Assert.That((EndMode(GamepadScheme).mode, EndMode(GamepadScheme).chosen), Is.EqualTo(("Hold", true)), "The gamepad's chosen Hold, at the end.");
+            Assert.That(read.controlsAtEnd.bindingOverrides.Count, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator TheDevKeysResetControls_PutsEveryControlBack()
+        {
+            foreach (SavedBindings existing in Object.FindObjectsByType<SavedBindings>(FindObjectsInactive.Exclude))
+            {
+                Assume.That(existing.Key, Does.StartWith("MeridianMotion.Tests"), "A Saved Bindings keeps the player's own rebinding: not to be wiped.");
+            }
+            Assume.That(ControlOptions.Find("Sprint"), Is.Null, "The player's Sprint option is registered: not to be wiped.");
+            MakePlayerInput(out _, out _);
+            InputActionAsset actions = playerInput.actions;
+            var savedObject = rig.Track(new GameObject("Saved Bindings"));
+            savedObject.SetActive(false);
+            var saved = savedObject.AddComponent<SavedBindings>();
+            saved.Actions = actions;
+            saved.Key = SavedKey;
+            savedObject.SetActive(true);
+            actions.FindAction("Jump").ApplyBindingOverride(0, "<Keyboard>/j");
+            actions.FindAction("Attack").ApplyBindingOverride(1, "<Gamepad>/buttonWest");
+            saved.Save();
+            var option = new Option { Value = true };
+            ControlOptions.Register(option);
+            try
+            {
+                TutorialRingDevKeys.ResetControls();
+                Assert.That(actions.FindAction("Jump").bindings[0].overridePath, Is.Null.Or.Empty, "Every override should be removed.");
+                Assert.That(actions.FindAction("Attack").bindings[1].overridePath, Is.Null.Or.Empty);
+                Assert.That(PlayerPrefs.HasKey(SavedKey), Is.False, "What's saved of them should be forgotten.");
+                Assert.That(option.Value, Is.False, "The control options should be back to their defaults.");
+            }
+            finally
+            {
+                ControlOptions.Unregister(option);
+            }
+            yield return null;
         }
 
         [UnityTest]

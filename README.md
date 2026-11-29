@@ -61,16 +61,16 @@ If you intend to get a full understanding of the project, start with Characters/
 | Action | Keyboard & Mouse | Gamepad |
 | --- | --- | --- |
 | Move | WASD or arrow keys | Left stick |
-| Sprint (held) | Left Shift | Left stick press |
+| Sprint | Left Shift (held) | Left stick press (toggles; either can be changed on the pause menu's controls page) |
 | Jump | Space | South face button |
-| Dash | F | Right trigger |
-| Crouch (and slide, from a sprint) | C | East face button |
-| Roll | Left Ctrl | Left bumper |
+| Dash | F | Right bumper |
+| Crouch (and slide, from a sprint) | Left Ctrl | West face button |
+| Roll | R | East face button |
 | Interact (held: push and pull) | E | North face button |
 | Look | Mouse | Right stick |
 | Zoom | Scroll wheel | D-pad up / down |
 | Toggle first / third person | V | Right stick press |
-| Swap shoulder | Q | Right bumper |
+| Swap shoulder | Q | Left bumper |
 | Aim | Right mouse button | Left trigger |
 | Pause menu (frees the cursor) | Escape | B (the Cancel button) |
 | Release cursor, in a scene without the UI | Escape (click to re-lock) | |

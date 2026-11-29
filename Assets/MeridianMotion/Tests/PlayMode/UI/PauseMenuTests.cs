@@ -13,7 +13,8 @@ namespace MeridianMotion.Tests.UI
     /// no window to take it opens it and pauses the game, and again resumes it, the time scale put back as it was; while
     /// it's open the game is told it needs the pointer and its input stops; its controls page lists the bindings read from
     /// the input actions (but the hidden ones), and Back goes from it back to the main page; and Quit asks first, Back on
-    /// the question keeping the game going.
+    /// the question keeping the game going; and Reset Controls asks first, then puts every binding back (a hidden action's
+    /// too) and the control options' defaults.
     /// </summary>
     [Category(TestArea.UI)]
     public class PauseMenuTests : UITestsBase
@@ -111,6 +112,51 @@ namespace MeridianMotion.Tests.UI
             Assert.That(open.ShowingControls, Is.False, "Back on the controls page should go back to the main page.");
             Assert.That(open.IsClosing, Is.False, "Not close the menu.");
             yield return null;
+        }
+
+        private sealed class Option : IControlOption
+        {
+            public string Name => "Test Option";
+            public string OffText => "Off";
+            public string OnText => "On";
+            public bool Value { get; set; }
+            public void ResetToDefault() => Value = false;
+        }
+
+        [UnityTest]
+        public IEnumerator ResetControls_AsksFirst_ThenPutsEveryControlBack()
+        {
+            manager.HandleBack();
+            PauseMenu open = Open;
+            open.ShowControls();
+            InputAction jump = open.Actions.FindAction("Jump"), attack = open.Actions.FindAction("Attack");
+            jump.ApplyBindingOverride(0, "<Keyboard>/j");
+            attack.ApplyBindingOverride(0, "<Keyboard>/f");
+            AssumeOnlyTestControlsAreKept();
+            var option = new Option { Value = true };
+            ControlOptions.Register(option);
+            try
+            {
+                UIMessageBox question = open.AskToResetControls();
+                Assert.That(question, Is.Not.Null, "Reset Controls should ask first.");
+                Assert.That(jump.bindings[0].overridePath, Is.EqualTo("<Keyboard>/j"), "Asked, nothing's reset yet.");
+                manager.HandleBack();
+                Assert.That(question.IsClosing, Is.True, "Back should answer the question.");
+                Assert.That(jump.bindings[0].overridePath, Is.EqualTo("<Keyboard>/j"), "With No, the controls stay.");
+                Assert.That(option.Value, Is.True);
+                yield return Frames();
+
+                open.AskToResetControls().OnOkButtonClicked();
+                Assert.That(jump.bindings[0].overridePath, Is.Null.Or.Empty, "With Yes, every binding should be put back.");
+                Assert.That(attack.bindings[0].overridePath, Is.Null.Or.Empty, "...a hidden action's too.");
+                Assert.That(option.Value, Is.False, "...and the control options' defaults.");
+                Assert.That(open.IsClosing, Is.False, "The menu stays.");
+            }
+            finally
+            {
+                ControlOptions.Unregister(option);
+            }
+            yield return Frames();
         }
 
         [UnityTest]

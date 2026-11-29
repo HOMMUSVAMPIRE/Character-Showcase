@@ -4,6 +4,7 @@ using System.IO;
 using MeridianMotion.Characters;
 using MeridianMotion.Levels;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace MeridianMotion.Showcase.TutorialRing
 {
@@ -32,6 +33,50 @@ namespace MeridianMotion.Showcase.TutorialRing
         public float finishedAt;
     }
 
+    /// <summary>A binding the player changed (an override on the input actions): the action, its binding's own path and the one it's rebound to.</summary>
+    [Serializable]
+    public class BindingOverrideResult
+    {
+        /// <summary>The action ("Player/Jump").</summary>
+        public string action;
+        /// <summary>The control schemes the binding is in ("Gamepad").</summary>
+        public string groups;
+        /// <summary>The input actions' own path for it ("&lt;Gamepad&gt;/buttonSouth").</summary>
+        public string path;
+        /// <summary>What it's rebound to.</summary>
+        public string overridePath;
+    }
+
+    /// <summary>Whether Sprint was held or toggled in a control scheme, and whether that was the player's choice or the default.</summary>
+    [Serializable]
+    public class SprintModeResult
+    {
+        public string scheme;
+        /// <summary>"Hold" or "Toggle".</summary>
+        public string mode;
+        /// <summary>Whether the player chose it (false: the scheme's default).</summary>
+        public bool chosen;
+    }
+
+    /// <summary>The controls as they were: the bindings the player changed, and Sprint's mode in each control scheme.</summary>
+    [Serializable]
+    public class ControlsResult
+    {
+        public List<BindingOverrideResult> bindingOverrides = new();
+        /// <summary>The overrides as the input actions write them (InputActionAsset.SaveBindingOverridesAsJson: LoadBindingOverridesFromJson puts them back).</summary>
+        public string bindingOverridesJson = "";
+        public List<SprintModeResult> sprintModes = new();
+    }
+
+    /// <summary>How long a control scheme was in use during a play session.</summary>
+    [Serializable]
+    public class SchemeUseResult
+    {
+        public string scheme;
+        /// <summary>Seconds of the session it was the scheme in use.</summary>
+        public float seconds;
+    }
+
     /// <summary>What a play session of the Tutorial Ring leaves behind, beside its replay: written as JSON.</summary>
     [Serializable]
     public class SessionResults
@@ -46,13 +91,26 @@ namespace MeridianMotion.Showcase.TutorialRing
         public int respawns;
         public List<LessonResult> lessons = new();
         public List<CourseRunResult> courseRuns = new();
+        /// <summary>The control scheme in use as the session started ("Keyboard&amp;Mouse", "Gamepad").</summary>
+        public string startScheme = "";
+        /// <summary>Every control scheme used, in the order first used, with how long it was in use.</summary>
+        public List<SchemeUseResult> schemes = new();
+        /// <summary>The devices the player's input was on during the session ("Wireless Controller (DualSenseGamepadHID)").</summary>
+        public List<string> devices = new();
+        /// <summary>The controls as the session started (a tester's rebinding from before shows here).</summary>
+        public ControlsResult controlsAtStart = new();
+        /// <summary>The controls when the results were written.</summary>
+        public ControlsResult controlsAtEnd = new();
     }
 
     /// <summary>
     /// Logs a play session of the Tutorial Ring for afterwards, on the player's character (added by TutorialRingSetup):
     /// the time to each lesson and the respawns in it (from its TutorialLessonTracker, and Checkpoint.Respawned), and the
     /// time, splits and respawns of every course run (each CourseTimer's RunFinished). Times are the level's clock
-    /// (LevelClock), in seconds from the session's start. Whenever the scene's ReplayRecorder saves the session's replay
+    /// (LevelClock), in seconds from the session's start. It also says what the player played with (from the player's input
+    /// reader, PlayerInputReader): the control scheme in use as it started, every scheme used and for how long, the
+    /// devices, and the controls (the bindings rebound, Sprint's mode per scheme) as it started and as the results are
+    /// written. Whenever the scene's ReplayRecorder saves the session's replay
     /// (the pause menu's Save Replay, its Quit in a build, End), the results are written beside it:
     /// "[replay without its extension].results.json". A respawn counts toward the lesson the player was last in, unless
     /// they've been on the course since (a run under way, or started after it). What happens while a replay plays isn't
@@ -78,11 +136,17 @@ namespace MeridianMotion.Showcase.TutorialRing
         private float lessonEnteredAt = float.NegativeInfinity, runStartedAt = float.NegativeInfinity;
         private bool runUnderWay;
         private string endedPath;
+        private PlayerInputReader reader;
+        private string schemeInUse;
+        private float schemeSince;
+        private readonly HashSet<int> devicesSeen = new();
 
         /// <summary>The session's results so far.</summary>
         public SessionResults Results => results;
         /// <summary>The results file last written (null before one is).</summary>
         public string LastWrittenPath { get; private set; }
+        /// <summary>The player's input reader, whose controls are logged (none set: the scene's, PlayerInputReader.instance, as it begins).</summary>
+        public PlayerInputReader Reader { get => reader; set => reader = value; }
 
         private float Now => (float)LevelClock.SecondsAt(LevelClock.Tick - startTick);
 
@@ -106,6 +170,86 @@ namespace MeridianMotion.Showcase.TutorialRing
             if (recorder != null) { recorder.Saved += OnSaved; }
             Checkpoint.Respawned += OnRespawned;
             foreach (CourseTimer timer in FindObjectsByType<CourseTimer>(FindObjectsInactive.Include)) { Listen(timer); }
+            if (reader == null) { reader = PlayerInputReader.instance; }
+            results.startScheme = reader != null ? reader.Scheme ?? "" : "";
+            results.controlsAtStart = Controls(reader);
+            schemeInUse = null;
+            NoteInput();
+        }
+
+        /// <summary>The controls as the reader has them now: the bindings rebound on its actions, and Sprint's mode per scheme.</summary>
+        public static ControlsResult Controls(PlayerInputReader reader)
+        {
+            var controls = new ControlsResult();
+            InputActionAsset actions = reader != null && reader.playerInput != null ? reader.playerInput.actions : null;
+            if (actions == null) { return controls; }
+            foreach (InputActionMap map in actions.actionMaps)
+            {
+                foreach (InputAction action in map.actions)
+                {
+                    foreach (InputBinding binding in action.bindings)
+                    {
+                        if (string.IsNullOrEmpty(binding.overridePath)) { continue; }
+                        controls.bindingOverrides.Add(new BindingOverrideResult
+                        {
+                            action = $"{map.name}/{action.name}",
+                            groups = binding.groups ?? "",
+                            path = binding.path ?? "",
+                            overridePath = binding.overridePath,
+                        });
+                    }
+                }
+            }
+            controls.bindingOverridesJson = actions.SaveBindingOverridesAsJson();
+            string[] schemes = reader.SchemeNames();
+            if (schemes.Length == 0) { schemes = new[] { "" }; }
+            foreach (string scheme in schemes)
+            {
+                controls.sprintModes.Add(new SprintModeResult
+                {
+                    scheme = scheme,
+                    mode = reader.ToggleSprintFor(scheme) ? "Toggle" : "Hold",
+                    chosen = reader.HasToggleSprintChoiceFor(scheme),
+                });
+            }
+            return controls;
+        }
+
+        // The scheme in use and the devices: a scheme's time counted up to now as it changes (and as the results are
+        // written), and each device the player's input is on noted the first time it's seen.
+        private void NoteInput()
+        {
+            if (reader == null) { return; }
+            string scheme = reader.Scheme ?? "";
+            float now = Now;
+            if (schemeInUse != null) { SchemeUse(schemeInUse).seconds += now - schemeSince; }
+            if (scheme != schemeInUse) { SchemeUse(scheme); }
+            schemeInUse = scheme;
+            schemeSince = now;
+            if (reader.playerInput == null) { return; }
+            foreach (InputDevice device in reader.playerInput.devices)
+            {
+                if (devicesSeen.Add(device.deviceId)) { results.devices.Add($"{device.displayName} ({device.layout})"); }
+            }
+        }
+
+        private SchemeUseResult SchemeUse(string scheme)
+        {
+            SchemeUseResult found = results.schemes.Find(use => use.scheme == scheme);
+            if (found != null) { return found; }
+            found = new SchemeUseResult { scheme = scheme };
+            results.schemes.Add(found);
+            return found;
+        }
+
+        // Whether the player's input has changed scheme, or is on a device not yet noted (checked each frame without
+        // allocating: the devices are compared by id).
+        private bool InputChanged()
+        {
+            if ((reader.Scheme ?? "") != schemeInUse) { return true; }
+            if (reader.playerInput == null) { return false; }
+            foreach (InputDevice device in reader.playerInput.devices) { if (!devicesSeen.Contains(device.deviceId)) { return true; } }
+            return false;
         }
 
         /// <summary>Logs a course timer's runs too (Begin listens to those in the scene).</summary>
@@ -185,6 +329,8 @@ namespace MeridianMotion.Showcase.TutorialRing
             if (running && !runUnderWay) { runStartedAt = Now; }
             runUnderWay = running;
             if (!running) { respawnsAtRunStart = results.respawns; }
+            // What the player's playing with (not what a replay plays back with).
+            if (reader != null && !Replaying && InputChanged()) { NoteInput(); }
         }
 
         private void OnSaved(string replayPath) => Write(replayPath);
@@ -198,6 +344,8 @@ namespace MeridianMotion.Showcase.TutorialRing
             if (string.IsNullOrEmpty(replayPath)) { return null; }
             results.replay = Path.GetFileName(replayPath);
             results.seconds = Now;
+            NoteInput();
+            results.controlsAtEnd = Controls(reader);
             string folder = Path.GetDirectoryName(replayPath) ?? "";
             if (folder.Length > 0) { Directory.CreateDirectory(folder); }
             string path = Path.Combine(folder, Path.GetFileNameWithoutExtension(replayPath) + ResultsSuffix);

@@ -15,7 +15,10 @@ namespace MeridianMotion.UI
     /// its Action Map (but its Hidden Actions) is a row, named, with its binding in the scheme; a button's binding can be
     /// rebound (StartRebind: the next button pressed on the scheme's devices; Escape, or the gamepad's Start, cancels).
     /// Rebinding overrides the binding on the actions themselves (so the game, reading the same actions, follows it) and
-    /// saves the overrides (SavedBindings). ResetAll puts the asset's own bindings back.
+    /// saves the overrides (SavedBindings). A row whose button another action of the map also uses in the scheme (one
+    /// left off the list too, as Attack) names it (ControlBinding.AlsoUsedBy): a rebinding onto a used button is allowed,
+    /// and warned of (a Warning notification, and RebindConflicted). ResetAll puts every control back as the game has it
+    /// (SavedBindings.ResetToDefaults: the asset's own bindings, and the control options' defaults).
     /// </summary>
     [AddComponentMenu("Meridian Motion/UI/Controls List")]
     public class ControlsList : DataDisplayList<ControlBinding, ControlBindingDisplay>
@@ -37,6 +40,8 @@ namespace MeridianMotion.UI
         [Min(0f)] [SerializeField] private float rebindCooldown = 0.3f;
         [Tooltip("Seconds a rebinding waits for a button before giving up")]
         [Min(1f)] [SerializeField] private float rebindTimeout = 10f;
+        [Tooltip("The warning's title when a rebinding takes a button another action uses (shown with the other action's name)")]
+        [SerializeField] private string conflictTitle = "Button already used";
 
         private InputActionRebindingExtensions.RebindingOperation operation;
         private bool restoreEnabled;
@@ -54,6 +59,11 @@ namespace MeridianMotion.UI
         public ControlBinding Rebinding { get; private set; }
         /// <summary>Raised when a rebinding ends: the control, and whether it was rebound (not cancelled).</summary>
         public event Action<ControlBinding, bool> RebindEnded;
+        /// <summary>
+        /// Raised when a control's rebound (StartRebind's choice, or SetBinding) to a button other actions use in its scheme:
+        /// the control, and the others' names ("Attack", or "Attack, Interact").
+        /// </summary>
+        public event Action<ControlBinding, string> RebindConflicted;
 
         /// <summary>Sets what's listed: the actions, the action map, and those left off.</summary>
         public void Configure(InputActionAsset asset, string map, string[] hidden)
@@ -67,11 +77,13 @@ namespace MeridianMotion.UI
         {
             ControlSchemeTracker.Listen();
             ControlSchemeTracker.Changed += OnDeviceChanged;
+            SavedBindings.ControlsReset += OnControlsReset;
         }
 
         protected virtual void OnDisable()
         {
             ControlSchemeTracker.Changed -= OnDeviceChanged;
+            SavedBindings.ControlsReset -= OnControlsReset;
             CancelRebind();
         }
 
@@ -92,6 +104,7 @@ namespace MeridianMotion.UI
             if (map == null) { return rows; }
             var hidden = new HashSet<string>(hiddenActions);
             InputBinding mask = scheme != null ? InputBinding.MaskByGroup(scheme) : default;
+            List<(InputAction action, string path, List<InputControl> controls)> used = UsedButtons(map, scheme, mask);
             foreach (InputAction action in map.actions)
             {
                 if (hidden.Contains(action.name)) { continue; }
@@ -112,9 +125,89 @@ namespace MeridianMotion.UI
                     BindingText = string.IsNullOrEmpty(text) ? "-" : text,
                     Rebindable = action.type == InputActionType.Button && index >= 0 && !composite,
                     Overridden = index >= 0 && !string.IsNullOrEmpty(action.bindings[index].overridePath),
+                    AlsoUsedBy = first < 0 ? "" : AlsoUsedBy(action, first, scheme, mask, used),
                 };
             }
             return rows;
+        }
+
+        /// <summary>
+        /// The other actions of its map (those left off the list too) that use the control's button in its scheme, by
+        /// name ("Attack", or "Attack, Interact"); "" if none.
+        /// </summary>
+        public string ConflictsOf(ControlBinding binding)
+        {
+            if (binding == null || binding.Action == null || binding.BindingIndex < 0) { return ""; }
+            InputActionMap map = binding.Action.actionMap;
+            InputBinding mask = binding.Scheme != null ? InputBinding.MaskByGroup(binding.Scheme) : default;
+            return AlsoUsedBy(binding.Action, binding.BindingIndex, binding.Scheme, mask, UsedButtons(map, binding.Scheme, mask));
+        }
+
+        // Every binding of the map's actions in the scheme (composites' parts, not their heads): the action, the binding's
+        // path, and the controls of the devices there are that it names (so "<Gamepad>/a" and "<Gamepad>/buttonSouth" are
+        // seen to be one button), worked out once for all the rows.
+        private static List<(InputAction action, string path, List<InputControl> controls)> UsedButtons(InputActionMap map, string scheme, InputBinding mask)
+        {
+            var used = new List<(InputAction, string, List<InputControl>)>();
+            if (map == null) { return used; }
+            foreach (InputAction action in map.actions)
+            {
+                for (int i = 0; i < action.bindings.Count; i++)
+                {
+                    InputBinding binding = action.bindings[i];
+                    if (binding.isComposite || string.IsNullOrEmpty(binding.effectivePath)) { continue; }
+                    if (scheme != null && !mask.Matches(binding)) { continue; }
+                    used.Add((action, binding.effectivePath, ControlsAt(binding.effectivePath)));
+                }
+            }
+            return used;
+        }
+
+        private static List<InputControl> ControlsAt(string path)
+        {
+            var controls = new List<InputControl>();
+            foreach (InputDevice device in InputSystem.devices)
+            {
+                InputControl control = InputControlPath.TryFindControl(device, path);
+                if (control != null) { controls.Add(control); }
+            }
+            return controls;
+        }
+
+        // The other actions using any of the buttons of the action's binding at index (a composite's: any of its parts in
+        // the scheme), by name; "" if none.
+        private static string AlsoUsedBy(InputAction action, int index, string scheme, InputBinding mask,
+            List<(InputAction action, string path, List<InputControl> controls)> used)
+        {
+            var paths = new List<string>();
+            if (action.bindings[index].isComposite)
+            {
+                for (int i = index + 1; i < action.bindings.Count && action.bindings[i].isPartOfComposite; i++)
+                {
+                    if (scheme == null || mask.Matches(action.bindings[i])) { paths.Add(action.bindings[i].effectivePath); }
+                }
+            }
+            else { paths.Add(action.bindings[index].effectivePath); }
+            var others = new List<string>();
+            foreach (string path in paths)
+            {
+                if (string.IsNullOrEmpty(path)) { continue; }
+                List<InputControl> controls = null;
+                foreach ((InputAction other, string otherPath, List<InputControl> otherControls) in used)
+                {
+                    if (other == action) { continue; }
+                    string name = Spaced(other.name);
+                    if (others.Contains(name)) { continue; }
+                    bool same = string.Equals(path, otherPath, StringComparison.OrdinalIgnoreCase);
+                    if (!same)
+                    {
+                        controls ??= ControlsAt(path);
+                        foreach (InputControl control in otherControls) { if (controls.Contains(control)) { same = true; break; } }
+                    }
+                    if (same) { others.Add(name); }
+                }
+            }
+            return string.Join(", ", others);
         }
 
         // A composite's binding as shown: each of its parts' first binding in the scheme, in order ("W/A/S/D", where a part
@@ -195,17 +288,19 @@ namespace MeridianMotion.UI
         {
             if (binding == null || binding.BindingIndex < 0) { return; }
             binding.Action.ApplyBindingOverride(binding.BindingIndex, path);
+            WarnIfUsed(binding);
             Changed();
         }
 
-        /// <summary>Puts back the asset's own bindings for every action listed (overrides removed), and saves.</summary>
+        /// <summary>
+        /// Puts every control back as the game has it (SavedBindings.ResetToDefaults): every binding override removed from
+        /// its actions (those of every map, the actions left off the list too), what's saved of them forgotten, and every
+        /// control option the game's registered (Sprint held or toggled) put back to its default; the rows drawn again.
+        /// </summary>
         public void ResetAll()
         {
             CancelRebind();
-            InputActionMap map = actions != null ? actions.FindActionMap(actionMap) : null;
-            if (map == null) { return; }
-            foreach (InputAction action in map.actions) { action.RemoveAllBindingOverrides(); }
-            Changed();
+            SavedBindings.ResetToDefaults(actions);
         }
 
         /// <summary>
@@ -254,8 +349,31 @@ namespace MeridianMotion.UI
             rebindEndedAt = UIClock.Now;
             UIManager.ReleaseInput();
             if (binding != null) { RowOf(binding)?.SetListening(false); }
+            if (rebound && binding != null) { WarnIfUsed(binding); }
             if (rebound) { Changed(); }
             RebindEnded?.Invoke(binding, rebound);
+        }
+
+        // A control rebound to a button other actions use is allowed (the player may mean it, or be about to move the other),
+        // and warned of: a Warning notification naming them (if the UI has the style), and RebindConflicted.
+        private void WarnIfUsed(ControlBinding binding)
+        {
+            string others = ConflictsOf(binding);
+            if (others.Length == 0) { return; }
+            string button = binding.Action.GetBindingDisplayString(binding.BindingIndex);
+            Notifications notifications = Notifications.Instance;
+            if (notifications != null && notifications.PrefabOf(Notifications.Type.Warning) != null)
+            {
+                notifications.ShowNotification(conflictTitle, $"{binding.DisplayName} and {others} both use {button}.",
+                    type: Notifications.Type.Warning);
+            }
+            RebindConflicted?.Invoke(binding, others);
+        }
+
+        // Reset Controls (here or anywhere): the rows drawn again, from the actions' own bindings.
+        private void OnControlsReset()
+        {
+            if (isActiveAndEnabled) { RefreshAndForget(); }
         }
 
         // A binding's changed: saved, and the rows drawn again.

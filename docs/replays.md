@@ -24,7 +24,7 @@ Nothing goes to a file until it's saved. A recording that reaches the recorder's
 - **macOS:** `~/Library/Application Support/<company>/<product>/Replays`
 - **Linux:** `~/.config/unity3d/<company>/<product>/Replays`
 
-**Results beside it.** In the Tutorial Ring, each saved replay gets a results file beside it, `[replay].results.json`: the time to each lesson and the respawns in it, and the time, splits and respawns of every course run (its `PlaytestSessionLog`: see [The Tutorial Ring](showcase/levels.md#the-tutorial-ring)).
+**Results beside it.** In the Tutorial Ring, each saved replay gets a results file beside it, `[replay].results.json`: the time to each lesson and the respawns in it, the time, splits and respawns of every course run, and what the player played with: the control scheme they started on, each scheme's time, the devices, and the controls (the rebound buttons and Sprint's mode per scheme) as the session started and as it was written (its `PlaytestSessionLog`: see [The Tutorial Ring](showcase/levels.md#the-tutorial-ring)).
 
 **Playtests save themselves.** In a build, quitting from the pause menu saves the run first if nothing's been saved this session, and so does Load Replay. (`ReplayMenu`'s Save On Quit: In Builds by default, or Always, or Never.) A tester who plays and quits leaves a replay; ask them to send the Replays folder. Closing the window some other way (Alt+F4, the dock) doesn't save.
 

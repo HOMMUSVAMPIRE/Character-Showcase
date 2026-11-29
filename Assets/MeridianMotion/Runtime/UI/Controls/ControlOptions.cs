@@ -18,6 +18,12 @@ namespace MeridianMotion.UI
         string OnText { get; }
         /// <summary>Whether it's on.</summary>
         bool Value { get; set; }
+        /// <summary>
+        /// Puts it back as the game has it by default, forgetting the player's choice (and whatever it keeps of it): what
+        /// Reset Controls does (ControlOptions.ResetAll). (Not named Reset: on a MonoBehaviour, Unity calls a Reset in the
+        /// editor as the component's added.)
+        /// </summary>
+        void ResetToDefault();
     }
 
     /// <summary>The control options the game's registered (see IControlOption), by name.</summary>
@@ -47,6 +53,19 @@ namespace MeridianMotion.UI
         {
             for (int i = options.Count - 1; i >= 0; i--) { if (options[i].Name == name) { return options[i]; } }
             return null;
+        }
+
+        /// <summary>
+        /// Raises Changed, for an option whose value changed by itself (one that follows the device in use, say), so what
+        /// shows it shows it again.
+        /// </summary>
+        public static void NotifyChanged() => Changed?.Invoke();
+
+        /// <summary>Puts every option registered back to its default (ResetToDefault), and raises Changed.</summary>
+        public static void ResetAll()
+        {
+            foreach (IControlOption option in options.ToArray()) { option.ResetToDefault(); }
+            Changed?.Invoke();
         }
 
         /// <summary>Sets an option's value and raises Changed.</summary>

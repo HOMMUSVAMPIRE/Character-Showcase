@@ -17,7 +17,8 @@ namespace MeridianMotion.Tests.UI
     /// action (but the hidden ones) with its binding in the scheme in use, a button's rebindable and a stick's or a
     /// composite's not; switching to a gamepad listing the gamepad's bindings; a button rebound by pressing the new one,
     /// the UI's Back held off meanwhile (with a gamepad, the button that started it, still held, not taken for the new
-    /// one); a rebinding saved, and reset.
+    /// one); a rebinding saved, and reset (every override, a hidden action's too, and the control options); a rebinding onto
+    /// a button another action uses (a hidden one too) allowed, and warned of, naming the other.
     /// </summary>
     [Category(TestArea.UI)]
     public class ControlsListTests : UITestsBase
@@ -236,6 +237,73 @@ namespace MeridianMotion.Tests.UI
             list.ResetAll();
             Assert.That(action.bindings[jump.BindingIndex].effectivePath, Is.EqualTo("<Keyboard>/space"), "Reset should put the asset's binding back.");
             Assert.That(PlayerPrefs.GetString(SavedKey, ""), Does.Not.Contain("<Keyboard>/j"), "...and save that.");
+        }
+
+        private sealed class Option : IControlOption
+        {
+            public string Name => "Test Option";
+            public string OffText => "Off";
+            public string OnText => "On";
+            public bool Value { get; set; }
+            public void ResetToDefault() => Value = false;
+        }
+
+        [UnityTest]
+        public IEnumerator ResetAll_RemovesEveryOverride_HiddenActionsToo_AndResetsTheControlOptions()
+        {
+            list.ForcedScheme = "Keyboard&Mouse";
+            yield return Shown(3);
+            InputAction jump = actions.FindAction("Jump"), attack = actions.FindAction("Attack");
+            jump.ApplyBindingOverride(0, "<Keyboard>/j");
+            attack.ApplyBindingOverride(0, "<Keyboard>/f");
+            saved.Save();
+            AssumeOnlyTestControlsAreKept();
+            var option = new Option { Value = true };
+            ControlOptions.Register(option);
+            try
+            {
+                list.ResetAll();
+                Assert.That(jump.bindings[0].overridePath, Is.Null.Or.Empty, "Reset should remove a shown action's override.");
+                Assert.That(attack.bindings[0].overridePath, Is.Null.Or.Empty, "...and a hidden action's.");
+                Assert.That(PlayerPrefs.HasKey(SavedKey), Is.False, "What's saved of them should be forgotten.");
+                Assert.That(option.Value, Is.False, "The control options should be back to their defaults.");
+            }
+            finally
+            {
+                ControlOptions.Unregister(option);
+            }
+            yield return Waits.WaitUntil(() => !list.IsUpdating && list.ShownItems.Count() == 3 && !Row("Jump").Data.Overridden);
+        }
+
+        [UnityTest]
+        public IEnumerator RebindingOntoAButtonInUse_IsAllowed_AndWarned_NamingTheOther_HiddenOrNot()
+        {
+            list.ForcedScheme = "Keyboard&Mouse";
+            yield return Shown(3);
+            Assert.That(Row("Jump").Data.AlsoUsedBy, Is.Empty, "Test setup: with the asset's bindings, nothing's shared.");
+            ControlBinding jump = Row("Jump").Data;
+            string warnedOf = null;
+            list.RebindConflicted += (_, others) => warnedOf = others;
+
+            list.SetBinding(jump, "<Mouse>/leftButton");
+            Assert.That(actions.FindAction("Jump").bindings[jump.BindingIndex].effectivePath, Is.EqualTo("<Mouse>/leftButton"),
+                "A rebinding onto a button in use should be allowed.");
+            Assert.That(warnedOf, Is.EqualTo("Attack"), "It should warn, naming the other action, though the list doesn't show it.");
+            yield return Waits.WaitUntil(() => !list.IsUpdating && list.ShownItems.Count() == 3 && Row("Jump").Data.Overridden);
+            Assert.That(Row("Jump").Data.AlsoUsedBy, Is.EqualTo("Attack"));
+            Assert.That(Row("Jump").ShownConflict, Is.EqualTo("ALSO ATTACK"), "Its row should say so.");
+
+            // Onto a composite's part (Move's W): both rows say so.
+            warnedOf = null;
+            list.SetBinding(Row("Jump").Data, "<Keyboard>/w");
+            Assert.That(warnedOf, Is.EqualTo("Move"));
+            yield return Waits.WaitUntil(() => !list.IsUpdating && list.ShownItems.Count() == 3 && Row("Jump").Data.AlsoUsedBy == "Move");
+            Assert.That(Row("Move").Data.AlsoUsedBy, Is.EqualTo("Jump"), "The composite's row should name the action sharing its key.");
+
+            // A button no other action uses: no warning.
+            warnedOf = null;
+            list.SetBinding(Row("Jump").Data, "<Keyboard>/k");
+            Assert.That(warnedOf, Is.Null);
         }
 
         [Test]

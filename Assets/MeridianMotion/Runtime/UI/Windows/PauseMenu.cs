@@ -15,7 +15,8 @@ namespace MeridianMotion.UI
     ///
     /// Controls is a tab of its own (its Page Tabs, a TabGroup, with the main page's tab): its Controls List, a row per
     /// input action with its binding in the control scheme the player's using (following a switch to a gamepad and
-    /// back), a button's binding rebound by clicking it (ControlsList), Reset Controls putting the asset's back. (A menu
+    /// back), a button's binding rebound by clicking it (ControlsList), Reset Controls (asked first, with a yes/no dialog)
+    /// putting every control back as the game has it: the asset's bindings, and the control options' defaults. (A menu
     /// without a list lists the bindings as text, in Controls Text.) Back on it goes back to the main page. Replays is a
     /// tab shown only while the game's registered replay controls (ReplayControls): Save Replay and Load Replay, each
     /// greyed out when it can't be done, and their status. Quit tells the replay controls first (BeforeQuit). Without tabs,
@@ -67,6 +68,8 @@ namespace MeridianMotion.UI
         [Header("Quit")]
         [Tooltip("What the dialog asks before quitting")]
         [SerializeField] private string quitQuestion = "Quit the game?";
+        [Tooltip("What the dialog asks before Reset Controls puts every control back as the game has it")]
+        [SerializeField] private string resetControlsQuestion = "Reset every control to its default? Rebound buttons and the Sprint choices are lost.";
 
         private float timeScaleBefore = 1f;
         private bool paused;
@@ -192,11 +195,33 @@ namespace MeridianMotion.UI
         /// <summary>The bindings listed on the controls page (as last filled): its list's, for the scheme it shows, else its text.</summary>
         public string ShownControls => controlsList != null ? controlsList.Listing(controlsList.Scheme) : controlsText != null ? controlsText.text : "";
 
-        /// <summary>Puts back the input actions' own bindings (the controls list's ResetAll): for its Reset button.</summary>
-        public void ResetControls()
+        /// <summary>
+        /// Asks whether to reset the controls (a yes/no dialog), and resets them if so (ResetControlsNow): for its Reset
+        /// button. Without the dialog (no UI Manager with one), they're reset at once.
+        /// </summary>
+        public void ResetControls() => AskToResetControls();
+
+        /// <summary>Asks whether to reset the controls, returning the dialog (null, the controls reset at once, without one).</summary>
+        public UIMessageBox AskToResetControls()
+        {
+            bool canAsk = UIManager.instance != null && UIManager.instance.YesNoDialogPrefab != null;
+            UIMessageBox question = canAsk ? UIMessageBox.OpenYesNoDialog(resetControlsQuestion, ResetControlsNow, KeepPlaying) : null;
+            if (question == null) { ResetControlsNow(); }
+            return question;
+        }
+
+        /// <summary>
+        /// Puts every control back as the game has it, at once: every binding override removed and the control options'
+        /// defaults (the controls list's ResetAll, SavedBindings.ResetToDefaults), and the page shown again.
+        /// </summary>
+        public void ResetControlsNow()
         {
             if (controlsList != null) { controlsList.ResetAll(); }
-            else { FillControls(); }
+            else
+            {
+                SavedBindings.ResetToDefaults(actions);
+                FillControls();
+            }
         }
 
         // The controls page's listing, read from the actions now (so a rebinding shows).

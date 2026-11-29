@@ -7,6 +7,8 @@ namespace MeridianMotion.UI
     /// A controls list's row (ControlsList): the action's name and its binding. A button's binding is on a button that
     /// rebinds it (OnBindingClicked, wired to it), reading Listening Text while it waits for the new button; a binding that
     /// can't be rebound (a stick, a composite) is plain text. Overridden Mark shows while its binding isn't the asset's.
+    /// While another action uses its button in the scheme (ControlBinding.AlsoUsedBy), its name says so, in the theme's
+    /// Warning colour (Conflict Format).
     /// </summary>
     [AddComponentMenu("Meridian Motion/UI/Control Binding Display")]
     public class ControlBindingDisplay : DataDisplay<ControlBinding>
@@ -23,9 +25,14 @@ namespace MeridianMotion.UI
         [SerializeField] private GameObject overriddenMark;
         [Tooltip("What the binding button reads while it waits for the new button")]
         [SerializeField] private string listeningText = "PRESS A BUTTON";
+        [Tooltip("What's added to the action's name while another action uses its button ({0}: the other's name)")]
+        [SerializeField] private string conflictFormat = "ALSO {0}";
 
         /// <summary>Whether it's waiting for its new button.</summary>
         public bool Listening { get; private set; }
+
+        /// <summary>What its name says of another action using its button ("" if none does).</summary>
+        public string ShownConflict => Data != null && !string.IsNullOrEmpty(Data.AlsoUsedBy) ? string.Format(conflictFormat, Data.AlsoUsedBy.ToUpperInvariant()) : "";
 
         /// <summary>What its binding button reads (or its plain text, if it can't be rebound).</summary>
         public string ShownBinding => Data != null && Data.Rebindable ? (bindingButtonText != null ? bindingButtonText.text : "") : (bindingText != null ? bindingText.text : "");
@@ -33,7 +40,12 @@ namespace MeridianMotion.UI
         protected override void Refresh()
         {
             if (Data == null) { return; }
-            if (nameText != null) { nameText.text = Data.DisplayName; }
+            if (nameText != null)
+            {
+                string conflict = ShownConflict;
+                nameText.text = conflict.Length == 0 ? Data.DisplayName
+                    : $"{Data.DisplayName}  <size=75%><color=#{ColorUtility.ToHtmlStringRGB(UITheme.Current.Color(UIColorRole.Warning))}>{conflict}</color></size>";
+            }
             UIUtility.SetActive(bindingButton, Data.Rebindable);
             UIUtility.SetActive(bindingText, !Data.Rebindable);
             if (bindingText != null) { bindingText.text = Data.BindingText; }
