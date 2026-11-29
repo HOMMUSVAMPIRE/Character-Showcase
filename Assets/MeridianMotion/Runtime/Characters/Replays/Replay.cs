@@ -63,8 +63,17 @@ namespace MeridianMotion.Characters
         /// <summary>This build, as a replay records it.</summary>
         public static string ThisBuild => $"{Application.version} (Unity {Application.unityVersion}{(Application.isEditor ? ", editor" : "")})";
 
-        /// <summary>A new file's path in Folder for a replay of the scene, named for the scene and the time.</summary>
-        public static string NewPath(string scene) => Path.Combine(Folder, $"{scene} {DateTime.Now:yyyy-MM-dd HH-mm-ss}{FileExtension}");
+        /// <summary>
+        /// A new file's path in Folder for a replay of the scene, named for the scene and the time (and a number, for a
+        /// second saved within the same second, which would otherwise write over the first).
+        /// </summary>
+        public static string NewPath(string scene)
+        {
+            string name = $"{scene} {DateTime.Now:yyyy-MM-dd HH-mm-ss}";
+            string path = Path.Combine(Folder, name + FileExtension);
+            for (int n = 2; File.Exists(path); n++) { path = Path.Combine(Folder, $"{name} ({n}){FileExtension}"); }
+            return path;
+        }
 
         /// <summary>The newest replay file of the scene in the folder (Folder, if none's given), or null.</summary>
         public static string LatestFor(string scene, string folder = null)
@@ -83,6 +92,25 @@ namespace MeridianMotion.Characters
                 }
             }
             return latest;
+        }
+
+        /// <summary>The scene's replay files in the folder (Folder, if none's given), newest first (by when they were written).</summary>
+        public static List<string> AllFor(string scene, string folder = null)
+        {
+            folder ??= Folder;
+            var found = new List<string>();
+            if (!Directory.Exists(folder)) { return found; }
+            found.AddRange(Directory.GetFiles(folder, $"{scene} *{FileExtension}"));
+            // Each file's time read once; two written in the same tick, by name without the extension, later first
+            // ("[scene] [time] (2)" before "[scene] [time]": NewPath's numbering).
+            var written = new Dictionary<string, DateTime>(found.Count);
+            foreach (string path in found) { written[path] = File.GetLastWriteTimeUtc(path); }
+            found.Sort((a, b) =>
+            {
+                int byTime = written[b].CompareTo(written[a]);
+                return byTime != 0 ? byTime : string.CompareOrdinal(Path.GetFileNameWithoutExtension(b), Path.GetFileNameWithoutExtension(a));
+            });
+            return found;
         }
 
         /// <summary>Writes it to a file, making its folder if need be.</summary>

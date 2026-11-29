@@ -58,6 +58,29 @@ namespace MeridianMotion.Characters
         /// <summary>The events of a moment it raises (see MovementComponent.OneOffEvents): a jump off the rope.</summary>
         public override MovementEvents OneOffEvents => MovementEvents.Jumped;
         public override bool IsActive(MMotionMotor motor) => motor.ropeSwing.IsSwinging;
+
+        /// <summary>The hint's action (jumping to the rope catches it), label and icon (the UI icon library's).</summary>
+        public const string HintAction = "Jump", HintLabel = "Jump to the rope", HintIcon = "rope";
+
+        /// <summary>A hint for the nearest rope within hintReach (across the floor, and no higher than a jump: InteractionOffers.JumpHintRise), while the character's free on the ground.</summary>
+        public override void AddOffers(MMotionMotor motor, float hintReach, System.Collections.Generic.List<InteractionOffer> offers)
+        {
+            if (hintReach <= 0f || ropeGrabReach <= 0f || !InteractionOffers.FreeOnTheGround(motor, this)) { return; }
+            InteractionOffers.PoseOf(motor, out Vector3 feet, out _, out _);
+            MeridianMotion.Levels.SwingRope nearest = null;
+            Vector3 at = Vector3.zero;
+            float best = 0f;
+            System.Collections.Generic.IReadOnlyList<MeridianMotion.Levels.SwingRope> all = MeridianMotion.Levels.SwingRope.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                MeridianMotion.Levels.SwingRope candidate = all[i];
+                Vector3 point = candidate.ClosestPoint(feet, out _);
+                if (!InteractionOffers.InHintReach(motor, feet, point, hintReach, InteractionOffers.JumpHintRise, out float distance)) { continue; }
+                if (!InteractionOffers.Nearer(distance, point, nearest != null, best, at)) { continue; }
+                nearest = candidate; at = point; best = distance;
+            }
+            if (nearest != null) { offers.Add(new InteractionOffer(OfferKind.Hint, HintAction, HintLabel, HintIcon, nearest, at, best)); }
+        }
         /// <summary>Swinging, the character holds on to the rope, which holds it up.</summary>
         public override AbilityTraits Traits => AbilityTraits.Supported | AbilityTraits.Attached;
         /// <summary>The events of RopeSwinging starting and ending (see MovementComponent.StateEvents).</summary>

@@ -119,6 +119,23 @@ namespace MeridianMotion.Tests.UI
         }
 
         [UnityTest]
+        public IEnumerator SeveralSaved_AreListedNewestFirst_AndAnOlderOnePlays()
+        {
+            yield return Ready();
+            Vector3 firstStart = rig.Position;
+            yield return Walk(30);
+            menu.SaveReplay();
+            yield return Walk(30);
+            menu.SaveReplay();
+            var listed = menu.SavedReplays;
+            Assert.That(listed.Count, Is.EqualTo(2), "Both saves are listed (two in one second kept apart).");
+            Assert.That(listed.All(label => label.Contains(":")), Is.True, "Each says when and how long.");
+            menu.LoadReplay(1);
+            Assert.That(recorder.IsPlaying, Is.True, "The older one plays...");
+            Assert.That(Vector3.Distance(rig.Position, firstStart), Is.LessThan(0.001f), "...from where its run began.");
+        }
+
+        [UnityTest]
         public IEnumerator ReplayAgain_PlaysItFromItsStartOnceMore()
         {
             yield return Ready();

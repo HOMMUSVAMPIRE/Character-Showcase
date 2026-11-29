@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using MeridianMotion.Characters;
 using MeridianMotion.UI;
@@ -93,6 +94,55 @@ namespace MeridianMotion.CharacterUI
             {
                 UIMessageBox.OpenError(path == null ? "There's no replay of this level to play." : $"Couldn't play the replay {Path.GetFileName(path)}.");
             }
+        }
+
+        /// <summary>The newest saved replays of the scene (PauseMenu.MostReplaysListed), each as when, how long and on what build.</summary>
+        public IReadOnlyList<string> SavedReplays
+        {
+            get
+            {
+                listedPaths.Clear();
+                listedLabels.Clear();
+                if (recorder == null) { return listedLabels; }
+                foreach (string path in Replay.AllFor(recorder.SceneName))
+                {
+                    if (listedPaths.Count >= PauseMenu.MostReplaysListed) { break; }
+                    listedPaths.Add(path);
+                    listedLabels.Add(LabelOf(path));
+                }
+                return listedLabels;
+            }
+        }
+
+        /// <summary>Plays the saved replay at index in SavedReplays (as last listed); out of range, nothing.</summary>
+        public void LoadReplay(int index)
+        {
+            if (recorder == null) { return; }
+            if (index < 0 || index >= listedPaths.Count) { return; }
+            string path = listedPaths[index];
+            if (SavesFirst && CanSave && !ReplayRecorder.SavedThisSession) { recorder.Save(); }
+            if (!recorder.PlayFile(path)) { UIMessageBox.OpenError($"Couldn't play the replay {Path.GetFileName(path)}."); }
+        }
+
+        private readonly List<string> listedPaths = new(), listedLabels = new();
+        // Each file's label, read once (its header: when, how long, the build), by its path and when it was written.
+        private readonly Dictionary<(string, DateTime), string> labels = new();
+
+        private string LabelOf(string path)
+        {
+            var key = (path, File.GetLastWriteTimeUtc(path));
+            if (labels.TryGetValue(key, out string label)) { return label; }
+            try
+            {
+                Replay replay = Replay.Load(path);
+                label = $"{replay.Recorded:yyyy-MM-dd HH:mm}   {Clock(replay.Seconds)}   {replay.Build}";
+            }
+            catch (Exception)
+            {
+                label = Path.GetFileNameWithoutExtension(path);
+            }
+            labels[key] = label;
+            return label;
         }
 
         public void BeforeQuit()

@@ -187,6 +187,34 @@ namespace MeridianMotion.Levels
             Show();
         }
 
+        /// <summary>
+        /// The gate the racer comes to next, for a marker over it: before a run, the gate that starts one (a Start, or a
+        /// Start And Finish); during one, the next split in order, else the gate that ends it (a Finish, or the Start And
+        /// Finish). Null if the course has no such gate.
+        /// </summary>
+        public TimingGate NextGate
+        {
+            get
+            {
+                TimingGate found = null;
+                // Indexed, not foreach: an IReadOnlyList's enumerator is boxed, and a HUD asks every frame.
+                IReadOnlyList<TimingGate> gates = TimingGate.All;
+                for (int i = 0; i < gates.Count; i++)
+                {
+                    TimingGate gate = gates[i];
+                    if (gate.Timer != this) { continue; }
+                    bool wanted = !IsRunning
+                        ? gate.Role is TimingGateRole.Start or TimingGateRole.StartAndFinish
+                        : gate.Role == TimingGateRole.Split ? gate.SplitIndex == currentSplits.Count
+                        : gate.Role is TimingGateRole.Finish or TimingGateRole.StartAndFinish;
+                    if (!wanted) { continue; }
+                    // During a run, the next split comes before the finish.
+                    if (found == null || (IsRunning && gate.Role == TimingGateRole.Split)) { found = gate; }
+                }
+                return found;
+            }
+        }
+
         /// <summary>The course's times as a line of text: the run under way (or the last), the last and best, speed, and the splits.</summary>
         public string Readout()
         {

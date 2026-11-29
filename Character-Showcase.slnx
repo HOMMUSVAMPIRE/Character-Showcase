@@ -2,10 +2,10 @@
   <Project Path="MeridianMotion.Characters.csproj" />
   <Project Path="MeridianMotion.Showcase.CharacterAudio.csproj" />
   <Project Path="MeridianMotion.Tests.PlayMode.csproj" />
+  <Project Path="MeridianMotion.Levels.csproj" />
   <Project Path="MeridianMotion.Showcase.Levels.csproj" />
   <Project Path="MeridianMotion.UI.csproj" />
   <Project Path="MeridianMotion.Tests.EditMode.csproj" />
-  <Project Path="MeridianMotion.Levels.csproj" />
   <Project Path="MeridianMotion.EditorTools.csproj" />
   <Project Path="MeridianMotion.Showcase.Tests.Grass.csproj" />
   <Project Path="MeridianMotion.Showcase.Tests.Audio.csproj" />

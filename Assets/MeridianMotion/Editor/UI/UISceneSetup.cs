@@ -67,8 +67,58 @@ namespace MeridianMotion.UI.EditorTools
                     else { context.inputReader.gameObject.AddComponent<SprintModeOption>(); }
                 }
             }
+            AddHUDLinks(context);
             EditorUtility.SetDirty(manager);
             context.notes.Add("The UI frees the cursor and stops the player's input while its windows need it, and Back is the UI's.");
+        }
+
+        /// <summary>
+        /// The bridges from the player's character to the HUD (Character UI's: the interact prompt's, InteractionPrompts; the
+        /// minimap's, MinimapLink; the ability bar's, AbilityBarLink; and the reticle, a HUDWidget the camera's aiming shows), each on an object of its own in the setup, unless the scene has one outside
+        /// it. The setup is made afresh each time, so a scene that wants other settings (Show Hints off, other abilities)
+        /// keeps its own outside the setup.
+        /// </summary>
+        private static void AddHUDLinks(CharacterSceneSetup.SetupContext context)
+        {
+            if (AddLink<InteractionPrompts>(context, "Interaction Prompts") != null)
+            {
+                context.notes.Add("Added Interaction Prompts: the interact prompt shows what the player's character could do with what's near it (Show Hints turns its hints off).");
+            }
+            if (AddLink<MinimapLink>(context, "Minimap Link") != null)
+            {
+                context.notes.Add("Added the Minimap Link: a minimap in the scene (the showcase HUD's) follows the player's character.");
+            }
+            // The reticle, shown while the camera aims (the rig's On Aiming Changed).
+            var reticlePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(UIAssets.HUDPath("Reticle"));
+            bool hasReticle = context.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<HUDWidget>(true))
+                .Any(widget => widget.Prefab == reticlePrefab);
+            if (!hasReticle && reticlePrefab != null)
+            {
+                var holder = new GameObject("Reticle", typeof(HUDWidget));
+                holder.transform.SetParent(context.setup, false);
+                if (context.withUndo) { Undo.RegisterCreatedObjectUndo(holder, "Set Up Scene"); }
+                HUDWidget reticle = holder.GetComponent<HUDWidget>();
+                reticle.Prefab = reticlePrefab;
+                if (context.camera != null) { Connect(context.camera.OnAimingChanged, reticle, reticle.SetShown); }
+                context.notes.Add("Added the Reticle, shown while the camera aims.");
+            }
+            AbilityBarLink bar = AddLink<AbilityBarLink>(context, "Ability Bar Link");
+            if (bar != null)
+            {
+                bar.BarPrefab = AssetDatabase.LoadAssetAtPath<AbilityBar>(UIAssets.HUDPath("Ability Bar"));
+                context.notes.Add(bar.BarPrefab != null ? "Added the Ability Bar Link: the HUD's ability bar shows the player's dash and roll, and their cooldowns."
+                    : "Added the Ability Bar Link, without its bar: there's no Ability Bar prefab (Create UI Assets makes it).");
+            }
+        }
+
+        // A new object of the setup's with a T, unless the scene has a T already (then null).
+        private static T AddLink<T>(CharacterSceneSetup.SetupContext context, string name) where T : Component
+        {
+            if (context.scene.GetRootGameObjects().Any(root => root.GetComponentInChildren<T>(true) != null)) { return null; }
+            var holder = new GameObject(name, typeof(T));
+            holder.transform.SetParent(context.setup, false);
+            if (context.withUndo) { Undo.RegisterCreatedObjectUndo(holder, "Set Up Scene"); }
+            return holder.GetComponent<T>();
         }
 
         // The scene's own UI Manager (outside the setup), or null.
@@ -76,9 +126,15 @@ namespace MeridianMotion.UI.EditorTools
             scene.GetRootGameObjects().Where(root => root.transform != setup)
                 .SelectMany(root => root.GetComponentsInChildren<UIManager>(true)).FirstOrDefault();
 
-        // Adds target's method as a persistent listener of the event, unless it's one already (set up again).
+        // Adds target's method as a persistent listener of the event, unless it's one already (set up again). Listeners
+        // whose target has gone (a setup set up again: its objects made afresh) are taken off first, so a scene's own
+        // camera doesn't collect them.
         private static void Connect(UnityEvent<bool> uiEvent, Object target, UnityAction<bool> method)
         {
+            for (int i = uiEvent.GetPersistentEventCount() - 1; i >= 0; i--)
+            {
+                if (uiEvent.GetPersistentTarget(i) == null) { UnityEventTools.RemovePersistentListener(uiEvent, i); }
+            }
             for (int i = 0; i < uiEvent.GetPersistentEventCount(); i++)
             {
                 if (uiEvent.GetPersistentTarget(i) == target && uiEvent.GetPersistentMethodName(i) == method.Method.Name) { return; }

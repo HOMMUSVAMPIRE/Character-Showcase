@@ -54,6 +54,10 @@ namespace MeridianMotion.UI
         [SerializeField] private UnityEngine.UI.Selectable loadReplayButton;
         [Tooltip("Where the replays' status is shown")]
         [SerializeField] private TextMeshProUGUI replayStatusText;
+        [Tooltip("What Load Replay asks when there's more than one saved replay to play")]
+        [SerializeField] private string chooseReplayText = "Which replay?";
+        [Tooltip("The choice of replays' button that plays none")]
+        [SerializeField] private string cancelLabel = "Cancel";
 
         [Header("Controls")]
         [Tooltip("The input actions whose bindings the controls page lists")]
@@ -264,14 +268,46 @@ namespace MeridianMotion.UI
             RefreshReplays();
         }
 
-        /// <summary>Load Replay: the menu closes (the game carries on), and the game's replay controls play a replay.</summary>
+        /// <summary>
+        /// Load Replay: the menu closes (the game carries on), and the game's replay controls play a replay; with more than
+        /// one saved, a choice of them first (the newest MostReplaysListed, and Cancel).
+        /// </summary>
         public void LoadReplay()
         {
             IReplayControls controls = ReplayControls.Current;
             if (controls == null || !controls.CanLoad) { return; }
-            Resume();
-            controls.LoadReplay();
+            IReadOnlyList<string> saved = controls.SavedReplays;
+            if (saved == null || saved.Count <= 1 || UIManager.instance == null || UIManager.instance.ChoiceDialogPrefab == null)
+            {
+                Resume();
+                controls.LoadReplay();
+                return;
+            }
+            int listed = Mathf.Min(saved.Count, MostReplaysListed);
+            var options = new UIChoiceDialog.Option[listed + 1];
+            for (int i = 0; i < listed; i++)
+            {
+                int index = i;
+                options[i] = new UIChoiceDialog.Option(saved[i], () => LoadReplay(index), i == 0 ? ThemedButton.Kind.Primary : ThemedButton.Kind.Outline);
+            }
+            options[listed] = new UIChoiceDialog.Option(cancelLabel, null);
+            ReplayChoice = UIChoiceDialog.Open(chooseReplayText, listed, options);
         }
+
+        /// <summary>Plays the saved replay at index in the replay controls' list: the menu closes first.</summary>
+        public void LoadReplay(int index)
+        {
+            IReplayControls controls = ReplayControls.Current;
+            if (controls == null) { return; }
+            Resume();
+            controls.LoadReplay(index);
+        }
+
+        /// <summary>The most replays Load Replay offers a choice of (the newest).</summary>
+        public const int MostReplaysListed = 6;
+
+        /// <summary>The choice of replays Load Replay last opened (null: none).</summary>
+        public UIChoiceDialog ReplayChoice { get; private set; }
 
         /// <summary>Sets the replays page's buttons and status from the game's replay controls.</summary>
         public void RefreshReplays()

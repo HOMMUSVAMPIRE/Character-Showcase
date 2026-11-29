@@ -112,18 +112,8 @@ namespace MeridianMotion.Characters
         private bool TryGrab(MovementStep step, bool held, MMotionMotor motor)
         {
             if (!held || !step.initialGrounded || motor.crouch.IsCrouched || Mode.AbilityInProgress(motor)) { return false; }
-            // A reach of 0 turns it off, as every ability's 0 does (the sweep's skin would otherwise still find a touching object).
-            if (grabReach <= 0f) { return false; }
             Vector3 feet = step.initialPosition;
-            Vector3 facing = Facing(step);
-            if (!motor.SweepBody(feet, facing, grabReach * motor.HeightScale + motor.Skin, out RaycastHit hit)) { return false; }
-            PushableBlock target = hit.collider.GetComponentInParent<PushableBlock>();
-            if (target == null || !target.isActiveAndEnabled) { return false; }
-
-            // The side held is the object's face nearest the hit's normal (a hit on an edge or corner has a normal
-            // between two faces).
-            Vector3 normal = NearestSide(target.Rotation, hit.normal);
-            if (Vector3.Angle(facing, -normal) > grabMaxAngle) { return false; }
+            if (!FindGrab(feet, Facing(step), motor, out PushableBlock target, out Vector3 normal, out _)) { return false; }
 
             PushPullState grab = motor.pushPull;
             grab.target = target;
@@ -133,6 +123,45 @@ namespace MeridianMotion.Characters
             motor.IgnoredCollisionRoot = target.transform;
             return true;
         }
+
+        /// <summary>
+        /// The object the character could take hold of from feet, facing that way: one in reach in front of it, whose side
+        /// it faces within Grab Max Angle (normal: that side's, toward the character; distance: how far off it is). A query
+        /// only: what TryGrab takes hold of, and what AddOffers offers.
+        /// </summary>
+        private bool FindGrab(Vector3 feet, Vector3 facing, MMotionMotor motor, out PushableBlock target, out Vector3 normal, out float distance)
+        {
+            target = null;
+            normal = Vector3.zero;
+            distance = 0f;
+            // A reach of 0 turns it off, as every ability's 0 does (the sweep's skin would otherwise still find a touching object).
+            if (grabReach <= 0f) { return false; }
+            if (!motor.SweepBody(feet, facing, grabReach * motor.HeightScale + motor.Skin, out RaycastHit hit)) { return false; }
+            target = hit.collider.GetComponentInParent<PushableBlock>();
+            if (target == null || !target.isActiveAndEnabled) { target = null; return false; }
+
+            // The side held is the object's face nearest the hit's normal (a hit on an edge or corner has a normal
+            // between two faces).
+            normal = NearestSide(target.Rotation, hit.normal);
+            if (Vector3.Angle(facing, -normal) > grabMaxAngle) { target = null; return false; }
+            distance = hit.distance;
+            return true;
+        }
+
+        /// <summary>
+        /// Offers taking hold of the crate in reach (a press of Interact, held), when the character's free to: on the
+        /// ground, standing, not holding one already, and no other ability under way.
+        /// </summary>
+        public override void AddOffers(MMotionMotor motor, float hintReach, System.Collections.Generic.List<InteractionOffer> offers)
+        {
+            if (motor.pushPull.IsGrabbing || !InteractionOffers.FreeOnTheGround(motor, this)) { return; }
+            InteractionOffers.PoseOf(motor, out Vector3 feet, out Vector3 facing, out _);
+            if (!FindGrab(feet, facing, motor, out PushableBlock target, out _, out float distance)) { return; }
+            offers.Add(new InteractionOffer(OfferKind.Press, PressAction, PushLabel, PushIcon, target, target.Position, distance));
+        }
+
+        /// <summary>The offer's action (the player's input action held to take hold), label and icon (the UI icon library's).</summary>
+        public const string PressAction = "Interact", PushLabel = "Push", PushIcon = "push";
 
         private static readonly Vector3[] SideAxes = { Vector3.right, Vector3.left, Vector3.forward, Vector3.back };
 

@@ -65,6 +65,11 @@ namespace MeridianMotion.Cameras
 
             float goal = aiming ? 1f : 0f;
             aimProgress = aim.blendTime > 0f ? Mathf.MoveTowards(aimProgress, goal, dt / aim.blendTime) : goal;
+            if (IsAiming != aimingSaid)
+            {
+                aimingSaid = IsAiming;
+                onAimingChanged?.Invoke(aimingSaid);
+            }
         }
 
         private float AimBlend => Mathf.SmoothStep(0f, 1f, aimProgress);

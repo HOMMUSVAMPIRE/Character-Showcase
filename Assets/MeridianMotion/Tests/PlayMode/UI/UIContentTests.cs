@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using MeridianMotion.UI;
 using NUnit.Framework;
@@ -128,6 +129,32 @@ namespace MeridianMotion.Tests.UI
             public void SaveReplay() => saved++;
             public void LoadReplay() => loaded++;
             public void BeforeQuit() => quit++;
+            public IReadOnlyList<string> SavedReplays { get; set; } = System.Array.Empty<string>();
+            public int loadedIndex = -1;
+            public void LoadReplay(int index) => loadedIndex = index;
+        }
+
+        [UnityTest]
+        public IEnumerator WithSeveralSavedReplays_LoadReplayOffersAChoice_AndPlaysTheOneChosen()
+        {
+            var replays = new FakeReplays { SavedReplays = new[] { "newest", "older", "oldest" } };
+            ReplayControls.Register(replays);
+            try
+            {
+                UIManager.instance.HandleBack();
+                PauseMenu menu = Object.FindAnyObjectByType<PauseMenu>();
+                menu.ShowReplays();
+                menu.LoadReplay();
+                UIChoiceDialog choice = menu.ReplayChoice;
+                Assert.That(choice, Is.Not.Null, "With more than one saved, a choice.");
+                Assert.That(choice.Buttons.Count, Is.EqualTo(4), "Each replay, and Cancel.");
+                Assert.That(replays.loaded + replays.loadedIndex, Is.EqualTo(-1), "Nothing's played yet.");
+                choice.Choose(1);
+                Assert.That(replays.loadedIndex, Is.EqualTo(1), "The one chosen plays.");
+                Assert.That(menu == null || menu.IsClosing, Is.True, "The menu closes.");
+            }
+            finally { ReplayControls.Unregister(replays); }
+            yield return null;
         }
 
         [UnityTest]

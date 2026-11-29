@@ -11,6 +11,9 @@ namespace MeridianMotion.Characters
     [Serializable]
     public class Rolling : MovementComponent
     {
+        /// <summary>How much of the cooldown after a roll is left (1 to 0).</summary>
+        public override float CooldownLeft(MMotionMotor motor) => rollCooldown > 0f ? Mathf.Clamp01(motor.roll.cooldownRemaining / rollCooldown) : 0f;
+
         [Tooltip("How fast (m/s) the character rolls, at its authored size, before the curve below")]
         [SerializeField] private float rollSpeed = 8f;
         [Tooltip("How long a roll lasts, in seconds. 0 turns rolling off")]

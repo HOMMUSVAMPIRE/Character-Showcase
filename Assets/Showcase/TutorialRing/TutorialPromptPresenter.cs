@@ -109,6 +109,8 @@ namespace MeridianMotion.Showcase.TutorialRing
                 window = UIManager.instance.OpenUI<TutorialLessonPrompt>(promptPrefab);
             }
             if (window != null) { window.Show(shown); }
+            // A lesson's prompt says how to do what's in front of the player: the interact prompt's hints give way to it.
+            InteractPrompt.HoldBackHints(this, shown.Length > 0);
         }
 
         private void OnEnable()
@@ -120,6 +122,7 @@ namespace MeridianMotion.Showcase.TutorialRing
 
         private void OnDisable()
         {
+            InteractPrompt.HoldBackHints(this, false);
             ControlSchemeTracker.Changed -= OnDeviceChanged;
             HiddenChanged -= OnHiddenChanged;
         }

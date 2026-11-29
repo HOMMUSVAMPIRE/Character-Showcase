@@ -97,6 +97,33 @@ namespace MeridianMotion.Characters
         public override MovementEvents OneOffEvents => MovementEvents.WallJumped;
         public override bool IsActive(MMotionMotor motor) => motor.wallClimb.IsClimbing;
 
+        /// <summary>The hint's action (moving into a ladder takes hold of it), label and icon (the UI icon library's).</summary>
+        public const string HintAction = "Move", HintLabel = "Walk into the ladder to climb", HintIcon = "ladder";
+
+        /// <summary>
+        /// A hint for the nearest ladder whose foot is within hintReach (across the floor, and about level with the feet: InteractionOffers.WalkHintRise) and that the character's in
+        /// front of, while it's free on the ground.
+        /// </summary>
+        public override void AddOffers(MMotionMotor motor, float hintReach, System.Collections.Generic.List<InteractionOffer> offers)
+        {
+            if (hintReach <= 0f || wallClimbSpeed <= 0f || !InteractionOffers.FreeOnTheGround(motor, this)) { return; }
+            InteractionOffers.PoseOf(motor, out Vector3 feet, out _, out _);
+            MeridianMotion.Levels.ClimbableLadder nearest = null;
+            Vector3 at = Vector3.zero;
+            float best = 0f;
+            System.Collections.Generic.IReadOnlyList<MeridianMotion.Levels.ClimbableLadder> all = MeridianMotion.Levels.ClimbableLadder.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                MeridianMotion.Levels.ClimbableLadder candidate = all[i];
+                if (candidate.InFrontOf(feet) < 0f) { continue; }
+                Vector3 point = candidate.FrontBottom;
+                if (!InteractionOffers.InHintReach(motor, feet, point, hintReach, InteractionOffers.WalkHintRise, out float distance)) { continue; }
+                if (!InteractionOffers.Nearer(distance, point, nearest != null, best, at)) { continue; }
+                nearest = candidate; at = point; best = distance;
+            }
+            if (nearest != null) { offers.Add(new InteractionOffer(OfferKind.Hint, HintAction, HintLabel, HintIcon, nearest, at, best)); }
+        }
+
         // What a leap shows its look (see AbilityValues): how far through the leap and the catch after it (0 to 1; 0 when
         // neither), and the way it leaps over the surface (x along its right, y along its up, as the move input).
         private static readonly AbilityValueId LeapValue = new("Wall Climb Leap"), CatchValue = new("Wall Climb Catch"),

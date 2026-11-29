@@ -41,6 +41,26 @@ namespace MeridianMotion.UI
         /// <summary>The action whose binding it shows.</summary>
         public InputAction Action { get; set; }
 
+        private static readonly System.Collections.Generic.HashSet<object> holdingHintsBack = new();
+
+        /// <summary>
+        /// Whether something's asked for hints to give way (a lesson's own prompt saying the same thing): whoever fills the
+        /// prompt with hints (as opposed to what a press starts) leaves them out meanwhile. The UI's own rule, knowing
+        /// nothing of either side: see HoldBackHints.
+        /// </summary>
+        public static bool HintsHeldBack => holdingHintsBack.Count > 0;
+
+        /// <summary>Asks for hints to give way while holding (by: whoever asks, so several can), or lets them back.</summary>
+        public static void HoldBackHints(object by, bool holding)
+        {
+            if (by == null) { return; }
+            if (holding) { holdingHintsBack.Add(by); }
+            else { holdingHintsBack.Remove(by); }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ForgetHeldBackHints() => holdingHintsBack.Clear();
+
         /// <summary>The prompt (the window catalog's), opened if it isn't, and shown with the label and icon.</summary>
         public static InteractPrompt Open(string label, string iconName = null)
         {
@@ -86,6 +106,19 @@ namespace MeridianMotion.UI
         public void Hold(float seconds)
         {
             if (holdRing != null) { holdRing.Hold(seconds); }
+        }
+
+        /// <summary>
+        /// Shows the binding of the action of that name from now on (by name, so whoever fills the prompt needn't know the
+        /// input system: "Interact", "Jump"), from the same actions as its own: the "Player" map's first, else any map's.
+        /// Null or unknown, it keeps its own action (the Action field's).
+        /// </summary>
+        public void UseAction(string actionName)
+        {
+            InputActionAsset asset = Action?.actionMap?.asset ?? (action != null ? action.asset : null);
+            InputAction named = asset != null && !string.IsNullOrEmpty(actionName)
+                ? asset.FindAction($"Player/{actionName}") ?? asset.FindAction(actionName) : null;
+            Action = named ?? (action != null ? action.action : Action);
         }
 
         /// <summary>Shows the action's binding in the control scheme in use (as it's rebound, or the player switches devices).</summary>

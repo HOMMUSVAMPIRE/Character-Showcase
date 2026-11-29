@@ -1,5 +1,6 @@
 using MeridianMotion.Characters;
 using MeridianMotion.EditorTools;
+using MeridianMotion.UI;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEngine;
@@ -36,6 +37,9 @@ namespace MeridianMotion.Showcase.HUD.EditorTools
                 return;
             }
             var hud = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, context.setup)).GetComponent<ShowcaseHUD>();
+            // The level's minimap: the package's (its picture is the level's LevelMap, which the level's build bakes).
+            if (hud.CompassPrefab == null) { hud.CompassPrefab = AssetDatabase.LoadAssetAtPath<UICompass>(MeridianMotion.UI.EditorTools.UIAssets.HUDPath("Compass")); }
+            if (hud.MinimapPrefab == null) { hud.MinimapPrefab = AssetDatabase.LoadAssetAtPath<MinimapView>(MeridianMotion.UI.EditorTools.UIAssets.HUDPath("Minimap")); }
             CharacterSpawner spawner = context.spawner;
             if (spawner != null)
             {
@@ -47,7 +51,7 @@ namespace MeridianMotion.Showcase.HUD.EditorTools
                 }
                 EditorUtility.SetDirty(spawner);
             }
-            context.notes.Add("Added the showcase's HUD (lap times, NPC name tags, a controls hint).");
+            context.notes.Add("Added the showcase's HUD (lap times, course gate markers, a minimap, a compass, NPC name tags, a controls hint).");
             // Playtests are run in the showcase's levels: each records its sessions (the pause menu's Replays tab).
             if (MeridianMotion.UI.EditorTools.UISceneSetup.AddReplayRecorder(context.scene, context.setup, context.withUndo) != null)
             {

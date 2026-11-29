@@ -12,6 +12,9 @@ namespace MeridianMotion.Characters
     [Serializable]
     public class Dashing : MovementComponent
     {
+        /// <summary>How much of the cooldown after a dash is left (1 to 0).</summary>
+        public override float CooldownLeft(MMotionMotor motor) => dashCooldown > 0f ? Mathf.Clamp01(motor.dash.cooldownRemaining / dashCooldown) : 0f;
+
         [Tooltip("How fast the character moves during a dash")]
         [SerializeField] private float dashSpeed = 30f;
         [Tooltip("How long a dash lasts, in seconds. 0 turns dashing off")]

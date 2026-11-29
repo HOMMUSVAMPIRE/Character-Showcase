@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 namespace MeridianMotion.UI
 {
     /// <summary>
@@ -21,6 +22,15 @@ namespace MeridianMotion.UI
 
         /// <summary>Load Replay: plays a replay (the pause menu closes first).</summary>
         void LoadReplay();
+
+        /// <summary>
+        /// The saved replays to choose from, newest first, each as a line to show ("2026-11-29 14:31  2:31  build"): with more
+        /// than one, Load Replay offers the choice. None by default (Load Replay plays what LoadReplay chooses).
+        /// </summary>
+        IReadOnlyList<string> SavedReplays => System.Array.Empty<string>();
+
+        /// <summary>Plays the saved replay at index in SavedReplays (the pause menu closes first).</summary>
+        void LoadReplay(int index) => LoadReplay();
 
         /// <summary>Called by the pause menu's Quit just before the game quits (a last chance to save).</summary>
         void BeforeQuit();

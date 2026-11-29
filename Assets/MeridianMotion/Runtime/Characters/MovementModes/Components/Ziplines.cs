@@ -39,6 +39,29 @@ namespace MeridianMotion.Characters
         /// <summary>The events of a moment it raises (see MovementComponent.OneOffEvents): a jump off the cable.</summary>
         public override MovementEvents OneOffEvents => MovementEvents.Jumped;
         public override bool IsActive(MMotionMotor motor) => motor.zipline.IsRiding;
+
+        /// <summary>The hint's action (jumping up to the cable catches it), label and icon (the UI icon library's).</summary>
+        public const string HintAction = "Jump", HintLabel = "Jump to the zipline", HintIcon = "zipline";
+
+        /// <summary>A hint for the nearest cable within hintReach (across the floor, and no higher than a jump: InteractionOffers.JumpHintRise), while the character's free on the ground.</summary>
+        public override void AddOffers(MMotionMotor motor, float hintReach, System.Collections.Generic.List<InteractionOffer> offers)
+        {
+            if (hintReach <= 0f || ziplineGrabReach <= 0f || !InteractionOffers.FreeOnTheGround(motor, this)) { return; }
+            InteractionOffers.PoseOf(motor, out Vector3 feet, out _, out _);
+            MeridianMotion.Levels.ZiplineCable nearest = null;
+            Vector3 at = Vector3.zero;
+            float best = 0f;
+            System.Collections.Generic.IReadOnlyList<MeridianMotion.Levels.ZiplineCable> all = MeridianMotion.Levels.ZiplineCable.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                MeridianMotion.Levels.ZiplineCable candidate = all[i];
+                Vector3 point = candidate.ClosestPoint(feet, out _);
+                if (!InteractionOffers.InHintReach(motor, feet, point, hintReach, InteractionOffers.JumpHintRise, out float distance)) { continue; }
+                if (!InteractionOffers.Nearer(distance, point, nearest != null, best, at)) { continue; }
+                nearest = candidate; at = point; best = distance;
+            }
+            if (nearest != null) { offers.Add(new InteractionOffer(OfferKind.Hint, HintAction, HintLabel, HintIcon, nearest, at, best)); }
+        }
         /// <summary>Riding, the character holds on to the cable, which holds it up.</summary>
         public override AbilityTraits Traits => AbilityTraits.Supported | AbilityTraits.Attached;
         /// <summary>The events of Ziplining starting and ending (see MovementComponent.StateEvents).</summary>

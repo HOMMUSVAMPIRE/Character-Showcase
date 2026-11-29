@@ -228,6 +228,21 @@ namespace MeridianMotion.Characters
             return spaced.ToString();
         }
 
+        /// <summary>
+        /// How much of this ability's cooldown is left (1: all of it, just started; 0: none, or it has no cooldown), for a
+        /// HUD (an ability bar). Read-only.
+        /// </summary>
+        public virtual float CooldownLeft(MMotionMotor motor) => 0f;
+
+        /// <summary>
+        /// Adds what this could start now, for a prompt (see InteractionOffers): a press (holding Interact by a crate),
+        /// or a hint within hintReach m (a rope to jump to). Worked out from the same queries its take-over makes, and
+        /// read-only: it must change nothing the movement keeps (it's asked between steps, never in one).
+        /// </summary>
+        public virtual void AddOffers(MMotionMotor motor, float hintReach, System.Collections.Generic.List<InteractionOffer> offers)
+        {
+        }
+
         /// <summary>Adds what this lets the character do to its capabilities (see MovementMode.MeasureCapabilities).</summary>
         public virtual void MeasureCapabilities(MovementSimulation simulation, MovementCapabilities capabilities)
         {

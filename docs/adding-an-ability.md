@@ -63,6 +63,8 @@ A `[Serializable]` subclass of `MovementComponent` in `Assets/MeridianMotion/Run
 - `Posture`: how it holds the character's body this step (a `BodyPosture`: low at the crouch height, or lying), or null; the first component in list order to hold it has its way.
 - `AfterMovementResolved`: for moving something along with the character, by however far it actually moved.
 - `MeasureCapabilities`: if how far it carries the character matters to levels. Add a value for it to `MovementCapabilities` (the character's [Capabilities](movement.md#capabilities)). The showcase's level checks are a separate, optional export of them (`MovementEnvelopeWriter`, in Assets/Showcase/Editor/LevelChecks): add it there too if the levelspec tool's checks should use it.
+- `AddOffers`: what it could start now, for the HUD's interact prompt (see [Interaction offers](movement.md#interaction-offers)): a press, if a button starts it (Pushing And Pulling's Interact, by a crate), or a hint within the reach it's given, if something in reach gets it going some other way (Rope Swinging's rope, a jump away). Work it out from the same queries its take-over makes, and change nothing: it's asked between steps, never in one.
+- `CooldownLeft`: how much of its cooldown is left (1 to 0), if it has one, for the HUD's ability bar (Dashing and Rolling have).
 
 **Working with the rest of the movement.**
 

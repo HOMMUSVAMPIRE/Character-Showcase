@@ -40,6 +40,11 @@ namespace MeridianMotion.Levels
         private Mesh mesh;
         private bool dirty = true;
 
+        private static readonly System.Collections.Generic.List<ClimbableLadder> active = new();
+
+        /// <summary>Every enabled ladder (for a character's hints: its climbing finds a ladder by its collider).</summary>
+        public static System.Collections.Generic.IReadOnlyList<ClimbableLadder> All => active;
+
         /// <summary>How tall the ladder is (m).</summary>
         public float Height { get => height; set { height = Mathf.Max(0.2f, value); dirty = true; } }
         /// <summary>How wide the ladder is (m), rail to rail.</summary>
@@ -91,7 +96,13 @@ namespace MeridianMotion.Levels
 
         // Rebuilt on the next update, not here: OnEnable runs as the component is added, before whoever added it has set
         // it up, and a level's ladder (Build Mesh off) would have had its mesh and collider replaced by the defaults'.
-        private void OnEnable() => dirty = true;
+        private void OnEnable()
+        {
+            dirty = true;
+            if (!active.Contains(this)) { active.Add(this); }
+        }
+
+        private void OnDisable() => active.Remove(this);
         private void OnValidate() => dirty = true;
 
         // Rebuilt when the settings change (in the editor too), not in OnValidate, where components can't be added.

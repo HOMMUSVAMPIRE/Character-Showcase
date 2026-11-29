@@ -71,7 +71,7 @@ flowchart LR
     Camera["MeridianMotion.Cameras<br/>(the camera rig; shipping undecided)"]
     UI["MeridianMotion.UI<br/>(windows, dialogs; shipping undecided)"]
     UIEditor["MeridianMotion.UI.EditorTools<br/>(Create UI Assets, the gallery)"]
-    Bridge["MeridianMotion.CharacterUI<br/>(the character and the UI: replays in the pause menu)"]
+    Bridge["MeridianMotion.CharacterUI<br/>(the character and the UI: replays in the pause menu, the HUD's prompt, ability bar and minimap)"]
     subgraph Showcase_only["The showcase's own (doesn't ship)"]
         LevelEditor["MeridianMotion.Showcase.Levels<br/>(level builders, specs, Level Editor)"]
         Pipeline["MeridianMotion.Showcase.Pipeline<br/>(mannequin, fox and flora generators, Blender)"]

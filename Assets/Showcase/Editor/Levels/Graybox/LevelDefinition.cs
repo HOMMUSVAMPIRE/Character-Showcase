@@ -270,6 +270,11 @@ namespace MeridianMotion.Showcase.Levels
                 string fixtures = LevelFixtureSetup.SetUp(build.scene, withUndo: false);
                 if (fixtures.Length > 0) { Log($"Set up {fixtures}."); }
             }, cancellable: false));
+            // Its minimap's picture (LevelMapBaker), of the level as it now stands, before it's saved.
+            steps.Add(new BuildStep("Picturing the map", build =>
+            {
+                if (!LevelMapBaker.Bake(build.scene, ScenePath)) { Log("Nothing to picture for the map."); }
+            }, cancellable: false));
             steps.Add(new BuildStep("Saving the scene", build =>
             {
                 EditorSceneManager.SaveScene(build.scene, ScenePath);

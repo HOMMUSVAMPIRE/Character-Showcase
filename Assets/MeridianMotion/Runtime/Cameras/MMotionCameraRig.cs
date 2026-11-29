@@ -63,6 +63,9 @@ namespace MeridianMotion.Cameras
         [SerializeField] private RecenterSettings recenter = new();
         [Tooltip("Drawing the camera's pivot, shoulder point and collision probe in the Scene view.")]
         [SerializeField] private CameraDebugSettings debug = new();
+        [Tooltip("Called with true as the camera goes more than halfway into aiming, and false as it comes back out (to show a " +
+                 "reticle while aiming, say)")]
+        [SerializeField] private UnityEngine.Events.UnityEvent<bool> onAimingChanged = new();
 
         /// <summary>Raised whenever the active view mode changes (including when a CameraZone forces one).</summary>
         public event Action<CameraMode> ModeChanged;
@@ -80,6 +83,8 @@ namespace MeridianMotion.Cameras
         public CameraZoomSettings Zoom => zoom;
         /// <summary>Whether and how the rig locks the cursor (not "Cursor", which would hide Unity's inside the rig).</summary>
         public CameraCursorSettings CursorSettings => cursor;
+        /// <summary>Where the rig's input comes from, and its actions' names (not "Input", which would hide Unity's inside the rig).</summary>
+        public CameraInputSettings InputSettings => input;
         /// <summary>The aiming settings.</summary>
         public CameraAimSettings Aim => aim;
         /// <summary>The settings that keep the third person camera out of walls.</summary>
@@ -218,6 +223,10 @@ namespace MeridianMotion.Cameras
         public float ThirdPersonBlend => modes.transitionCurve.Evaluate(modeProgress);
         /// <summary>Whether the camera is more than halfway into aiming.</summary>
         public bool IsAiming => aimProgress > 0.5f;
+        /// <summary>Called with whether it's aiming as IsAiming changes (to show a reticle while aiming).</summary>
+        public UnityEngine.Events.UnityEvent<bool> OnAimingChanged => onAimingChanged;
+        // IsAiming as OnAimingChanged was last called with.
+        private bool aimingSaid;
         /// <summary>
         /// The look direction's heading in degrees (0-360, round the world's up axis), without shake.
         /// </summary>
@@ -376,6 +385,14 @@ namespace MeridianMotion.Cameras
 
         private void OnDisable()
         {
+            // Off while aiming, it's no longer aiming: said, so a reticle shown for it goes.
+            aimProgress = 0f;
+            aimToggled = false;
+            if (aimingSaid)
+            {
+                aimingSaid = false;
+                onAimingChanged?.Invoke(false);
+            }
             Rigs.Remove(this);
             reader.Unbind();
             visibility.Restore();

@@ -27,6 +27,18 @@ namespace MeridianMotion.Levels
         /// <summary>For a split gate, which split along the run it is (from 0).</summary>
         public int SplitIndex { get => splitIndex; set => splitIndex = Mathf.Max(0, value); }
 
+        private static readonly System.Collections.Generic.List<TimingGate> active = new();
+
+        /// <summary>Every enabled gate (a course's are those whose Timer is it: CourseTimer.NextGate).</summary>
+        public static System.Collections.Generic.IReadOnlyList<TimingGate> All => active;
+
+        private void OnEnable()
+        {
+            if (!active.Contains(this)) { active.Add(this); }
+        }
+
+        private void OnDisable() => active.Remove(this);
+
         private void Awake() => GetComponent<Collider>().isTrigger = true;
 
         private void OnTriggerEnter(Collider other)
