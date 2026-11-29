@@ -97,9 +97,9 @@ class Lessons(unittest.TestCase):
         c.dash_blocked = True
         self.assertEqual(check_crossing(c, EVERYTHING, ENV), [])
 
-    def test_intended_beyond_95_percent_fails(self):
-        c = Crossing("sprint", "gap", 6.5, {"sprint jump"})
-        self.assertTrue(any("too close" in f for f in check_crossing(c, BASICS, ENV)))
+    def test_intended_short_of_the_need_fails(self):
+        c = Crossing("sprint", "gap", 6.7, {"sprint jump"})
+        self.assertTrue(any("short of" in f for f in check_crossing(c, BASICS, ENV)))
         c.need = 6.2
         self.assertEqual(check_crossing(c, {"walk", "jump", "sprint jump"}, ENV), [])
 
@@ -136,12 +136,12 @@ class LipCatch(unittest.TestCase):
         self.assertEqual(check_crossing(c, BEFORE_DASH, ENV), [])
 
     def test_the_intended_jump_is_held_to_its_measured_distance(self):
-        # A sprint jump meant for a gap at 95% of its measured distance still passes, and one past it fails, however
-        # far it gets off a lip: the intended move crosses with no help at the far side.
-        c = Crossing("sprint", "gap", 6.27, {"sprint jump"})
+        # A sprint jump meant for a gap within its measured distance passes, and one past it fails, however far it gets
+        # off a lip: the intended move crosses with no help at the far side.
+        c = Crossing("sprint", "gap", 6.5, {"sprint jump"})
         self.assertEqual(check_crossing(c, {"walk", "jump", "sprint jump"}, ENV), [])
-        c.need = 6.5
-        self.assertTrue(any("too close" in f for f in check_crossing(c, {"walk", "jump", "sprint jump"}, ENV)))
+        c.need = 6.7
+        self.assertTrue(any("short of" in f for f in check_crossing(c, {"walk", "jump", "sprint jump"}, ENV)))
 
     def test_the_wall_run_is_held_to_the_widest_gap_it_crosses(self):
         self.assertEqual(reach("wall run", ENV), 14.0)
@@ -153,10 +153,10 @@ class LipCatch(unittest.TestCase):
         self.assertAlmostEqual(locks.step_up_allowance("sprint jump and air dash", ENV), expected)
         self.assertAlmostEqual(locks.catch_reach("sprint jump and air dash", ENV), 11.97 + expected)
         self.assertEqual(locks.step_up_allowance("sprint jump and air dash", dict(ENV, stepHeight=0)), 0.0)
-        # 13.5 m: 88.7% of it bare, 92.4% with the allowance; 13.9 m: 89.7%.
-        c = Crossing("ropes", "gap", 13.5, {"rope"}, fixtures={"rope"})
+        # 12.4 m: under 11.97 bare, over it with the allowance (12.47); 12.5 m: over both.
+        c = Crossing("ropes", "gap", 12.4, {"rope"}, fixtures={"rope"})
         self.assertTrue(any(f.startswith("ropes: sprint jump and air dash reaches 12.47 m") for f in check_crossing(c, EVERYTHING, ENV)))
-        c.need = 13.9
+        c.need = 12.5
         self.assertEqual(check_crossing(c, EVERYTHING, ENV), [])
 
     def test_it_needs_its_figures(self):
@@ -199,9 +199,9 @@ class DashJumpAndAirDash(unittest.TestCase):
         c = Crossing("mastery gap", "gap", 14.5, {"dash, jump and air dash"})
         self.assertEqual(check_crossing(c, self.EXPERT, ENV), [])
 
-    def test_a_gap_a_sprint_jump_and_air_dash_nearly_reaches_fails(self):
-        c = Crossing("mastery gap", "gap", 12.5, {"dash, jump and air dash"})
-        self.assertTrue(check_crossing(c, self.EXPERT, ENV), "A sprint jump and air dash reaches 11.97 m, over 90% of 12.5.")
+    def test_a_gap_a_sprint_jump_and_air_dash_reaches_fails(self):
+        c = Crossing("mastery gap", "gap", 12.4, {"dash, jump and air dash"})
+        self.assertTrue(check_crossing(c, self.EXPERT, ENV), "A sprint jump and air dash reaches 12.47 m (with its step up), over 12.4.")
 
     def test_it_needs_a_run_up(self):
         c = Crossing("mastery gap", "gap", 14.5, {"dash, jump and air dash"}, run_up=False)
@@ -229,9 +229,9 @@ class Geometry(unittest.TestCase):
         c.timed = False
         self.assertTrue(any("crouch" in f for f in check_crossing(c, EVERYTHING, ENV)))
 
-    def test_a_need_rounded_from_exactly_the_intended_share_passes(self):
-        # The course's hardest stretch sizes a gap at exactly INTENDED_SHARE of a reach, which the specs round to 0.1 mm.
-        need = round(locks.INTENDED_SHARE * 7.8, 4)
+    def test_a_need_rounded_from_exactly_the_reach_passes(self):
+        # A gap sized at exactly a move's reach is rounded by the specs to 0.1 mm, maybe just over it: that still passes.
+        need = 7.8 + 0.4 * locks.NEED_ROUNDING * 2
         env = dict(ENV, jumps=[dict(m, distance=7.8) if m["move"] == "sprint jump" else m for m in ENV["jumps"]])
         c = Crossing("gap", "gap", need, {"sprint jump"}, also_allowed={"sprint jump and air dash"})
         self.assertEqual(check_crossing(c, BASICS, env), [])
@@ -281,7 +281,7 @@ class RaisedBand(unittest.TestCase):
         self.assertEqual(check_crossing(c, EVERYTHING, ENV), [])
 
     def test_a_band_within_a_jumps_reach_doesnt(self):
-        c = Crossing("low band", "gap", 11.0, {"sprint jump and air dash"}, wall_beside=True, wall_band=4.0)
+        c = Crossing("low band", "gap", 11.0, {"sprint jump and air dash"}, wall_beside=True, wall_band=3.7)
         self.assertIsNone(locks._ruled_out("wall run", c, ENV, EVERYTHING))
         self.assertTrue(any("wall run reaches" in f for f in check_crossing(c, EVERYTHING, ENV)))
 
@@ -290,11 +290,11 @@ class RaisedBand(unittest.TestCase):
         self.assertEqual(check_crossing(c, self.taught(c), ENV), [])
 
     def test_a_lift_with_the_band_in_a_jumps_reach_fails(self):
-        c = self.gap(band=4.0)
+        c = self.gap(band=3.7)
         self.assertTrue(any("doesn't need the lift" in f for f in check_crossing(c, self.taught(c), ENV)))
 
     def test_a_lift_that_doesnt_clear_the_band_fails_and_rules_out_its_wall_run(self):
-        c = self.gap(lift=4.3)
+        c = self.gap(lift=4.1)
         failures = check_crossing(c, self.taught(c), ENV)
         self.assertTrue(any("doesn't take the feet over the marked band" in f for f in failures))
         self.assertTrue(any("its intended move, bounce, air dash and wall run, is ruled out" in f for f in failures))
@@ -305,10 +305,10 @@ class RaisedBand(unittest.TestCase):
         self.assertEqual(locks._ruled_out("bounce and air dash", c, ENV, self.taught(c)), "no bounce pad")
 
     def test_its_reaches_are_held_to_as_measured_moves(self):
-        c = self.gap(reaches={"bounce, air dash and wall run": 22.0, "bounce and air dash": 17.5})
-        self.assertTrue(any("bounce and air dash reaches 17.50 m" in f for f in check_crossing(c, self.taught(c), ENV)))
-        c = self.gap(reaches={"bounce, air dash and wall run": 19.5})
-        self.assertTrue(any("too close" in f for f in check_crossing(c, self.taught(c), ENV)))
+        c = self.gap(reaches={"bounce, air dash and wall run": 22.0, "bounce and air dash": 19.0})
+        self.assertTrue(any("bounce and air dash reaches 19.00 m" in f for f in check_crossing(c, self.taught(c), ENV)))
+        c = self.gap(reaches={"bounce, air dash and wall run": 18.5})
+        self.assertTrue(any("short of" in f for f in check_crossing(c, self.taught(c), ENV)))
 
     def test_its_reaches_count_only_where_taught(self):
         c = self.gap(reaches={"bounce, air dash and wall run": 22.0, "bounce and air dash": 18.5})

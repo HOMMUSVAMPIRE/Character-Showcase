@@ -116,9 +116,15 @@ namespace MeridianMotion.Characters
                     case Tag.Own:
                     case Tag.Level:
                     {
-                        Transform transform = tag == Tag.Own
-                            ? (own != null ? Follow(own, reader.ReadString()) : null)
-                            : StableId.Resolve(reader.ReadUInt64());
+                        // A path's read even with no character to follow it from (a world written for a character, read
+                        // without one), or what follows it would be read out of step.
+                        Transform transform;
+                        if (tag == Tag.Own)
+                        {
+                            string path = reader.ReadString();
+                            transform = own != null ? Follow(own, path) : null;
+                        }
+                        else { transform = StableId.Resolve(reader.ReadUInt64()); }
                         var kind = (UnityKind)reader.ReadByte();
                         Object found = null;
                         if (kind == UnityKind.Component)

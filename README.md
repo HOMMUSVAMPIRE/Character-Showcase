@@ -110,6 +110,9 @@ About this repository's own levels and tools, which don't ship with the package 
 Every tunable value is a setting in the inspector: the movement assets in Assets/MeridianMotion/Content/Movement for the movement and its abilities (StandardMovementMode for the character, Fox Movement for the fox; Character Body holds the character's body), the components on the Character prefab and its models, the camera rig, and Assets/Showcase/Editor/Levels/LevelBuilderSettings.asset for the levels. The docs name the setting rather than repeating its value, so they stay right when it's retuned.
 
 ## Future Changes:
+### High Priority Changes
+- Turn off sound when running the game without live player input in all cases, every time.
+
 ### Medium Priority Changes
 - Movement tuning at runtime: tuning zones that change it in part of a level (undone on leaving); a spawner can already give each character its own tuned copy (its Tuning Preset)
 - Import and export the movement tuning as CSV spreadsheets
@@ -122,10 +125,13 @@ Every tunable value is a setting in the inspector: the movement assets in Assets
 - Hooks for resource consumption tied to player actions
 - Grappling Hook moves (grapple and pull, grapple and zip towards the target, and/or grapple and swing)
 - Z-targeting for strafe maneuvers
-- Buttons, switches, and other interactables for the player character.
+- Buttons, switches, and other interactables for the player character
+- Adressable asset bundle loading for assets
 
 ### Low Priority Changes (these would be really cool but realistically I won't get to them for a while)
 - Add Juice and polish
+- Toon shader on character with outline to separate them from the environment
+- Better procedural animations
 - Dialog System
 - Combat
 - Stealth

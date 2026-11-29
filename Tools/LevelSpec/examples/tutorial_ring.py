@@ -33,12 +33,15 @@ sys.path.insert(0, os.path.dirname(HERE))
 import levelspec  # noqa: E402
 from levelspec import locks  # noqa: E402
 from levelspec.locks import Crossing, LockError  # noqa: E402
+from levelspec import route as routes  # noqa: E402
 from levelspec.rings import ccw, corner, half, octagon, r  # noqa: E402
 
 SCENE = "Assets/Showcase/Scenes/TutorialRing/TutorialRing.unity"
 # The ring's own skybox (a photographed sky), used as it is, in place of the builds' procedural one.
 SKY = "Assets/Showcase/Materials/Sky/Sky_29.mat"
 OUT = os.path.join(PROJECT, "Assets", "Showcase", "Levels", "TutorialRing.level.json")
+# The route plan (levelspec.route): the intended way through each lesson and course stretch, for the route player.
+PLAN = os.path.join(PROJECT, "Tools", "LevelSpec", "routes", "TutorialRing.plan.json")
 
 # ---- The layout ----
 RING_APOTHEM = 160.0          # The lanes' middle line's apothem.
@@ -58,6 +61,8 @@ DOCK_WIDTH = 8.0              # The docks it stops at, at the lessons' end and t
 # so a plain wall beside a crossing is no help across it. They're too tall to get onto from any floor near them.
 CHIMNEY_WIDTH = 3.5           # How far apart the wall-jump lesson's shaft's walls are.
 CORRIDOR_WIDTH = 4.0          # How far apart the walls of the course's wall-run corridor are.
+CORRIDOR_RUN = 0.35           # How long (s) the route runs along each of the corridor's walls before jumping to the next.
+CRATE_JUMP_AFTER = 0.4        # How long (s) the route stands on a pit's crate before jumping for the lip.
 WALL_HEIGHT = 17.0            # How far the walls rise over the decks: out of reach from any climb's top (checked).
 GROUND = 0.0                  # Where every wall and block goes down to.
 HAZARD_BOTTOM = -2.0          # The ground's hazard volume (a fall's respawn), from under the ground
@@ -105,12 +110,12 @@ GATE_OVERHANG = 3.0           # How far a gate reaches past its way's edge each 
 #: The faces in the order they're run (counterclockwise from the hub): south-east, east, north-east, north (the lessons),
 #: north-west, west, south-west, south (the course).
 RUN_FACES = [3, 2, 1, 0, 7, 6, 5, 4]
-#: The course's stretches' difficulty: each crossing a measured move is meant for is this share of the move's reach.
-SHARES = [0.65, 0.75, 0.85, 0.95]
-#: A gap a wall run is meant for (the lesson's, the course's) is wide enough that a sprint jump reaches at most this share
-#: of it, at its best off the lip and catching the far lip (locks.catch_reach: a vault onto it, a ledge grab, a step up):
-#: under the lock check's OTHER_SHARE, so nobody crosses one by accident without the wall run.
-WALL_RUN_SPRINT_SHARE = 0.85
+#: How much wider (m) a gap a wall run is meant for is than a sprint jump at its best crosses, off the lip and catching
+#: the far lip (locks.catch_reach: a vault onto it, a ledge grab, a step up): so nobody crosses one by accident without
+#: the wall run (playtesters sprint-jumped at them and expected to cross).
+WALL_RUN_CLEARANCE = 1.5
+#: How much higher (m) than a move reaches a climb that move mustn't make is: the lessons' walls, the shaft, the panels.
+CLIMB_CLEARANCE = 0.5
 
 # ---- Sizes not measured by the envelope (the character's tuning or the mechanics'), verified in play ----
 CEILING = 1.3                 # A low passage's clearance: under standing, over crouching (both checked against the envelope).
@@ -136,6 +141,7 @@ ARCH_TOP = 8.0                # How high the arch rises over the decks.
 
 ENV = locks.no_air_jumps(levelspec.load_envelope())
 CROSSINGS = []                # (Crossing, the moves taught by then): every lesson's and course crossing, as laid out.
+ROUTE = []                    # The route plan's sections (levelspec.route.Section), in the order they're run.
 BASE_MOVES = {"walk"}
 
 
@@ -151,8 +157,9 @@ def between(lo, hi, t=0.5):
 
 
 def gap_between(short, long_, t=0.5):
-    """A gap (or height) the move long_ crosses with room to spare and short falls short of."""
-    return between(short / locks.OTHER_SHARE, locks.INTENDED_SHARE * long_, t)
+    """A gap (or height) the move long_ crosses and short falls short of: t of the way between them (the room either
+    side is the level's; the played route holds it in play)."""
+    return between(short, long_, t)
 
 
 #: How much wider than the least that locks a jump out a gap is made (beyond_catch): clear of the specs' rounding.
@@ -161,8 +168,8 @@ BEYOND = 0.01
 
 def beyond_catch(move):
     """The narrowest gap a jump (move) falls short of with room to spare, at its best off the lip and catching the far
-    lip (locks.catch_reach: a vault onto it, a ledge grab, a step up): its catching reach over the lock check's OTHER_SHARE."""
-    return r(locks.catch_reach(move, ENV) / locks.OTHER_SHARE + BEYOND)
+    lip (locks.catch_reach: a vault onto it, a ledge grab, a step up): its catching reach and LOCK_CLEARANCE more."""
+    return r(locks.catch_reach(move, ENV) + LOCK_CLEARANCE)
 
 
 #: How much wider than the best of the moves that mustn't cross it a windowed gap is (lock_gap): clear of a lucky try.
@@ -213,6 +220,14 @@ class Stretch:
         self.decks = []            # Its decks (z0, z1, top, x0, x1): the walls' bands follow the deck beside them.
         self.no_windows = []       # Stretches (z0, z1) the ring walls have no windows or pipes beside (a mastery route's roof).
         self.room = None           # A course stretch's room on its face: from its start to the face's end (see build).
+        self.frame = f"{parent.split('/')[-1]}/{name}"  # Its Placed group below the level's root, for the route plan.
+        self.route = None          # Its section of the route plan (levelspec.route.Section), once it has one.
+
+    def section(self, cid, eighth):
+        """Starts its section of the route plan at its checkpoint cid, in the level's eighth (its part)."""
+        self.route = routes.Section(cid, eighth, self.frame)
+        ROUTE.append(self.route)
+        return self.route
 
     def gap(self, z0, z1):
         """A gap from z0 to z1 (the ring's walls run on beside it: unmarked, they're no help across it)."""
@@ -307,13 +322,11 @@ class Stretch:
 #: close. All came to light when the lock check learned how far a jump really reaches off a lip (locks.catch_reach): Jump
 #: pressed in coyote time after running off, and, most of all, a jump that comes down short of the far deck vaulting up
 #: onto it from mid-air (Vaulting catches a lip from just over a step to just under a ledge grab above the feet, falling
-#: or not). The ones a wider gap closed are closed (L15's rope, Courses 1 and 2's slides into a jump); these can't be:
-#: - the dash gaps (L18, Course 4's, Course 1's mastery gap) and the mastery long gaps: a gap the jump that must fall short
-#:   falls short of (its catching reach over the check's OTHER_SHARE) is wider than the intended move crosses (its
-#:   distance on a floor, at INTENDED_SHARE), so no width locks them;
-#: - Course 1's ropes and zipline: wide enough would take 7 m more than its face has (its mastery route is at its least).
-#: Closing them wants a design decision: a lip that can't be caught there, a raised landing, a narrower air vault, or
-#: holding the intended jumps to their widest gap stepping up (widestGap) rather than their distance on a floor.
+#: or not). The ones a wider gap closed are closed (L15's rope, the slides into a jump, and, sized to the reaction window,
+#: the dash gaps); these are left as they are (the user's call: an easy way for non-experts is there, and an expert
+#: skipping it is fine):
+#: - the mastery long gaps: a sprint jump and air dash at its best crosses as far as the dash, jump and air dash does;
+#: - Course 1's ropes and zipline: wide enough would take more than its face has (the ropes are the easy way across).
 KNOWN_HOLES = {
     "Stretch 1: ropes": {"sprint jump and air dash"},
     "Stretch 1: zipline": {"sprint jump and air dash"},
@@ -328,10 +341,118 @@ def cross(c, taught):
     CROSSINGS.append((c, set(taught)))
 
 
+# ---- The route plan's steps (levelspec.route): each lesson's and stretch's intended way through, in its frame ----
+
+#: How far below a floor's top the feet may be and still count as stood on it (a step's until).
+ON_FLOOR = 0.05
+#: How far ahead of a lip the route presses Jump (m): about where a player does, a step or two before the edge.
+PRESS_BEFORE_LIP = 0.3
+#: How long the route holds Jump after pressing it (s): through a jump's peak.
+JUMP_HOLD = 0.45
+#: How long after Jump the route's air dashes are pressed (s), before the route player searches it: near the peak.
+AIR_DASH_AFTER = 0.3
+#: The direction (frame x, z) a jump onto a wall run's wall steers once off the ground: about 20 degrees off the way,
+#: toward the wall.
+TO_RUN_WALL = (0.34, 0.94)
+#: How long after catching a rope the route lets go (s), before the route player searches it: on the swing up.
+ROPE_LET_GO = 0.6
+#: How long a wall slide lasts before the route kicks off it (s): a player's reaction to the catch.
+KICK_AFTER = 0.12
+
+
+def on(top, along=None):
+    """A step's until for being stood on a floor at top, past along."""
+    u = {"above": top - ON_FLOOR, "grounded": True}
+    if along is not None:
+        u["along"] = along
+    return u
+
+
+def route_jump(rt, lip, landing, top=FLOOR, timed=True, dash_after=None, dir=(0.0, 1.0), name="jump", then=None):
+    """A sprint and Jump a little before lip (held through the peak) along dir, then an air dash dash_after seconds after
+    it, if given, or steering then (a direction) once off the ground (in toward a wall to run); ending stood on the far
+    floor (top) past landing."""
+    if then is not None:
+        rt.step(name, dir=dir, press="jump", at=lip - PRESS_BEFORE_LIP, timed=timed, press_hold=JUMP_HOLD, until={"after_press": 0.02})
+        rt.step("steer in", dir=then, until=on(top, landing + 0.3), max_seconds=6)
+        return
+    if dash_after is None:
+        rt.step(name, dir=dir, press="jump", at=lip - PRESS_BEFORE_LIP, timed=timed, press_hold=JUMP_HOLD,
+                until=on(top, landing + 0.3), max_seconds=6)
+        return
+    rt.step(name, dir=dir, press="jump", at=lip - PRESS_BEFORE_LIP, timed=timed, press_hold=JUMP_HOLD, until={"after_press": 0.02})
+    rt.step("air dash", dir=dir, press="dash", after=dash_after, timed=True, until=on(top, landing + 0.3), max_seconds=6)
+
+
+def route_ledge(rt, face, top, x=0.0, name="ledge"):
+    """A run at a wall whose top is a ledge to grab (face, its near side along the way; top, its height), Jump pressed
+    1.5 m before it and the wall steered into, climbing over onto it."""
+    rt.step(name, to=(x, face + 4), press="jump", at=face - 1.5, timed=True, press_hold=JUMP_HOLD, until=on(top, face + 0.4),
+            max_seconds=6)
+
+
+def route_climb(rt, face, top, x=0.0, name="climb"):
+    """Into a climbable panel or ladder at face (its near side), climbing it to its top (top) and over onto it."""
+    rt.step(f"to the {name}", to=(x, face - 0.6), sprint=False)
+    rt.step(name, to=(x, face + 4), sprint=False, until=on(top, face + 0.4), max_seconds=20)
+
+
+def route_crate(rt, toward, until):
+    """Taking hold of a crate the character faces along toward (frame x, z) and moving that way (pushing it; a pull is the
+    character backing away from it, toward pointing away) until until holds; then letting go."""
+    # Stood still first: arriving at a run (off a drop, say), the character steps up onto the crate instead.
+    rt.step("stop", dir=(0.0, 0.0), sprint=False, until={"seconds": 0.4})
+    rt.step("take hold", dir=toward, sprint=False, hold=["interact"], until={"state": "Grabbing"}, max_seconds=2)
+    rt.step("move it", dir=toward, sprint=False, hold=["interact"], until=until, max_seconds=12)
+    rt.step("let go", dir=(0.0, 0.0), sprint=False, until={"seconds": 0.2})
+
+
+def route_onto_crate(rt, face, top, crate_top=FLOOR + CRATE, x=0.0):
+    """Up onto a crate stood against a wall at face, then a jump from its top to the wall's ledge (top) and over it."""
+    rt.step("onto the crate", to=(x, face + 2), sprint=False, press="jump", after=0.1, press_hold=JUMP_HOLD,
+            until=on(crate_top), max_seconds=4)
+    rt.step("to the ledge", to=(x, face + 4), sprint=False, press="jump", after=0.15, timed=True, press_hold=JUMP_HOLD,
+            until=on(top, face + 0.4), max_seconds=5)
+
+
+def route_ropes(rt, lip, ropes, landing, top=FLOOR):
+    """A sprint jump off lip to the first of the ropes (at those alongs), letting go of each (timed) to the next, and of
+    the last onto the far floor (top) past landing."""
+    rt.step("jump to the rope", dir=(0.0, 1.0), press="jump", at=lip - PRESS_BEFORE_LIP, timed=True, press_hold=JUMP_HOLD,
+            until={"state": "RopeSwinging", "along": ropes[0] - 2.0}, max_seconds=4)
+    for i, rope in enumerate(ropes):
+        last = i == len(ropes) - 1
+        until = on(top, landing + 0.3) if last else {"state": "RopeSwinging", "along": ropes[i + 1] - 1.5}
+        rt.step("let go" if last else "let go to the next rope", dir=(0.0, 1.0), press="jump", on="RopeSwinging",
+                after=ROPE_LET_GO, timed=True, press_hold=JUMP_HOLD, until=until, max_seconds=6)
+
+
+def route_zipline(rt, z, length, drop):
+    """zipline_gap's crossing from z: a jump up to the cable, the ride down to its far deck (drop lower), and a jump up
+    the step back to FLOOR."""
+    far = FLOOR - drop
+    rt.step("to the zipline", to=(0, z + 0.6), sprint=False)
+    rt.step("jump to the cable", to=(0, z + 6), sprint=False, press="jump", at=z + 1.2, timed=True, press_hold=JUMP_HOLD,
+            until={"state": "Ziplining"}, max_seconds=3)
+    rt.step("ride", dir=(0.0, 1.0), sprint=False, until=on(far, z + 5 + length + 0.3), max_seconds=15)
+    up = z + 5 + length + ZIPLINE_END
+    rt.step("to the step up", to=(0, up - 1.6), sprint=False)
+    rt.step("jump up the step", to=(0, up + 2), sprint=False, press="jump", at=up - 1.0, press_hold=JUMP_HOLD,
+            until=on(FLOOR, up + 0.4), max_seconds=4)
+
+
+def route_kicks(rt, width, top, back):
+    """Up a shaft of facing walls marked for wall slides (width apart, across the way), kicking from one to the other
+    until the top (top) of the wall at its back (back, along the way) is in reach, then onto it."""
+    rt.step("kick up the shaft", to=(0, back + 2), sprint=False, press="jump", after=0.1, press_hold=0.2,
+            kicks=True, kick_width=width, kick_top=top, until=on(top, back + 0.4), max_seconds=14)
+
+
 # ---- The lessons: each lays out its stretch, adds its crossings, returns its length and the moves it teaches ----
 
 def lesson_L01(st, taught):
     st.deck(0, 16)
+    st.route.step("walk", to=(0, 15.7), sprint=False)
     return 16, {"walk"}
 
 
@@ -343,6 +464,13 @@ def lesson_L02(st, taught):
     st.deck(11, 14)
     taught = taught | {"jump", "step up", "jump up"}
     cross(Crossing("L02 step", "climb", h, {"jump up"}), taught)
+    rt = st.route
+    rt.step("to the step", to=(0, 3.0), sprint=False)
+    rt.begin("L02 step", "jump up")
+    rt.step("jump up", to=(0, 8.0), sprint=False, press="jump", at=3.8, timed=True, press_hold=JUMP_HOLD, until=on(FLOOR + h, 5.5),
+            max_seconds=4)
+    rt.end()
+    rt.step("on", to=(0, 13.7), sprint=False)
     return 14, {"jump", "step up", "jump up"}
 
 
@@ -354,6 +482,11 @@ def lesson_L03(st, taught):
     st.gap(16, 16 + g)
     st.label(f"{g:.1f} m", 14)
     cross(Crossing("L03 gap", "gap", g, {"sprint jump"}), taught | {"sprint jump"})
+    rt = st.route
+    rt.begin("L03 gap", "sprint jump", variants=[{"move": "jump", "noSprint": True}])
+    route_jump(rt, 16, 16 + g)
+    rt.end()
+    rt.step("on", to=(0, 23.7 + g))
     return 24 + g, {"sprint jump"}
 
 
@@ -363,6 +496,12 @@ def lesson_L04(st, taught):
     st.block(3, 3 + length, FLOOR + CEILING, FLOOR + CEILING + MASS, name=f"Tunnel ({CEILING:g} m clear)")
     st.stripes(3, -1)
     cross(Crossing("L04 tunnel", "passage", length, {"crouch"}, ceiling=CEILING), taught | {"crouch"})
+    rt = st.route
+    rt.step("to the tunnel", to=(0, 2.3), sprint=False)
+    rt.begin("L04 tunnel", "crouch")
+    rt.step("crouch through", to=(0, 3 + length + 0.6), sprint=False, hold=["crouch"], max_seconds=12)
+    rt.end()
+    rt.step("on", to=(0, 13.7), sprint=False)
     return 14, {"crouch"}
 
 
@@ -374,6 +513,10 @@ def lesson_L05(st, taught):
     st.stripes(run_up, -1)
     # Shown, not locked: a crouch-walk gets through a low slot too, and nothing but a gap at its end (which made the floor
     # look broken) could tell the two apart.
+    rt = st.route
+    rt.step("run up", to=(0, run_up - 3.0))
+    rt.step("slide", to=(0, run_up + inside + 1.0), hold=["crouch"], max_seconds=6)
+    rt.step("on", to=(0, end - 0.3))
     return end, {"slide"}
 
 
@@ -403,13 +546,12 @@ def blocker_timing():
 
 def check_blocker_timing():
     """The roll lesson stays a timing lesson a newcomer passes: a crouch-walk can't get through even where the blockers
-    are open longest (it takes at most OTHER_SHARE of the crouch-walk's time), and a roll pressed ROLL_EARLY early or late
+    are open longest (they're open for less than a crouch-walk takes), and a roll pressed ROLL_EARLY early or late
     still gets through where they're open least."""
     shortest, longest, roll, crouch = blocker_timing()
     leeway = 2 * ROLL_EARLY / tuning("crouchSpeed")
-    if longest > locks.OTHER_SHARE * crouch:
-        raise LockError(f"L06 blockers: open {longest:.2f} s at most, too near a crouch-walk's {crouch:.2f} s through them "
-                        f"(at most {locks.OTHER_SHARE:.0%}: {locks.OTHER_SHARE * crouch:.2f} s).")
+    if longest >= crouch:
+        raise LockError(f"L06 blockers: open {longest:.2f} s at most, long enough for a crouch-walk's {crouch:.2f} s through them.")
     if shortest - roll < leeway:
         raise LockError(f"L06 blockers: open {shortest:.2f} s at least, against a roll's {roll:.2f} s through them: "
                         f"{shortest - roll:.2f} s to press Roll in, under the {leeway:.2f} s a roll {ROLL_EARLY:g} m early or late needs.")
@@ -438,6 +580,16 @@ def lesson_L06(st, taught):
     # The dash isn't taught yet; on a revisit it gets through too (it's quicker than a roll, so no timing stops it), and so
     # does a dash into a slide (no run-up doesn't stop that: locks), which the design accepts.
     cross(Crossing("L06 blockers", "passage", window, {"roll"}, ceiling=CEILING, timed=True, run_up=False), taught | {"roll"})
+    rt = st.route
+    rt.step("to the passage", to=(0, start - 0.4), sprint=False)
+    rt.step("crouch to the blockers", to=(0, blocked - 1.5), sprint=False, hold=["crouch"], max_seconds=15)
+    # Waiting crouched for the blocker to open, then rolling through: the wait is what's timed, over the blocker's whole
+    # trip (search: half its period either way).
+    rt.begin("L06 blockers", "roll")
+    rt.step("roll", to=(0, end - 1.5), sprint=False, hold=["crouch"], press="roll", after=BLOCKER_PERIOD / 2, timed=True,
+            search=BLOCKER_PERIOD / 2, idle_until_press=True, until={"along": blocked + window + 0.5}, max_seconds=6)
+    rt.end()
+    rt.step("crouch out", to=(0, end - 0.3), sprint=False, hold=["crouch"])
     return end, {"roll"}
 
 
@@ -446,6 +598,7 @@ def lesson_L07(st, taught):
     st.block(6, 6.6, FLOOR, FLOOR + VAULT_WALL, name=f"Low Wall ({VAULT_WALL:g} m)", surface="Graphite")
     st.trim("Low Wall Top", -LANE / 2, LANE / 2, 6, 6.6, FLOOR + VAULT_WALL, FLOOR + VAULT_WALL + 0.02, "Accent")  # Its top, to vault.
     # Shown, not locked: a jump gets over a wall this low too.
+    st.route.step("vault", to=(0, 11.7), max_seconds=5)
     return 12, {"vault"}
 
 
@@ -464,21 +617,19 @@ def lesson_L08(st, taught):
     h = gap_between(reach("jump up", "climb"), reach("jump to the ledge", "climb"))
     _, end = climb_lesson(st, "Ledge Wall", h)
     cross(Crossing("L08 ledge", "climb", h, {"jump to the ledge"}), taught | {"jump to the ledge"})
+    rt = st.route
+    rt.begin("L08 ledge", "jump to the ledge")
+    route_ledge(rt, 8.0, FLOOR + h)
+    rt.end()
+    rt.step("on", to=(0, end - 0.3))
     return end, {"jump to the ledge"}
 
 
-def wall_run_length():
-    """How far a wall run carries the character along its wall (the envelope's wallRunLength): the course's wall-run
-    gaps are their stretch's share of it, as they always were (the lock check holds a wall run to the wider gap it
-    crosses, with the jump onto the wall and the fall after it: wallRunGap)."""
-    return locks._number(ENV.get("wallRunLength"), "the wall run's length (wallRunLength)")
-
-
 def wall_run_gap(least):
-    """A gap a wall run is meant for, at least least: wide enough that a sprint jump reaches at most WALL_RUN_SPRINT_SHARE
-    of it, catching the far lip included (locks.catch_reach): playtesters sprint-jumped at the wall-run gaps and expected
-    to cross, and a jump that came down short of the landing vaulted up onto it from mid-air."""
-    return r(max(least, locks.catch_reach("sprint jump", ENV) / WALL_RUN_SPRINT_SHARE))
+    """A gap a wall run is meant for, at least least: WALL_RUN_CLEARANCE wider than a sprint jump crosses at its best,
+    catching the far lip included (locks.catch_reach): playtesters sprint-jumped at the wall-run gaps and expected to
+    cross, and a jump that came down short of the landing vaulted up onto it from mid-air."""
+    return r(max(least, locks.catch_reach("sprint jump", ENV) + WALL_RUN_CLEARANCE))
 
 
 def lesson_L09(st, taught):
@@ -489,11 +640,17 @@ def lesson_L09(st, taught):
     st.run_wall(4, run_up + g + 4)
     st.gap(run_up, run_up + g)
     cross(Crossing("L09 wall run", "gap", g, {"wall run"}, wall_beside=True), taught | {"wall run"})
+    rt = st.route
+    rt.step("toward the run wall", to=(3.0, run_up - 6.0))
+    rt.begin("L09 wall run", "wall run", variants=[{"move": "sprint jump", "dir": [0.0, 1.0]}])
+    route_jump(rt, run_up, run_up + g, then=TO_RUN_WALL, name="jump toward the wall")
+    rt.end()
+    rt.step("on", to=(0, run_up + g + 7.7))
     return run_up + g + 8, {"wall run"}
 
 
 def lesson_L10(st, taught):
-    h = r(max(7.0, reach("jump to the ledge", "climb") / locks.OTHER_SHARE + 0.5))
+    h = r(max(7.0, reach("jump to the ledge", "climb") + CLIMB_CLEARANCE))
     shaft, depth = CHIMNEY_WIDTH, 3.5
     st.deck(0, 6)
     st.deck(6, 6 + depth, name="Shaft Floor", x0=-shaft / 2, x1=shaft / 2)
@@ -507,22 +664,38 @@ def lesson_L10(st, taught):
     st.deck(6 + depth, 12 + depth, FLOOR + h, name="Shaft Top")
     st.deck(12 + depth, 18 + depth, name="Below")
     cross(Crossing("L10 shaft", "climb", h, {"wall jump"}, fixtures={"walls"}), taught | {"wall jump"})
+    rt = st.route
+    rt.step("into the shaft", to=(0, 6 + depth / 2), sprint=False)
+    rt.begin("L10 shaft", "wall jump")
+    route_kicks(rt, shaft, FLOOR + h, 6 + depth)
+    rt.end()
+    rt.step("on", to=(0, 18 + depth - 0.3))
     return 18 + depth, {"wall jump"}
 
 
 def lesson_L11(st, taught):
-    h = r(max(6.5, reach("jump to the ledge", "climb") / locks.OTHER_SHARE + 0.5))
+    h = r(max(6.5, reach("jump to the ledge", "climb") + CLIMB_CLEARANCE))
     face, end = climb_lesson(st, "Panel Wall", h)
     st.A("ClimbablePanel", a=[-2.5, r(face)], b=[2.5, r(face)], y0=FLOOR, y1=r(FLOOR + h), facing=[0, -1])
     cross(Crossing("L11 panel", "climb", h, {"climb"}, fixtures={"panel"}), taught | {"climb"})
+    rt = st.route
+    rt.begin("L11 panel", "climb")
+    route_climb(rt, face, FLOOR + h, name="panel")
+    rt.end()
+    rt.step("on", to=(0, end - 0.3))
     return end, {"climb"}
 
 
 def lesson_L12(st, taught):
-    h = r(max(6.5, reach("jump to the ledge", "climb") / locks.OTHER_SHARE + 0.5))
+    h = r(max(6.5, reach("jump to the ledge", "climb") + CLIMB_CLEARANCE))
     face, end = climb_lesson(st, "Ladder Wall", h)
     st.A("Ladder", at=[0, r(face)], floor=FLOOR, height=h, facing=[0, -1])
     cross(Crossing("L12 ladder", "climb", h, {"ladder"}, fixtures={"ladder"}), taught | {"ladder"})
+    rt = st.route
+    rt.begin("L12 ladder", "ladder")
+    route_climb(rt, face, FLOOR + h, name="ladder")
+    rt.end()
+    rt.step("on", to=(0, end - 0.3))
     return end, {"ladder"}
 
 
@@ -543,14 +716,40 @@ def crate_climb(st, cid, approach=10.0, alcove=True):
 def lesson_L13(st, taught):
     h, end = crate_climb(st, "L13-crate")
     cross(Crossing("L13 crate", "climb", h, {"crate"}, fixtures={"crate"}), taught | {"crate"})
+    rt = st.route
+    crate = 2.0 + CRATE / 2   # The crate's middle, along the way (crate_climb's).
+    face = 10.0               # The wall's face (crate_climb's approach).
+    rt.begin("L13 crate", "crate")
+    # Round the alcove's back to the crate's front, then pull it out of the alcove,
+    rt.step("round the alcove", to=(2.2, 1.6), sprint=False)
+    rt.step("past the crate", to=(2.2, crate + CRATE / 2 + 1.2), sprint=False)
+    rt.step("to its front", to=(0, crate + CRATE / 2 + 0.8), sprint=False)
+    pulled = crate + 3.0
+    rt.step("stop", dir=(0.0, 0.0), sprint=False, until={"seconds": 0.4})
+    rt.step("take hold", dir=(0.0, -1.0), sprint=False, hold=["interact"], until={"state": "Grabbing"}, max_seconds=2)
+    rt.step("pull", dir=(0.0, 1.0), sprint=False, hold=["interact"], until={"along": pulled + CRATE / 2 + 0.8}, max_seconds=12)
+    rt.step("let go", dir=(0.0, 0.0), sprint=False, until={"seconds": 0.2})
+    # round it, and push it against the wall.
+    rt.step("beside it", to=(2.2, pulled + CRATE / 2 + 1.0), sprint=False)
+    rt.step("behind it", to=(2.2, pulled - CRATE / 2 - 0.9), sprint=False)
+    rt.step("to its back", to=(0, pulled - CRATE / 2 - 0.8), sprint=False)
+    route_crate(rt, (0.0, 1.0), until={"along": face - CRATE - 0.6})
+    route_onto_crate(rt, face, FLOOR + h)
+    rt.end()
+    rt.step("on", to=(0, end - 0.3))
     return end, {"crate"}
 
 
 def lesson_L14(st, taught):
-    h = r(max(7.0, reach("jump to the ledge", "climb") / locks.OTHER_SHARE + 0.5))
+    h = r(max(7.0, reach("jump to the ledge", "climb") + CLIMB_CLEARANCE))
     face, end = climb_lesson(st, "Pad Wall", h)
     st.A("BouncePad", at=[0, r(face - 2.5)], floor=FLOOR, size=2, height=r(h + 2))
     cross(Crossing("L14 bounce", "climb", h, {"bounce"}, fixtures={"bounce pad"}), taught | {"bounce"})
+    rt = st.route
+    rt.begin("L14 bounce", "bounce")
+    rt.step("onto the pad", to=(0, face + 3), sprint=False, until=on(FLOOR + h, face + 0.4), max_seconds=6)
+    rt.end()
+    rt.step("on", to=(0, end - 0.3))
     return end, {"bounce"}
 
 
@@ -563,6 +762,11 @@ def lesson_L15(st, taught):
     st.gap(run_up, run_up + g)
     st.rope(run_up + g / 2)
     cross(Crossing("L15 rope", "gap", g, {"rope"}, fixtures={"rope"}), taught | {"rope"})
+    rt = st.route
+    rt.begin("L15 rope", "rope")
+    route_ropes(rt, run_up, [run_up + g / 2], run_up + g)
+    rt.end()
+    rt.step("on", to=(0, run_up + g + 5.7))
     return run_up + g + 6, {"rope"}
 
 
@@ -585,10 +789,15 @@ def zipline_gap(st, z, length, drop=2.0):
 
 
 def lesson_L16(st, taught):
-    g = r(max(16.0, reach("sprint jump", "gap") / locks.OTHER_SHARE * 2))
+    g = r(max(16.0, 2 * reach("sprint jump", "gap")))
     st.deck(0, 6)  # Its labels clear of the zipline's post (2 m into its start deck).
     end, drop = zipline_gap(st, 6, g)
     cross(Crossing("L16 zipline", "gap", g, {"zipline"}, fixtures={"zipline"}), taught | {"zipline"})
+    rt = st.route
+    rt.begin("L16 zipline", "zipline")
+    route_zipline(rt, 6, g, drop)
+    rt.end()
+    rt.step("on", to=(0, end - 0.3))
     return end, {"zipline"}
 
 
@@ -624,6 +833,15 @@ def lesson_L17(st, taught):
     # Out of the pool onto a short deck: the next lesson's run-up follows on the same floor.
     st.deck(start + pool, start + POOL_EXIT + pool)
     cross(Crossing("L17 arch", "passage", 2.0, {"swim"}, ceiling=ARCH_CLEAR, underwater=True, fixtures={"water"}), taught | {"swim"})
+    rt = st.route
+    rt.step("into the pool", to=(0, start + 1.5), sprint=False, until={"state": "Swimming"}, max_seconds=5)
+    rt.begin("L17 arch", "swim")
+    rt.step("swim to the arch", to=(0, arch - 3.0), sprint=False, max_seconds=10)
+    rt.step("dive under it", to=(0, arch + 2.5), sprint=False, hold=["crouch"], max_seconds=10)
+    rt.step("swim to the ladder", to=(0, start + pool + 1), sprint=False, until={"along": start + pool - 1.2}, max_seconds=12)
+    rt.step("climb out", to=(0, start + pool + 3), sprint=False, until=on(FLOOR, start + pool + 0.3), max_seconds=15)
+    rt.end()
+    rt.step("on", to=(0, start + POOL_EXIT + pool - 0.3), sprint=False)
     return start + POOL_EXIT + pool, {"swim"}
 
 
@@ -637,6 +855,11 @@ def lesson_L18(st, taught):
     st.gap(run_up, run_up + g)
     st.label(f"{g:.1f} m", run_up - 2)
     cross(Crossing("L18 gap", "gap", g, {"sprint jump and air dash"}), taught | {"sprint jump and air dash", "dash"})
+    rt = st.route
+    rt.begin("L18 gap", "sprint jump and air dash", variants=[{"move": "sprint jump", "noPress": ["dash"]}])
+    route_jump(rt, run_up, run_up + g, dash_after=AIR_DASH_AFTER)
+    rt.end()
+    rt.step("on", to=(0, run_up + g + DASH_LANDING - 0.3))
     return run_up + g + DASH_LANDING, {"sprint jump and air dash", "dash"}
 
 
@@ -657,10 +880,23 @@ LESSONS = [
 
 SLIDE_BEAM_AT = 9.0           # A course stretch's slide beam, this far into it (past its timing gate),
 SLIDE_LIP_AT = 13.5           # and its gap's near lip: the jump is made from the slide under the beam.
+#: Course 4's crate maze (S15's tempo: each turn is another grab): the crate deck's length and the crate's start across
+#: the lane. Its walls are kerbs, a little under a step high (MAZE_KERB of the envelope's stepHeight): they stop the crate
+#: (its pushes don't step up) and the character steps over them, and no foothold on one brings the crate wall within a
+#: jump to the ledge (taller walls did: from a hurdle-high wall's top, the crate wall was in reach, and the crate was
+#: never needed). The crate goes along the way to a kerb across the lane, across the lane to a kerb beside its far end,
+#: then along the way to the crate wall; a kerb down its start's side stops it going across sooner.
+MAZE_LENGTH = 10.0
+MAZE_START = (-2.0, 5.0)      # The crate's start (frame x, and z from the deck's start).
+MAZE_FIRST = 2.3              # How far its first push goes (m), along the way to the wall across the lane,
+MAZE_ACROSS = 3.0             # and its second, across the lane (its third is the rest of the way to the crate wall).
+MAZE_KERB = 0.85              # The kerbs' height: this share of the step height.
+#: The crate's pushes are slow (Pushing And Pulling's Push Pull Speed), so the maze is kept short: each turn costs a grab,
+#: not much ground.
 
 
-def slide_into_jump(st, z, share, taught):
-    """A low beam to slide under, then a gap a sprint jump (share of its reach) crosses (a dash can always too), wide
+def slide_into_jump(st, z, taught):
+    """A low beam to slide under, then a gap a sprint jump crosses (a dash can always too), wide
     enough that a plain jump at its best, catching the far lip, falls short."""
     g = lock_gap("sprint jump", ["jump"])
     lip = z + SLIDE_LIP_AT
@@ -670,6 +906,13 @@ def slide_into_jump(st, z, share, taught):
     st.deck(lip + g, lip + 6 + g, name="Landing")
     st.gap(lip, lip + g)
     cross(Crossing(f"{st.name}: slide into a jump", "gap", g, {"sprint jump"}, also_allowed={"sprint jump and air dash"}), taught)
+    rt = st.route
+    # The run-up and the slide are the crossing's too: a jump that's never sprinted for doesn't carry a sprint's speed.
+    rt.begin(f"{st.name}: slide into a jump", "sprint jump", variants=[{"move": "jump", "noSprint": True}])
+    rt.step("run up", to=(0, z + SLIDE_BEAM_AT - 2.2))
+    rt.step("slide under the beam", to=(0, z + SLIDE_BEAM_AT + 1.0), hold=["crouch"], max_seconds=4)
+    route_jump(rt, lip, lip + g)
+    rt.end()
     # A checkpoint on its landing, so a fall later in the stretch replays only what's after this first obstacle
     # (playtests: a miss near a stretch's end sent newcomers back through all of it, 78 to 112 s a stretch). The course
     # timer runs on, so a fast run, which never falls, is unchanged.
@@ -688,9 +931,15 @@ def mid_checkpoint(st):
     return st.name.replace("Stretch ", "C") + "-mid"
 
 
-def ledge_block(st, z, share, taught, name="Ledge"):
+def course_ledge():
+    """How high the course's ledges are (over the deck): as the ledge lesson's, between a jump up's reach and a jump to
+    the ledge's. The same in every stretch: the course gets harder by its timing, not by tighter margins (S15)."""
+    return gap_between(reach("jump up", "climb"), reach("jump to the ledge", "climb"))
+
+
+def ledge_block(st, z, taught, name="Ledge"):
     """A ledge to jump to and climb, from z, 5 m long: its height (over the deck)."""
-    h = r(max(share * reach("jump to the ledge", "climb"), reach("jump up", "climb") / locks.OTHER_SHARE + 0.05))
+    h = course_ledge()
     st.block(z, z + 5, GROUND, FLOOR + h - DECK, name=f"{name} (+{h:g})")
     st.deck(z, z + 5, FLOOR + h, name=f"{name} Top")
     st.stripes(z, 1, FLOOR + h)  # The lip to reach for.
@@ -698,28 +947,31 @@ def ledge_block(st, z, share, taught, name="Ledge"):
     return h
 
 
-def ledge(st, z, share, taught, name="Ledge"):
-    ledge_block(st, z, share, taught, name)
-    st.deck(z + 5, z + 10, name="Below")
-    return z + 10
-
-
-def stretch_0(st, share, taught):
-    z = slide_into_jump(st, 0, share, taught)
+def stretch_0(st, taught):
+    z = slide_into_jump(st, 0, taught)
     # Rope to zipline: a gap too wide for anything but its ropes, then one crossed on a zipline.
-    g = r(reach("sprint jump and air dash", "gap") / locks.OTHER_SHARE + 1)
+    g = r(reach("sprint jump and air dash", "gap") + 1 + LOCK_CLEARANCE)
     # A short landing: the zipline's start deck carries on from it.
     st.deck(z + g, z + g + ROPE_LANDING, name="Rope Landing")
     st.gap(z, z + g)
     for i in (1, 2):
         st.rope(z + g * i / 3)
     cross(Crossing(f"{st.name}: ropes", "gap", g, {"rope"}, fixtures={"rope"}), taught)
+    rt = st.route
+    rt.step("to the ropes", to=(0, z - 3.0))
+    rt.begin(f"{st.name}: ropes", "rope")
+    route_ropes(rt, z, [z + g / 3, z + 2 * g / 3], z + g)
+    rt.end()
     # The zipline's gap only has to beat a sprint jump at its best (the air-dash jumps are a known hole here anyway, as at
     # the ropes): any wider spends the face's length for nothing.
     gz = r(locks.best_reach("sprint jump", ENV) + 0.5)
-    z, drop = zipline_gap(st, z + g + ROPE_LANDING, gz)
+    zip_from = z + g + ROPE_LANDING
+    z, drop = zipline_gap(st, zip_from, gz)
     cross(Crossing(f"{st.name}: zipline", "gap", gz, {"zipline"}, fixtures={"zipline"}), taught)
-    return mastery_route(st, z, share, taught, "dash")
+    rt.begin(f"{st.name}: zipline", "zipline")
+    route_zipline(rt, zip_from, gz, drop)
+    rt.end()
+    return mastery_route(st, z, taught, "dash")
 
 
 # ---- Course 2's bounce pad into a wall run ----
@@ -764,6 +1016,12 @@ BOUNCE_RUN_REACHES = {
 BOUNCE_RUN_ALSO = {"bounce held and wall run", "bounce held, air dash and wall run", "dash into the bounce and wall run",
                    "dash into the bounce held and wall run"}
 BOUNCE_RUN_INTENDED = "bounce, air dash and wall run"
+#: The route's way off the pad (as the scene tests' TheBounceWallRun_ABounceAirDashAndWallRunReachesTheLanding): the air
+#: dash this long (s) after the launch, before the route player searches it, then this long (s) on, steering in to the
+#: wall this way (frame x, z: 30 degrees off the way).
+BOUNCE_RUN_DASH_AFTER = 0.64
+BOUNCE_RUN_STEER_AFTER = 0.32
+BOUNCE_RUN_STEER = (0.5, 0.866)
 
 
 def bounce_keep():
@@ -777,17 +1035,17 @@ def bounce_band():
     """How high over the deck Course 2's run wall's marked band starts: just over where any jump from the deck takes the
     body's top (locks.band_within_a_jump), so only the bounce pad gets the character onto it."""
     top = locks._number(ENV.get("maxJumpHeight"), "the jump height") + locks._number(ENV.get("standHeight"), "the standing height")
-    return r(top / locks.OTHER_SHARE + BEYOND)
+    return r(top + LOCK_CLEARANCE)
 
 
-def stretch_1(st, share, taught):
-    z = slide_into_jump(st, 0, share, taught)
+def stretch_1(st, taught):
+    z = slide_into_jump(st, 0, taught)
     # A bounce pad into a wall run. The gap is as wide as a sprint jump and air dash at its best falls short of (the course's
     # share of the wall run's reach is under that); the pad stands back from its lip as far as the measured ways off it
     # allow (BOUNCE_RUN_REACHES): the intended way crosses with room to spare, and the rest fall short.
-    g = r(max(share * wall_run_length(), beyond_catch("sprint jump and air dash")))
+    g = beyond_catch("sprint jump and air dash")
     short = max(v for k, v in BOUNCE_RUN_REACHES.items() if k != BOUNCE_RUN_INTENDED and k not in BOUNCE_RUN_ALSO)
-    back = between(short - locks.OTHER_SHARE * g, BOUNCE_RUN_REACHES[BOUNCE_RUN_INTENDED] - g / locks.INTENDED_SHARE, BOUNCE_RUN_PLACE)
+    back = between(short - g, BOUNCE_RUN_REACHES[BOUNCE_RUN_INTENDED] - g, BOUNCE_RUN_PLACE)
     pz = z + BOUNCE_RUN_UP
     lip = pz + back
     band = bounce_band()
@@ -815,17 +1073,25 @@ def stretch_1(st, share, taught):
     cross(Crossing(f"{st.name}: bounce into a wall run", "gap", g, {BOUNCE_RUN_INTENDED}, wall_beside=True,
                    fixtures={"bounce pad"}, wall_band=band, lift=BOUNCE_RUN_PAD, reaches=reaches, also_allowed=BOUNCE_RUN_ALSO),
           set(taught) | set(BOUNCE_RUN_REACHES))
-    return mastery_route(st, lip + g + BOUNCE_RUN_LANDING, share, taught, "wall run")
+    rt = st.route
+    rt.step("in line with the pad", to=(px, pz - 6.0))
+    rt.begin(f"{st.name}: bounce into a wall run", BOUNCE_RUN_INTENDED)
+    rt.step("onto the pad", dir=(0.0, 1.0), until={"event": "Bounced"}, max_seconds=3)
+    rt.step("air dash", dir=(0.0, 1.0), press="dash", after=BOUNCE_RUN_DASH_AFTER, timed=True, until={"after_press": BOUNCE_RUN_STEER_AFTER},
+            max_seconds=3)
+    rt.step("onto the wall", dir=BOUNCE_RUN_STEER, until=on(FLOOR, lip + g + 0.3), max_seconds=6)
+    rt.end()
+    return mastery_route(st, lip + g + BOUNCE_RUN_LANDING, taught, "wall run")
 
 
-def stretch_2(st, share, taught):
-    z = slide_into_jump(st, 0, share, taught)
+def stretch_2(st, taught):
+    z = slide_into_jump(st, 0, taught)
     # Wall runs along a corridor over a gap, from one side to the other and back (a jump off a wall run is a wall jump),
     # up to the top of the wall that ends it.
-    g = wall_run_gap(share * wall_run_length())
+    g = wall_run_gap(0.0)
     corridor = CORRIDOR_WIDTH
     st.deck(z, z + 14, name="Run-up")
-    h = r(max(6.0, reach("jump to the ledge", "climb") / locks.OTHER_SHARE + 0.5))
+    h = r(max(6.0, reach("jump to the ledge", "climb") + CLIMB_CLEARANCE))
     top = z + 14 + g              # The wall that ends it, its top climbed to.
     # The corridor is cut through solid wall: from its sides out to the lane's edges, from the ground to the walls' top,
     # wall-run walls all along; the wall that ends it is plain (the way up is off the sides). The ring's walls stop beside it.
@@ -838,28 +1104,87 @@ def stretch_2(st, share, taught):
     cross(Crossing(f"{st.name}: wall run", "gap", g, {"wall run", "wall jump"}, wall_beside=True, fixtures={"walls"},
                    also_allowed={"sprint jump and air dash"}), taught)
     cross(Crossing(f"{st.name}: wall jumps", "climb", h, {"wall jump"}, fixtures={"walls"}), taught)
-    return mastery_route(st, top + 12, share, taught, "chimney")
+    rt = st.route
+    rt.step("into the corridor", to=(corridor / 4, z + 9.0))
+    rt.begin(f"{st.name}: wall run", "wall run", also=[f"{st.name}: wall jumps"])
+    rt.step("jump toward the wall", dir=(0.0, 1.0), press="jump", at=z + 14 - PRESS_BEFORE_LIP, timed=True, press_hold=JUMP_HOLD,
+            until={"after_press": 0.02})
+    rt.step("onto it", dir=TO_RUN_WALL, until={"state": "WallRunning"}, max_seconds=3)
+    # Each jump off a wall timed within the run along it (after CORRIDOR_RUN), so its moment is searched both ways.
+    rt.step("run along it, then jump", dir=(0.2, 0.98), press="jump", after=CORRIDOR_RUN, timed=True, press_hold=JUMP_HOLD,
+            until={"after_press": 0.02}, max_seconds=3)
+    rt.step("to the other wall", dir=(-0.6, 0.8), until={"state": "WallRunning", "seconds": 0.1}, max_seconds=3)
+    rt.step("run along it, then jump to the top", dir=(-0.2, 0.98), press="jump", after=CORRIDOR_RUN, timed=True,
+            press_hold=JUMP_HOLD, until={"after_press": 0.02}, max_seconds=3)
+    rt.step("to the top", to=(0, top + 3), until=on(FLOOR + h, top + 0.4), max_seconds=5)
+    rt.end()
+    return mastery_route(st, top + 12, taught, "chimney")
 
 
-def stretch_3(st, share, taught):
-    z = slide_into_jump(st, 0, share, taught)
+def stretch_3(st, taught):
+    z = slide_into_jump(st, 0, taught)
     # A dash to a ledge grab.
     g = lock_gap("sprint jump and air dash", ["sprint jump"])
     st.deck(z, z + 16, name="Run-up")
     land = z + 16 + g
     st.deck(land, land + 3, name="Dash Landing")
     st.gap(z + 16, land)
-    z = ledge(st, land + 3, share, taught, name="Dash Ledge")
+    ledge_h = ledge_block(st, land + 3, taught, "Dash Ledge")
+    st.deck(land + 8, land + 13, name="Below")
     cross(Crossing(f"{st.name}: dash", "gap", g, {"sprint jump and air dash"}), taught)
+    rt = st.route
+    rt.begin(f"{st.name}: dash", "sprint jump and air dash", variants=[{"move": "sprint jump", "noPress": ["dash"]}])
+    route_jump(rt, land - g, land, dash_after=AIR_DASH_AFTER)
+    rt.end()
+    rt.begin(f"{st.name}: dash ledge", "jump to the ledge")
+    route_ledge(rt, land + 3, FLOOR + ledge_h)
+    rt.end()
+    z = land + 13
+    # Walked off, onto the floor below it, so the character comes to the crate at a walk.
+    rt.step("off the ledge", to=(0, z - 2.5), sprint=False, max_seconds=6)
     # A crate to a ledge to a climb.
     ledge_reach = reach("jump to the ledge", "climb")
     hc = gap_between(ledge_reach, ledge_reach + CRATE)
-    st.deck(z, z + 8, name="Crate Deck")
-    st.A("PushableCrate", at=[0, r(z + 3)], floor=FLOOR, size=CRATE, reset=crate_resets(st))
-    st.block(z + 8, z + 13, GROUND, FLOOR + hc - DECK, name=f"Crate Wall (+{hc:g})")
-    st.deck(z + 8, z + 13, FLOOR + hc, name="Crate Wall Top")
+    wall = z + MAZE_LENGTH             # The crate wall's face.
+    st.deck(z, wall, name="Crate Deck")
+    half_crate = CRATE / 2
+    sx, sz = MAZE_START[0], z + MAZE_START[1]  # The crate's start.
+    turn_z = sz + MAZE_FIRST           # Its middle, along the way, after its first push,
+    stop_z = turn_z + half_crate       # against the wall across the lane (its near face);
+    end_x = sx + MAZE_ACROSS           # and across the lane after its second,
+    stop_x = end_x + half_crate        # against the wall beside the far end (its near face).
+    if wall - turn_z - half_crate < 1.0:
+        raise LockError(f"{st.name}'s crate maze leaves its last push {r(wall - turn_z - half_crate)} m: make it longer (MAZE_LENGTH).")
+    st.A("PushableCrate", at=[r(sx), r(sz)], floor=FLOOR, size=CRATE, reset=crate_resets(st))
+    kerb = r(MAZE_KERB * locks._number(ENV.get("stepHeight"), "the step height"))
+    if hc - kerb <= ledge_reach:
+        raise LockError(f"{st.name}'s maze kerbs ({kerb} m) bring its crate wall ({hc} m) within a jump to the ledge.")
+    for name, x0, x1, z0, z1 in (
+            # Down its start's side, a little off it: across first, it'd stop there at once.
+            ("Maze Kerb (its start's side)", sx + half_crate + 0.4, sx + half_crate + 0.9, sz - half_crate - 0.5, turn_z - half_crate - 0.5),
+            ("Maze Kerb (across)", -LANE / 2, sx + half_crate + 1.0, stop_z, stop_z + 0.5),
+            ("Maze Kerb (its far side)", stop_x, stop_x + 0.5, turn_z - half_crate - 0.5, wall)):
+        st.block(z0, z1, FLOOR, FLOOR + kerb, name=name, x0=x0, x1=x1, surface="Graphite")
+        st.trim(f"{name} Top", x0, x1, z0, z1, FLOOR + kerb, FLOOR + kerb + 0.02, "Accent")
+    st.block(wall, wall + 5, GROUND, FLOOR + hc - DECK, name=f"Crate Wall (+{hc:g})")
+    st.deck(wall, wall + 5, FLOOR + hc, name="Crate Wall Top")
     cross(Crossing(f"{st.name}: crate", "climb", hc, {"crate"}, fixtures={"crate"}), taught)
-    hp = r(max(6.0, ledge_reach / locks.OTHER_SHARE + 0.5))
+    rt.begin(f"{st.name}: crate", "crate")
+    behind = half_crate + 0.8          # Where the character stands to push it: this far from its middle.
+    rt.step("to the crate's side", to=(sx, z - 0.3), sprint=False)
+    rt.step("behind the crate", to=(sx, sz - behind), sprint=False)
+    # Each push until the crate meets the maze's next wall (the character stopped with it).
+    route_crate(rt, (0.0, 1.0), until={"stopped": True})
+    rt.step("round it", to=(sx - behind, turn_z - behind), sprint=False)
+    rt.step("beside it", to=(sx - behind, turn_z), sprint=False)
+    route_crate(rt, (1.0, 0.0), until={"stopped": True})
+    rt.step("round it again", to=(end_x - 0.9, turn_z - behind), sprint=False)
+    rt.step("behind it again", to=(end_x, turn_z - behind), sprint=False)
+    route_crate(rt, (0.0, 1.0), until={"stopped": True})
+    route_onto_crate(rt, wall, FLOOR + hc, x=end_x)
+    rt.end()
+    z = wall - 8                       # The rest follows the crate wall as it did, 8 on from the deck's start.
+    hp = r(max(6.0, ledge_reach + CLIMB_CLEARANCE))
     base = FLOOR + hc
     st.block(z + 13, z + 18, GROUND, base + hp - DECK, name=f"Panel Wall (+{hp:g})")
     st.A("ClimbablePanel", a=[-2.5, r(z + 13)], b=[2.5, r(z + 13)], y0=r(base), y1=r(base + hp), facing=[0, -1])
@@ -872,6 +1197,10 @@ def stretch_3(st, share, taught):
         st.trim("Finish Pylon", x0, x1, z + 19, z + 19.8, FLOOR, FLOOR + 7, "Light")
     st.label("FINISH", z + 21.5, size=3.0)
     cross(Crossing(f"{st.name}: panel", "climb", hp, {"climb"}, fixtures={"panel"}), taught)
+    rt.begin(f"{st.name}: panel", "climb")
+    route_climb(rt, z + 13, base + hp, name="panel")
+    rt.end()
+    rt.step("over the finish", to=(0, z + 23.7))
     return z + 24
 
 
@@ -888,7 +1217,24 @@ MASTERY = {}
 MASTERY_MARGIN = 2.0
 BAFFLE_EVERY = 7.0            # How far apart the main route's baffles are, under the roof's catwalks,
 BAFFLE_DOOR = 4.0             # and how wide the way past each is (on alternate sides).
-HURDLE_EVERY = 4.5            # How far apart its hurdles are, where there are no baffles: under a dash and its cooldown.
+#: The undercrofts' main routes set their stretch's tempo (S15: the course at about 30 inputs a minute, the user's call,
+#: rising stretch by stretch): per mastery line, how many hurdles stand under each of the roof's openings (each a Jump:
+#: hurdle_height, too tall to vault from a run), and which of the baffles' places under the catwalks are slide beams
+#: instead (each a Crouch: every beam_every'th, from the first; 0 for none), and its pit's way out ("ladder": none; a
+#: "crate": two, up onto it and the jump to the lip). One hurdle an opening is the most: a jump over one carries over the
+#: next. Course 3 has no beams: its mastery line needs a slow main route to save time against (MASTERY_MARGIN), and its
+#: baffles are what's slow. Measured by the played route's tempo (levelspec tempo): retune these and play it again.
+UNDERCROFT_TEMPO = {
+    "dash": {"hurdles": 1, "beam_every": 2, "pit": "ladder"},
+    "wall run": {"hurdles": 1, "beam_every": 1, "pit": "crate"},
+    "chimney": {"hurdles": 1, "beam_every": 0, "pit": "crate"},
+}
+#: Where a hurdle's height is between the most a run vaults (Ledges' Ledge Grab Min Height of the standing height: Vaulting
+#: from the ground) and a jump up's reach (0 to 1): low, so its jump is an easy one, and so the roof over it stays out of
+#: reach from its top; but clear of the vault's reach, which a hurdle at it would still be vaulted at.
+HURDLE_PLACE = 0.12
+HURDLE_THICKNESS = 0.4        # How thick a hurdle is along the way.
+HURDLE_PRESS_BEFORE = 1.6     # How far before a hurdle the route presses Jump (m), before the route player searches it.
 PIT_LENGTH = 8.0              # Its pit's length, its wall in the middle,
 PIT_DOOR = 2.4                # and the way under that wall, from the pit's floor (over standing height).
 PIT_LADDER_DEPTH = 5.5        # A ladder pit's depth: deeper than a ledge grab climbs out of, its floor clear of the hazard.
@@ -912,14 +1258,22 @@ def tuning(name):
     return float(m.group(1))
 
 
-def mastery_route(st, z, share, taught, line):
+def hurdle_height():
+    """How tall the main routes' hurdles are: too tall for a run to vault (Vaulting from the ground vaults up to Ledges'
+    Ledge Grab Min Height of the standing height), with room, and within a jump up, with room; so each takes a Jump."""
+    vault = tuning("ledgeGrabMinHeight") * locks._number(ENV.get("standHeight"), "the standing height")
+    return gap_between(vault, reach("jump up", "climb"), HURDLE_PLACE)
+
+
+def mastery_route(st, z, taught, line):
     """
     The stretch's last ledge at z, then its mastery route to its face's end (st.room): an undercroft whose main route is
     slow and whose roof is the mastery line (line: "dash" for Course 1, "wall run" for Course 2, "chimney" for Course
     3). Returns its end (the room).
     """
     end = st.room
-    ledge_top = FLOOR + ledge_block(st, z, share, taught)
+    ledge_z = z
+    ledge_top = FLOOR + ledge_block(st, z, taught)
     start = z + 5                                    # The undercroft's mouth: the ledge top's far end.
     inside = LANE / 2 - WALL_THICKNESS               # The ring walls' faces.
     expert = set(taught) | {"dash, jump and air dash"}
@@ -931,10 +1285,9 @@ def mastery_route(st, z, share, taught, line):
 
     # The line along the roof: catwalks and gaps (each gap an opening onto the main route).
     g_jump = lock_gap("sprint jump and air dash", ["sprint jump"])
-    g_long = between(reach("sprint jump and air dash", "gap") / locks.OTHER_SHARE,
-                     locks.INTENDED_SHARE * reach("dash, jump and air dash", "gap"), 0.5)
+    g_long = between(reach("sprint jump and air dash", "gap"), reach("dash, jump and air dash", "gap"), 0.5)
     # As wide as the other wall-run gaps: a sprint jump at its best, catching the far lip, falls well short.
-    g_wall = wall_run_gap(locks.catch_reach("sprint jump", ENV) / locks.OTHER_SHARE)
+    g_wall = wall_run_gap(0.0)
     if line == "dash":
         middle = [("gap", g_jump, "jump"), ("slab", CATWALK_RUN_UP, None)]
     elif line == "wall run":
@@ -953,8 +1306,10 @@ def mastery_route(st, z, share, taught, line):
     tier = roof  # The line's height so far (Course 3's chimney raises it).
     zz = start
     chimney_h = None
+    line_route = []  # The mastery line's segments as laid out, for its route: (kind, z0, z1, what, its height).
     for kind, length, what in segments:
         z0, z1 = zz, zz + length
+        line_route.append((kind, z0, z1, what, tier))
         if kind == "slab":
             slabs.append((z0, z1, tier))
             if tier > roof:
@@ -993,7 +1348,7 @@ def mastery_route(st, z, share, taught, line):
             else:
                 cross(Crossing(f"{st.name}: mastery long gap", "gap", length, {"dash, jump and air dash"}), expert)
         else:  # The chimney: two marked walls up from the roof, and the upper catwalk's end block to reach.
-            chimney_h = r(max(6.0, reach("jump to the ledge", "climb") / locks.OTHER_SHARE + 0.5))
+            chimney_h = r(max(6.0, reach("jump to the ledge", "climb") + CLIMB_CLEARANCE))
             top = roof + chimney_h
             slabs.append((z0, z1, roof))
             # Marked for wall slides, as the wall-jump lesson's shaft is (and as wide): kicking between them is the way
@@ -1025,13 +1380,13 @@ def mastery_route(st, z, share, taught, line):
     count = 1
     if len(room_for_pit) < count:
         raise LockError(f"{st.name}'s mastery route has no catwalk long enough to put its pit under.")
-    crate_out = line == "wall run"
+    crate_out = UNDERCROFT_TEMPO[line]["pit"] == "crate"
     ledge_reach = reach("jump to the ledge", "climb")
     depth = r(gap_between(ledge_reach, ledge_reach + CRATE) if crate_out else PIT_LADDER_DEPTH)
     pit_floor = FLOOR - depth
     if pit_floor < HAZARD_TOP + HAZARD_CLEARANCE - 1e-6:
         raise LockError(f"{st.name}'s pit floor ({r(pit_floor)}) is in the ground's hazard (to {HAZARD_TOP} + {HAZARD_CLEARANCE}).")
-    if not crate_out and depth <= ledge_reach / locks.OTHER_SHARE:
+    if not crate_out and depth <= ledge_reach + CLIMB_CLEARANCE:
         raise LockError(f"{st.name}'s ladder pit ({depth} m) can be climbed out of with a ledge grab.")
     pits = []
     for u0, u1 in sorted(room_for_pit[:count]):
@@ -1065,27 +1420,54 @@ def mastery_route(st, z, share, taught, line):
     st.deck(deck_from, end, name="Undercroft Deck")
     main_floor.append((deck_from, end))
 
-    baffles, hurdles = 0, 0
+    baffles, hurdles, beams = 0, 0, 0
+    tempo = UNDERCROFT_TEMPO[line]
+    obstacles = []  # The main route's, along the way, for its route: ("baffle", z, door's x), ("beam", z), ("hurdle", z).
     side = 1
+    place = 0
     for z0, z1 in roof_spans:
         b = z0 + 3.0
         while b + 1.0 <= z1 - 2.0:
             if not any(p["z0"] - 1 <= b <= p["z1"] + 1 for p in pits) and b > start + MOUTH + 2:
-                x0, x1 = (-inside + BAFFLE_DOOR, LANE / 2) if side > 0 else (-LANE / 2, inside - BAFFLE_DOOR)
-                st.block(b, b + 1.0, FLOOR, roof - DECK, name="Baffle", x0=x0, x1=x1, surface="Panel")
-                blocked.append((b, b + 1.0))
-                baffles += 1
-                side = -side
+                if tempo["beam_every"] and place % tempo["beam_every"] == 0:
+                    # A slide beam: a wall across the lane from the roof down to a slide's clearance, so it's slid or
+                    # crouched under. Under a catwalk, so nothing falling from the mastery line lands on it.
+                    st.block(b, b + BEAM, FLOOR + CEILING, roof - DECK, name=f"Undercroft Beam ({CEILING:g} m clear)", x0=-LANE / 2,
+                             x1=LANE / 2, surface="Graphite")
+                    st.stripes(b, -1)
+                    blocked.append((b, b + BEAM))
+                    obstacles.append(("beam", b, None))
+                    beams += 1
+                    cross(Crossing(f"{st.name}: undercroft beam {beams}", "passage", BEAM, {"crouch", "slide", "roll"}, ceiling=CEILING), taught)
+                else:
+                    x0, x1 = (-inside + BAFFLE_DOOR, LANE / 2) if side > 0 else (-LANE / 2, inside - BAFFLE_DOOR)
+                    st.block(b, b + 1.0, FLOOR, roof - DECK, name="Baffle", x0=x0, x1=x1, surface="Panel")
+                    blocked.append((b, b + 1.0))
+                    obstacles.append(("baffle", b, (-inside + BAFFLE_DOOR / 2) if side > 0 else (inside - BAFFLE_DOOR / 2)))
+                    baffles += 1
+                    side = -side
+                place += 1
             b += BAFFLE_EVERY
+    hurdle = hurdle_height()
     for z0, z1 in openings:
-        hz = z0 + HURDLE_EVERY / 2
-        while hz + 0.4 <= z1:
-            st.block(hz, hz + 0.4, FLOOR, FLOOR + VAULT_WALL, name=f"Hurdle ({VAULT_WALL:g} m)", x0=-inside, x1=inside, surface="Graphite")
-            st.trim("Hurdle Top", -inside, inside, hz, hz + 0.4, FLOOR + VAULT_WALL, FLOOR + VAULT_WALL + 0.02, "Accent")
+        n = tempo["hurdles"]
+        for k in range(n):
+            hz = z0 + (z1 - z0) * (k + 1) / (n + 1) - HURDLE_THICKNESS / 2
+            # Marked apart from the walls a run vaults (the vault lesson's, Accent-topped): a lit top, hazard stripes on its
+            # face's floor and on its top, so it reads as one to jump.
+            st.block(hz, hz + HURDLE_THICKNESS, FLOOR, FLOOR + hurdle, name=f"Jump Hurdle ({hurdle:g} m)", x0=-inside, x1=inside, surface="Graphite")
+            st.trim("Jump Hurdle Top", -inside, inside, hz, hz + HURDLE_THICKNESS, FLOOR + hurdle, FLOOR + hurdle + 0.02, "Light")
+            st.stripes(hz, -1)
+            # Over its top, from its far edge back (the stripes' band reaches inward from the line it's laid on).
+            st.A("HazardStripes", a=[-inside, r(hz + HURDLE_THICKNESS)], b=[inside, r(hz + HURDLE_THICKNESS)], inward=[0, -1],
+                 height=r(FLOOR + hurdle + 0.02))
+            obstacles.append(("hurdle", hz, None))
             hurdles += 1
-            hz += HURDLE_EVERY
+            cross(Crossing(f"{st.name}: hurdle {hurdles}", "climb", hurdle, {"jump up", "jump to the ledge"}), taught)
 
     st.no_windows.append((start, end))
+    route_main(st, ledge_z, ledge_top, start, end, obstacles, pits, pit_floor)
+    route_mastery_line(st, ledge_z, ledge_top, roof, start, end, line_route, chimney_h)
 
     # The time check: both routes at an expert's best. Every open run goes at a dash chain's speed where it's long
     # enough for a dash and its cooldown, and sprinting where it isn't; a hurdle doesn't break a chain (a dash cancels
@@ -1104,7 +1486,8 @@ def mastery_route(st, z, share, taught, line):
         return sum((b - a) / (chain if b - a >= cycle else run) for a, b in zip(stops, stops[1:]) if b > a)
 
     across = 2 * inside - BAFFLE_DOOR
-    baffle_zs = [b0 for b0, b1 in blocked if b0 > start + MOUTH and not any(p["z0"] <= b0 <= p["z1"] for p in pits)]
+    # (A beam's no way round: it's slid under at speed, so it costs the main route nothing in the estimate.)
+    baffle_zs = [at for kind, at, _ in obstacles if kind == "baffle"]
     main_time = runs_time([start, end] + baffle_zs + [p["z0"] for p in pits] + [p["z1"] for p in pits])
     main_time += len(baffle_zs) * across / run
     for p in pits:
@@ -1119,6 +1502,138 @@ def mastery_route(st, z, share, taught, line):
         "main_floor": main_floor, "pits": pits,
     }
     return end
+
+
+def route_main(st, ledge_z, ledge_top, start, end, obstacles, pits, pit_floor):
+    """The route along a mastery route's main route (the intended way: the mastery line is optional): the stretch's last
+    ledge (at ledge_z, its top ledge_top), down through the undercroft's way in beside its mouth (start), round each
+    baffle through its door, over each hurdle (a vault), and through each pit (its door, then its ladder or its crate),
+    to its end."""
+    rt = st.route
+    inside = LANE / 2 - WALL_THICKNESS
+    door = -inside + MOUTH_DOOR / 2  # The way in beside the mouth.
+    rt.begin(f"{st.name}: ledge", "jump to the ledge")
+    route_ledge(rt, ledge_z, ledge_top)
+    rt.end()
+    rt.step("to the way in", to=(door, start - 0.6))
+    rt.step("in under the roof", to=(door, start + 2.0))
+    x = door
+    events = [(z, kind, value) for kind, z, value in obstacles] + [(p["z0"], "pit", p) for p in pits]
+    for z, kind, value in sorted(events, key=lambda e: e[0]):
+        if kind == "baffle":
+            rt.step("to the baffle's door", to=(value, z - 1.2))
+            rt.step("through it", to=(value, z + 2.0))
+            x = value
+        elif kind == "beam":
+            rt.step("to the beam", to=(x, z - 2.4))
+            rt.step("slide under it", to=(x, z + BEAM + 1.2), hold=["crouch"], max_seconds=4)
+        elif kind == "hurdle":
+            n = sum(1 for k, at, _ in obstacles if k == "hurdle" and at <= z)
+            rt.begin(f"{st.name}: hurdle {n}", "jump up", variants=[{"move": "run", "noPress": ["jump"]}])
+            rt.step("jump the hurdle", to=(x, z + 4.0), press="jump", at=z - HURDLE_PRESS_BEFORE, timed=True, press_hold=JUMP_HOLD,
+                    until=on(FLOOR, z + HURDLE_THICKNESS + 0.8), max_seconds=4)
+            rt.end()
+        else:
+            p0, p1 = value["z0"], value["z1"]
+            mid = (p0 + p1) / 2
+            rt.step("into the pit", to=(0, mid - 1.2), until={"along": mid - 1.5, "below": FLOOR - 1.0}, max_seconds=6)
+            # Beside the middle: a crate pit's crate stands just past its wall.
+            rt.step("under its wall", to=(0 if value["out"] == "ladder" else 1.9, mid + 1.2), sprint=False)
+            rt.begin(f"{st.name}: mastery pit (main route)", value["out"])
+            if value["out"] == "ladder":
+                route_climb(rt, p1, FLOOR, name="ladder")
+            else:
+                # Its crate stands out from the far wall: up onto it from the side, then a jump to the lip.
+                crate = p1 - 2.5
+                rt.step("beside the crate", to=(1.9, mid + 1.4), sprint=False)
+                rt.step("along it", to=(1.9, crate), sprint=False)
+                rt.step("onto the crate", to=(0, crate), sprint=False, press="jump", after=0.1, press_hold=JUMP_HOLD,
+                        until=on(pit_floor + CRATE), max_seconds=4)
+                # Stood still on it until Jump (timed from landing on it, so searched both ways), then at the lip.
+                rt.step("to the lip", to=(0, p1 + 3), sprint=False, press="jump", after=CRATE_JUMP_AFTER, timed=True,
+                        idle_until_press=True, press_hold=JUMP_HOLD, until=on(FLOOR, p1 + 0.3), max_seconds=5)
+            rt.end()
+            x = 0.0
+    rt.step("to the end", to=(x, end - 0.6))
+
+
+#: How far before a mastery long gap's lip the route dashes (m), before the route player searches it: the dash, jump and
+#: air dash is a dash off the lip, Jump in coyote time after it (held, as the envelope's measurement holds it), and an
+#: air dash past the jump's peak.
+DASH_BEFORE_LIP = 2.0
+#: How long after the jump the route air dashes (s), before the route player searches it: well past the peak, which it
+#: resets the fall from (the envelope's measurement tries up to MovementCapabilities' AirDashLast steps).
+LONG_AIR_DASH_AFTER = 0.55
+#: How long the route holds the long gap's Jump (s): through the air dash.
+LONG_JUMP_HOLD = 1.2
+#: How far past the lip the route jumps out of the dash (m), before the route player searches it: in coyote time.
+DASH_JUMP_PAST_LIP = 0.3
+
+
+def route_mastery_line(st, ledge_z, ledge_top, roof, start, end, line, chimney_h):
+    """
+    The mastery line's own section of the route: from the stretch's start as its main route goes (its steps replayed at
+    their moments, not searched again: they're the main route's crossings), up its last ledge, then a ledge grab up
+    onto the roof at the undercroft's mouth and along the line: its gaps (a sprint jump and air dash, a wall run, a dash,
+    jump and air dash), its chimney and its slide beams, to the face's end.
+    """
+    main = st.route
+    rt = routes.Section(main.id.replace("-start", "-mastery"), main.eighth, main.frame, line="mastery")
+    rt.checkpoint = main.id
+    ROUTE.append(rt)
+    for step in main.steps:
+        if step.get("crossing") == f"{st.name}: ledge":
+            break
+        copy = dict(step)
+        copy.pop("crossing", None)
+        copy.pop("timed", None)
+        rt.steps.append(copy)
+    # Played as the main route played them (its saved route, the windows' middles), not at these steps' own moments.
+    rt.follows_section, rt.follows = main.id, len(rt.steps)
+    x = 2.5  # On the ledge top beside the main route's way in, below the mouth's lip.
+    rt.begin(f"{st.name}: ledge", "jump to the ledge")
+    route_ledge(rt, ledge_z, ledge_top, x=x)
+    rt.end()
+    rt.begin(f"{st.name}: mastery entry", "jump to the ledge")
+    route_ledge(rt, start, roof, x=x)
+    rt.end()
+    for kind, z0, z1, what, top in line:
+        if kind == "slab":
+            if what in ("beam", "beams"):
+                # One slide under them all (mastery_route's beams: BEAM + 3 apart, the first 3 m in): a slide carries
+                # further than they span.
+                count = 1 if what == "beam" else 2
+                last = z0 + 3 + (count - 1) * (BEAM + 3)
+                rt.step("to the slide beam", to=(0, z0 + 3 - 2.2))
+                rt.begin(f"{st.name}: mastery slide beam 1", "slide", also=[f"{st.name}: mastery slide beam {i + 1}" for i in range(1, count)])
+                rt.step("slide under it" if count == 1 else "slide under them", to=(0, last + BEAM + 1.0), hold=["crouch"], max_seconds=4)
+                rt.end()
+            continue
+        if kind == "chimney":
+            # Near its back, as the wall-jump lesson's shaft is, so the kicks near its top can reach the catwalk at its back.
+            rt.step("into the chimney", to=(0, z1 - CHIMNEY_WIDTH / 2), sprint=False)
+            rt.begin(f"{st.name}: mastery chimney", "wall jump")
+            route_kicks(rt, CHIMNEY_WIDTH, roof + chimney_h, z1)
+            rt.end()
+            continue
+        # A gap: a run-up on the catwalk before it, then its move.
+        if what == "jump":
+            rt.step("to the gap", to=(0, z0 - 6.0))
+            rt.begin(f"{st.name}: mastery gap", "sprint jump and air dash", variants=[{"move": "sprint jump", "noPress": ["dash"]}])
+            route_jump(rt, z0, z1, top=top, dash_after=AIR_DASH_AFTER)
+        elif what == "wall":
+            rt.step("toward the run wall", to=(3.0, z0 - 6.0))
+            rt.begin(f"{st.name}: mastery wall run", "wall run", variants=[{"move": "sprint jump", "dir": [0.0, 1.0]}])
+            route_jump(rt, z0, z1, top=top, then=TO_RUN_WALL, name="jump toward the wall")
+        else:
+            rt.step("to the long gap", to=(0, z0 - DASH_BEFORE_LIP - 5.0))
+            rt.begin(f"{st.name}: mastery long gap", "dash, jump and air dash")
+            rt.step("dash", dir=(0.0, 1.0), press="dash", at=z0 - DASH_BEFORE_LIP, timed=True, until={"after_press": 0.02})
+            rt.step("jump out of it", dir=(0.0, 1.0), press="jump", at=z0 + DASH_JUMP_PAST_LIP, timed=True, press_hold=LONG_JUMP_HOLD,
+                    until={"after_press": 0.02}, max_seconds=3)
+            rt.step("air dash", dir=(0.0, 1.0), press="dash", after=LONG_AIR_DASH_AFTER, timed=True, until=on(top, z1 + 0.3), max_seconds=6)
+        rt.end()
+    rt.step("to the end", to=(0, end - 0.6))
 
 
 STRETCHES = [stretch_0, stretch_1, stretch_2, stretch_3]
@@ -1146,6 +1661,7 @@ def face_half_length():
 
 def build():
     CROSSINGS.clear()
+    ROUTE.clear()
     MASTERY.clear()
     WALL_PLAN.clear()
     WALL_FLORA.clear()
@@ -1222,6 +1738,7 @@ def build():
                 A("Placed", parent=face, name=lesson, position=[r(cursor), 0, RING_APOTHEM], yaw=-90)
                 st = Stretch(s, face, lesson)
                 st.checkpoint(lesson)
+                st.section(lesson, part)
                 # Its number and name on the floor at its start, reading along the way.
                 st.label(lesson[:3], 5.0, size=1.6)
                 st.label(LESSON_TITLES[lesson], 3.0, size=0.8)
@@ -1238,6 +1755,7 @@ def build():
             st = Stretch(s, face, name)
             title = STRETCH_NAMES[n]
             st.checkpoint(f"C{n + 1}-start")
+            st.section(f"C{n + 1}-start", part)
             role, index = ("start", None) if n == 0 else ("split", n - 1)
             # Its posts in the lane's walls, where they stand.
             post = LANE / 2 - WALL_THICKNESS / 2 - GATE_POST / 2
@@ -1252,7 +1770,7 @@ def build():
             st.label(title, TIMING_GATE_AT - 3.6, size=0.8)
             plan["starts"].append((h - cursor, str(n + 1)))
             st.room = cursor + h  # From its start to its face's end: what a mastery route fills.
-            length = STRETCHES[n](st, SHARES[n], taught)
+            length = STRETCHES[n](st, taught)
             note(st, h - cursor)
             cursor -= length
         if cursor < -h - 1e-6:
@@ -1469,7 +1987,7 @@ def build_walls(s, h):
     down: a wall beside a crossing is no help across it. Each face's outer corner gets walls too where both lanes either
     side have them up to it.
     """
-    tops = reach("jump to the ledge", "climb") / locks.OTHER_SHARE
+    tops = reach("jump to the ledge", "climb") + CLIMB_CLEARANCE
     if WALL_HEIGHT < max(TOPS, default=0.0) + tops:
         raise LockError("The walls are low enough to get onto from a climb's top.")
     A = s.add
@@ -1848,6 +2366,24 @@ def build_course_end(s, face, h):
     A("FloorLabel", parent=face, text="HUB", at=[r(gate_x + 3.5), RING_APOTHEM], height=FLOOR, facing=[-1, 0], size=2.0)
 
 
+def route_plan(spec):
+    """The route plan (levelspec.route) for the spec as built: each section hashed with its own pieces (its Placed group
+    and what's in it) and its face's (the ring walls, the corner, the lane after it: what every section on the face runs
+    between or onto), so a change to one lesson or stretch has the route player search only its sections again."""
+    pieces = [p for part in spec["parts"] for p in part["pieces"]]
+
+    def own(section):
+        frame = f"Tutorial Ring/{section.frame}"
+        face, name = frame.rsplit("/", 1)
+        return [p for p in pieces if p.get("parent", "") == frame or p.get("parent", "").startswith(frame + "/")
+                or (p.get("parent") == face and (p["piece"] != "Placed" or p.get("name") == name))]
+    plan = routes.plan(SCENE, ROUTE, own)
+    # A section with moving platforms goes by the level's clock: the route player plays only one such at a time.
+    for section, out in zip(ROUTE, plan["sections"]):
+        out["usesClock"] = any(p["piece"] == "MovingPlatform" for p in own(section))
+    return plan
+
+
 def check_locks():
     """Every crossing's lock (levelspec.locks): the failures, empty when all pass."""
     return locks.check_all(CROSSINGS, ENV)
@@ -1873,6 +2409,8 @@ def main(argv):
             print(f"  {hole}", file=sys.stderr)
     out = argv[1] if len(argv) > 1 else OUT
     levelspec.write(spec, out)
+    if len(argv) <= 1:
+        routes.write(PLAN, route_plan(spec))
     n = sum(len(p["pieces"]) for p in spec["parts"])
     print(f"Wrote '{os.path.relpath(out)}': {len(spec['parts'])} parts, {n} pieces, {len(CROSSINGS)} crossings locked.")
     return 0

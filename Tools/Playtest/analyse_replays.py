@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import gzip
 import json
 import math
 import os
@@ -149,8 +150,14 @@ def _recorded(binary: int) -> str:
 
 
 def read_replay(path) -> Replay:
-    """Reads a .mmreplay (Replay.Write): the header, the keyframes' positions, the input frames (InputRecording.Write)."""
+    """Reads a .mmreplay (Replay.Write): the header, the keyframes' positions, the input frames (InputRecording.Write).
+    Compressed (gzip, as Replay.Save saves one now) or not (as replays were saved before)."""
     data = Path(path).read_bytes()
+    if data[:2] == b"\x1f\x8b":
+        try:
+            data = gzip.decompress(data)
+        except (OSError, EOFError) as error:
+            raise ReplayError(f"the file isn't whole ({error})") from None
     try:
         return _parse_replay(str(path), data)
     except struct.error as error:

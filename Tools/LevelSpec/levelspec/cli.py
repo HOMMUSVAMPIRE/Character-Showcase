@@ -180,6 +180,12 @@ def cmd_pieces(args):
     return 0
 
 
+def cmd_tempo(args):
+    from . import tempo
+    print(tempo.table(tempo.load(args.route)))
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="levelspec", description="Read, check, convert and draw level specs, and have Unity build them.")
     sub = p.add_subparsers(dest="command", required=True)
@@ -228,6 +234,11 @@ def main(argv=None):
     sp = sub.add_parser("pieces", help="list the pieces a spec can use, or one piece's settings")
     sp.add_argument("piece", nargs="?")
     sp.set_defaults(run=cmd_pieces)
+
+    sp = sub.add_parser("tempo", help="how often a level's saved route asks for an input, per eighth and per half (S15)")
+    sp.add_argument("route", nargs="?", default=os.path.join(os.path.dirname(ENVELOPE_PATH), "routes", "TutorialRing.route.json"),
+                    help="the saved route (Tools/LevelSpec/routes/[scene].route.json, written by the route player in Unity)")
+    sp.set_defaults(run=cmd_tempo)
 
     args = p.parse_args(argv)
     try:

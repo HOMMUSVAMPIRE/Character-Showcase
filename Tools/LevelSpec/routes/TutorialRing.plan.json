@@ -1,0 +1,3673 @@
+{
+ "version": 1,
+ "scene": "Assets/Showcase/Scenes/TutorialRing/TutorialRing.unity",
+ "sections": [
+  {
+   "id": "L01-move",
+   "eighth": "Lessons 1 (SE)",
+   "frame": "Face 3/L01-move",
+   "line": "main",
+   "checkpoint": "L01-move",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "walk",
+     "sprint": false,
+     "to": [
+      0.0,
+      15.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [],
+   "hash": "6221c75c111da62f47c0bc3c60c8639c6d588631",
+   "usesClock": false
+  },
+  {
+   "id": "L02-jump",
+   "eighth": "Lessons 1 (SE)",
+   "frame": "Face 3/L02-jump",
+   "line": "main",
+   "checkpoint": "L02-jump",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "to the step",
+     "sprint": false,
+     "to": [
+      0.0,
+      3.0
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump up",
+     "sprint": false,
+     "to": [
+      0.0,
+      8.0
+     ],
+     "press": "jump",
+     "pressAt": 3.8,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 11.31,
+     "untilGrounded": true,
+     "untilAlong": 5.5,
+     "max": 4.0,
+     "crossing": "L02 step"
+    },
+    {
+     "name": "on",
+     "sprint": false,
+     "to": [
+      0.0,
+      13.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L02 step",
+     "intended": "jump up",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "ad1918c5e86912d2485dac5524b706d3edf8d40f",
+   "usesClock": false
+  },
+  {
+   "id": "L03-sprint",
+   "eighth": "Lessons 1 (SE)",
+   "frame": "Face 3/L03-sprint",
+   "line": "main",
+   "checkpoint": "L03-sprint",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 15.7,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 22.64,
+     "max": 6.0,
+     "crossing": "L03 gap"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      30.04
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L03 gap",
+     "intended": "sprint jump",
+     "variants": [
+      {
+       "move": "jump",
+       "noSprint": true
+      }
+     ],
+     "also": []
+    }
+   ],
+   "hash": "21ffa916f8e39cdd1d229f72a88ec97b873bf098",
+   "usesClock": false
+  },
+  {
+   "id": "L04-crouch",
+   "eighth": "Lessons 1 (SE)",
+   "frame": "Face 3/L04-crouch",
+   "line": "main",
+   "checkpoint": "L04-crouch",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "to the tunnel",
+     "sprint": false,
+     "to": [
+      0.0,
+      2.3
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "crouch through",
+     "sprint": false,
+     "to": [
+      0.0,
+      11.6
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 12.0,
+     "crossing": "L04 tunnel"
+    },
+    {
+     "name": "on",
+     "sprint": false,
+     "to": [
+      0.0,
+      13.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L04 tunnel",
+     "intended": "crouch",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "52647b60c5cc915d7673df04127afdc9efc7b31f",
+   "usesClock": false
+  },
+  {
+   "id": "L05-slide",
+   "eighth": "Lessons 2 (E)",
+   "frame": "Face 2/L05-slide",
+   "line": "main",
+   "checkpoint": "L05-slide",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "run up",
+     "sprint": true,
+     "to": [
+      0.0,
+      13.0
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "slide",
+     "sprint": true,
+     "to": [
+      0.0,
+      25.0
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 6.0
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      29.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [],
+   "hash": "969a85be509e1a06716a5bacc8461bc6a404c654",
+   "usesClock": false
+  },
+  {
+   "id": "L06-roll",
+   "eighth": "Lessons 2 (E)",
+   "frame": "Face 2/L06-roll",
+   "line": "main",
+   "checkpoint": "L06-roll",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "to the passage",
+     "sprint": false,
+     "to": [
+      0.0,
+      1.6
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "crouch to the blockers",
+     "sprint": false,
+     "to": [
+      0.0,
+      16.5
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 15.0
+    },
+    {
+     "name": "roll",
+     "sprint": false,
+     "to": [
+      0.0,
+      23.5
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "press": "roll",
+     "pressAfter": 0.85,
+     "search": 0.85,
+     "timed": true,
+     "idleUntilPress": true,
+     "untilAlong": 21.5,
+     "max": 6.0,
+     "crossing": "L06 blockers"
+    },
+    {
+     "name": "crouch out",
+     "sprint": false,
+     "to": [
+      0.0,
+      24.7
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L06 blockers",
+     "intended": "roll",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "71bff2815e74f9f7b7280e96fd9db7458f205482",
+   "usesClock": true
+  },
+  {
+   "id": "L07-vault",
+   "eighth": "Lessons 2 (E)",
+   "frame": "Face 2/L07-vault",
+   "line": "main",
+   "checkpoint": "L07-vault",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "vault",
+     "sprint": true,
+     "to": [
+      0.0,
+      11.7
+     ],
+     "untilNear": 0.3,
+     "max": 5.0
+    }
+   ],
+   "crossings": [],
+   "hash": "3ff636a120d28f1da5cd95c9bc4208741db39b14",
+   "usesClock": false
+  },
+  {
+   "id": "L08-ledge",
+   "eighth": "Lessons 2 (E)",
+   "frame": "Face 2/L08-ledge",
+   "line": "main",
+   "checkpoint": "L08-ledge",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      0.0,
+      12.0
+     ],
+     "press": "jump",
+     "pressAt": 6.5,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 13.25,
+     "untilGrounded": true,
+     "untilAlong": 8.4,
+     "max": 6.0,
+     "crossing": "L08 ledge"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      19.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L08 ledge",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "e13d5bc1d3b0cd457bd0793d65d9b4fe233bc477",
+   "usesClock": false
+  },
+  {
+   "id": "L09-wallrun",
+   "eighth": "Lessons 2 (E)",
+   "frame": "Face 2/L09-wallrun",
+   "line": "main",
+   "checkpoint": "L09-wallrun",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "toward the run wall",
+     "sprint": true,
+     "to": [
+      3.0,
+      10.0
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump toward the wall",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 15.7,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "crossing": "L09 wall run"
+    },
+    {
+     "name": "steer in",
+     "sprint": true,
+     "dir": [
+      0.34,
+      0.94
+     ],
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 29.27,
+     "max": 6.0,
+     "crossing": "L09 wall run"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      36.67
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L09 wall run",
+     "intended": "wall run",
+     "variants": [
+      {
+       "move": "sprint jump",
+       "dir": [
+        0.0,
+        1.0
+       ]
+      }
+     ],
+     "also": []
+    }
+   ],
+   "hash": "c613660e60cbef9aed0140ff31a9f08d3dffc46f",
+   "usesClock": false
+  },
+  {
+   "id": "L10-walljump",
+   "eighth": "Lessons 3 (NE)",
+   "frame": "Face 1/L10-walljump",
+   "line": "main",
+   "checkpoint": "L10-walljump",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "into the shaft",
+     "sprint": false,
+     "to": [
+      0.0,
+      7.75
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "kick up the shaft",
+     "sprint": false,
+     "to": [
+      0.0,
+      11.5
+     ],
+     "press": "jump",
+     "pressAfter": 0.1,
+     "pressHold": 0.2,
+     "kicks": true,
+     "kickWidth": 3.5,
+     "kickTop": 17.0,
+     "untilAbove": 16.95,
+     "untilGrounded": true,
+     "untilAlong": 9.9,
+     "max": 14.0,
+     "crossing": "L10 shaft"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      21.2
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L10 shaft",
+     "intended": "wall jump",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "f76976ce40d10629606bc33f95e7d5a6553f6912",
+   "usesClock": false
+  },
+  {
+   "id": "L11-climb",
+   "eighth": "Lessons 3 (NE)",
+   "frame": "Face 1/L11-climb",
+   "line": "main",
+   "checkpoint": "L11-climb",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "to the panel",
+     "sprint": false,
+     "to": [
+      0.0,
+      7.4
+     ],
+     "untilNear": 0.3,
+     "crossing": "L11 panel"
+    },
+    {
+     "name": "panel",
+     "sprint": false,
+     "to": [
+      0.0,
+      12.0
+     ],
+     "untilAbove": 16.45,
+     "untilGrounded": true,
+     "untilAlong": 8.4,
+     "max": 20.0,
+     "crossing": "L11 panel"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      19.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L11 panel",
+     "intended": "climb",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "c0a9eea3f4e6852db7cae24b665e0f8e7e9e8ca9",
+   "usesClock": false
+  },
+  {
+   "id": "L12-ladder",
+   "eighth": "Lessons 3 (NE)",
+   "frame": "Face 1/L12-ladder",
+   "line": "main",
+   "checkpoint": "L12-ladder",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "to the ladder",
+     "sprint": false,
+     "to": [
+      0.0,
+      7.4
+     ],
+     "untilNear": 0.3,
+     "crossing": "L12 ladder"
+    },
+    {
+     "name": "ladder",
+     "sprint": false,
+     "to": [
+      0.0,
+      12.0
+     ],
+     "untilAbove": 16.45,
+     "untilGrounded": true,
+     "untilAlong": 8.4,
+     "max": 20.0,
+     "crossing": "L12 ladder"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      19.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L12 ladder",
+     "intended": "ladder",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "9056a6cbc742a9340218b581f8c076b02bf137f2",
+   "usesClock": false
+  },
+  {
+   "id": "L13-crate",
+   "eighth": "Lessons 3 (NE)",
+   "frame": "Face 1/L13-crate",
+   "line": "main",
+   "checkpoint": "L13-crate",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "round the alcove",
+     "sprint": false,
+     "to": [
+      2.2,
+      1.6
+     ],
+     "untilNear": 0.3,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "past the crate",
+     "sprint": false,
+     "to": [
+      2.2,
+      4.7
+     ],
+     "untilNear": 0.3,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "to its front",
+     "sprint": false,
+     "to": [
+      0.0,
+      4.3
+     ],
+     "untilNear": 0.3,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "stop",
+     "sprint": false,
+     "dir": [
+      0.0,
+      0.0
+     ],
+     "untilSeconds": 0.4,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "take hold",
+     "sprint": false,
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "hold": [
+      "interact"
+     ],
+     "untilState": "Grabbing",
+     "max": 2.0,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "pull",
+     "sprint": false,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "hold": [
+      "interact"
+     ],
+     "untilAlong": 7.3,
+     "max": 12.0,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "let go",
+     "sprint": false,
+     "dir": [
+      0.0,
+      0.0
+     ],
+     "untilSeconds": 0.2,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "beside it",
+     "sprint": false,
+     "to": [
+      2.2,
+      7.5
+     ],
+     "untilNear": 0.3,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "behind it",
+     "sprint": false,
+     "to": [
+      2.2,
+      4.1
+     ],
+     "untilNear": 0.3,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "to its back",
+     "sprint": false,
+     "to": [
+      0.0,
+      4.2
+     ],
+     "untilNear": 0.3,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "stop",
+     "sprint": false,
+     "dir": [
+      0.0,
+      0.0
+     ],
+     "untilSeconds": 0.4,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "take hold",
+     "sprint": false,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "hold": [
+      "interact"
+     ],
+     "untilState": "Grabbing",
+     "max": 2.0,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "move it",
+     "sprint": false,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "hold": [
+      "interact"
+     ],
+     "untilAlong": 7.9,
+     "max": 12.0,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "let go",
+     "sprint": false,
+     "dir": [
+      0.0,
+      0.0
+     ],
+     "untilSeconds": 0.2,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "onto the crate",
+     "sprint": false,
+     "to": [
+      0.0,
+      12.0
+     ],
+     "press": "jump",
+     "pressAfter": 0.1,
+     "pressHold": 0.45,
+     "untilAbove": 11.45,
+     "untilGrounded": true,
+     "max": 4.0,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "to the ledge",
+     "sprint": false,
+     "to": [
+      0.0,
+      14.0
+     ],
+     "press": "jump",
+     "pressAfter": 0.15,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 14.93,
+     "untilGrounded": true,
+     "untilAlong": 10.4,
+     "max": 5.0,
+     "crossing": "L13 crate"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      21.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L13 crate",
+     "intended": "crate",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "42f52e2c04d3585def7c62c74b5a8ca1b62fe6ff",
+   "usesClock": false
+  },
+  {
+   "id": "L14-bounce",
+   "eighth": "Lessons 3 (NE)",
+   "frame": "Face 1/L14-bounce",
+   "line": "main",
+   "checkpoint": "L14-bounce",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "onto the pad",
+     "sprint": false,
+     "to": [
+      0.0,
+      11.0
+     ],
+     "untilAbove": 16.95,
+     "untilGrounded": true,
+     "untilAlong": 8.4,
+     "max": 6.0,
+     "crossing": "L14 bounce"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      19.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L14 bounce",
+     "intended": "bounce",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "02417a853a0ef4ddbc44ea2afbe79cdde4c20187",
+   "usesClock": false
+  },
+  {
+   "id": "L15-rope",
+   "eighth": "Lessons 4 (N)",
+   "frame": "Face 0/L15-rope",
+   "line": "main",
+   "checkpoint": "L15-rope",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "jump to the rope",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 9.7,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilState": "RopeSwinging",
+     "untilAlong": 13.985,
+     "max": 4.0,
+     "crossing": "L15 rope"
+    },
+    {
+     "name": "let go",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAfter": 0.6,
+     "pressOn": "RopeSwinging",
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 22.27,
+     "max": 6.0,
+     "crossing": "L15 rope"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      27.67
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L15 rope",
+     "intended": "rope",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "67c2446185233f34e6cdf5a746c6bfa6123db164",
+   "usesClock": false
+  },
+  {
+   "id": "L16-zipline",
+   "eighth": "Lessons 4 (N)",
+   "frame": "Face 0/L16-zipline",
+   "line": "main",
+   "checkpoint": "L16-zipline",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "to the zipline",
+     "sprint": false,
+     "to": [
+      0.0,
+      6.6
+     ],
+     "untilNear": 0.3,
+     "crossing": "L16 zipline"
+    },
+    {
+     "name": "jump to the cable",
+     "sprint": false,
+     "to": [
+      0.0,
+      12.0
+     ],
+     "press": "jump",
+     "pressAt": 7.2,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilState": "Ziplining",
+     "max": 3.0,
+     "crossing": "L16 zipline"
+    },
+    {
+     "name": "ride",
+     "sprint": false,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "untilAbove": 7.95,
+     "untilGrounded": true,
+     "untilAlong": 27.3,
+     "max": 15.0,
+     "crossing": "L16 zipline"
+    },
+    {
+     "name": "to the step up",
+     "sprint": false,
+     "to": [
+      0.0,
+      30.4
+     ],
+     "untilNear": 0.3,
+     "crossing": "L16 zipline"
+    },
+    {
+     "name": "jump up the step",
+     "sprint": false,
+     "to": [
+      0.0,
+      34.0
+     ],
+     "press": "jump",
+     "pressAt": 31.0,
+     "pressHold": 0.45,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 32.4,
+     "max": 4.0,
+     "crossing": "L16 zipline"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      35.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L16 zipline",
+     "intended": "zipline",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "9897f6cb3fa345032e048bf397ce29dc864361dc",
+   "usesClock": false
+  },
+  {
+   "id": "L17-swim",
+   "eighth": "Lessons 4 (N)",
+   "frame": "Face 0/L17-swim",
+   "line": "main",
+   "checkpoint": "L17-swim",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "into the pool",
+     "sprint": false,
+     "to": [
+      0.0,
+      8.5
+     ],
+     "untilState": "Swimming",
+     "max": 5.0
+    },
+    {
+     "name": "swim to the arch",
+     "sprint": false,
+     "to": [
+      0.0,
+      13.0
+     ],
+     "untilNear": 0.3,
+     "max": 10.0,
+     "crossing": "L17 arch"
+    },
+    {
+     "name": "dive under it",
+     "sprint": false,
+     "to": [
+      0.0,
+      18.5
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 10.0,
+     "crossing": "L17 arch"
+    },
+    {
+     "name": "swim to the ladder",
+     "sprint": false,
+     "to": [
+      0.0,
+      26.0
+     ],
+     "untilAlong": 23.8,
+     "max": 12.0,
+     "crossing": "L17 arch"
+    },
+    {
+     "name": "climb out",
+     "sprint": false,
+     "to": [
+      0.0,
+      28.0
+     ],
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 25.3,
+     "max": 15.0,
+     "crossing": "L17 arch"
+    },
+    {
+     "name": "on",
+     "sprint": false,
+     "to": [
+      0.0,
+      28.7
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L17 arch",
+     "intended": "swim",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "55ab5feac395fda10e2ea73917755561bade291e",
+   "usesClock": false
+  },
+  {
+   "id": "L18-dash",
+   "eighth": "Lessons 4 (N)",
+   "frame": "Face 0/L18-dash",
+   "line": "main",
+   "checkpoint": "L18-dash",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 11.7,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "crossing": "L18 gap"
+    },
+    {
+     "name": "air dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAfter": 0.3,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 24.28,
+     "max": 6.0,
+     "crossing": "L18 gap"
+    },
+    {
+     "name": "on",
+     "sprint": true,
+     "to": [
+      0.0,
+      29.18
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "L18 gap",
+     "intended": "sprint jump and air dash",
+     "variants": [
+      {
+       "move": "sprint jump",
+       "noPress": [
+        "dash"
+       ]
+      }
+     ],
+     "also": []
+    }
+   ],
+   "hash": "fcf8cafabf88db2320ccbf9f306d17f1d56ce454",
+   "usesClock": false
+  },
+  {
+   "id": "C1-start",
+   "eighth": "Course 1 (NW)",
+   "frame": "Face 7/Stretch 1",
+   "line": "main",
+   "checkpoint": "C1-start",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "run up",
+     "sprint": true,
+     "to": [
+      0.0,
+      6.8
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 1: slide into a jump"
+    },
+    {
+     "name": "slide under the beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      10.0
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0,
+     "crossing": "Stretch 1: slide into a jump"
+    },
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 13.2,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 20.14,
+     "max": 6.0,
+     "crossing": "Stretch 1: slide into a jump"
+    },
+    {
+     "name": "to the ropes",
+     "sprint": true,
+     "to": [
+      0.0,
+      22.84
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump to the rope",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 25.54,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilState": "RopeSwinging",
+     "untilAlong": 28.73,
+     "max": 4.0,
+     "crossing": "Stretch 1: ropes"
+    },
+    {
+     "name": "let go to the next rope",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAfter": 0.6,
+     "pressOn": "RopeSwinging",
+     "pressHold": 0.45,
+     "timed": true,
+     "untilState": "RopeSwinging",
+     "untilAlong": 34.12,
+     "max": 6.0,
+     "crossing": "Stretch 1: ropes"
+    },
+    {
+     "name": "let go",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAfter": 0.6,
+     "pressOn": "RopeSwinging",
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 40.81,
+     "max": 6.0,
+     "crossing": "Stretch 1: ropes"
+    },
+    {
+     "name": "to the zipline",
+     "sprint": false,
+     "to": [
+      0.0,
+      43.11
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 1: zipline"
+    },
+    {
+     "name": "jump to the cable",
+     "sprint": false,
+     "to": [
+      0.0,
+      48.51
+     ],
+     "press": "jump",
+     "pressAt": 43.71,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilState": "Ziplining",
+     "max": 3.0,
+     "crossing": "Stretch 1: zipline"
+    },
+    {
+     "name": "ride",
+     "sprint": false,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "untilAbove": 7.95,
+     "untilGrounded": true,
+     "untilAlong": 59.79,
+     "max": 15.0,
+     "crossing": "Stretch 1: zipline"
+    },
+    {
+     "name": "to the step up",
+     "sprint": false,
+     "to": [
+      0.0,
+      62.89
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 1: zipline"
+    },
+    {
+     "name": "jump up the step",
+     "sprint": false,
+     "to": [
+      0.0,
+      66.49
+     ],
+     "press": "jump",
+     "pressAt": 63.49,
+     "pressHold": 0.45,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 64.89,
+     "max": 4.0,
+     "crossing": "Stretch 1: zipline"
+    },
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      0.0,
+      72.49
+     ],
+     "press": "jump",
+     "pressAt": 66.99,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 13.25,
+     "untilGrounded": true,
+     "untilAlong": 68.89,
+     "max": 6.0,
+     "crossing": "Stretch 1: ledge"
+    },
+    {
+     "name": "to the way in",
+     "sprint": true,
+     "to": [
+      -3.0,
+      72.89
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "in under the roof",
+     "sprint": true,
+     "to": [
+      -3.0,
+      75.49
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "into the pit",
+     "sprint": true,
+     "to": [
+      0.0,
+      77.729
+     ],
+     "untilAlong": 77.429,
+     "untilBelow": 9.0,
+     "max": 6.0
+    },
+    {
+     "name": "under its wall",
+     "sprint": false,
+     "to": [
+      0.0,
+      80.129
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "to the ladder",
+     "sprint": false,
+     "to": [
+      0.0,
+      82.329
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 1: mastery pit (main route)"
+    },
+    {
+     "name": "ladder",
+     "sprint": false,
+     "to": [
+      0.0,
+      86.929
+     ],
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 83.329,
+     "max": 20.0,
+     "crossing": "Stretch 1: mastery pit (main route)"
+    },
+    {
+     "name": "jump the hurdle",
+     "sprint": true,
+     "to": [
+      0.0,
+      94.158
+     ],
+     "press": "jump",
+     "pressAt": 88.558,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 91.358,
+     "max": 4.0,
+     "crossing": "Stretch 1: hurdle 1"
+    },
+    {
+     "name": "to the beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      96.948
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "slide under it",
+     "sprint": true,
+     "to": [
+      0.0,
+      101.148
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0
+    },
+    {
+     "name": "jump the hurdle",
+     "sprint": true,
+     "to": [
+      0.0,
+      117.763
+     ],
+     "press": "jump",
+     "pressAt": 112.163,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 114.963,
+     "max": 4.0,
+     "crossing": "Stretch 1: hurdle 2"
+    },
+    {
+     "name": "to the baffle's door",
+     "sprint": true,
+     "to": [
+      -3.0,
+      123.378
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "through it",
+     "sprint": true,
+     "to": [
+      -3.0,
+      126.578
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "to the end",
+     "sprint": true,
+     "to": [
+      -3.0,
+      126.978
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "Stretch 1: slide into a jump",
+     "intended": "sprint jump",
+     "variants": [
+      {
+       "move": "jump",
+       "noSprint": true
+      }
+     ],
+     "also": []
+    },
+    {
+     "name": "Stretch 1: ropes",
+     "intended": "rope",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 1: zipline",
+     "intended": "zipline",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 1: ledge",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 1: mastery pit (main route)",
+     "intended": "ladder",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 1: hurdle 1",
+     "intended": "jump up",
+     "variants": [
+      {
+       "move": "run",
+       "noPress": [
+        "jump"
+       ]
+      }
+     ],
+     "also": []
+    },
+    {
+     "name": "Stretch 1: hurdle 2",
+     "intended": "jump up",
+     "variants": [
+      {
+       "move": "run",
+       "noPress": [
+        "jump"
+       ]
+      }
+     ],
+     "also": []
+    }
+   ],
+   "hash": "dfd73b18066d2a6b3dec289845a8a4f63d3b5c33",
+   "usesClock": false
+  },
+  {
+   "id": "C1-mastery",
+   "eighth": "Course 1 (NW)",
+   "frame": "Face 7/Stretch 1",
+   "line": "mastery",
+   "checkpoint": "C1-start",
+   "followsSection": "C1-start",
+   "follows": 12,
+   "steps": [
+    {
+     "name": "run up",
+     "sprint": true,
+     "to": [
+      0.0,
+      6.8
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "slide under the beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      10.0
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0
+    },
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 13.2,
+     "pressHold": 0.45,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 20.14,
+     "max": 6.0
+    },
+    {
+     "name": "to the ropes",
+     "sprint": true,
+     "to": [
+      0.0,
+      22.84
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump to the rope",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 25.54,
+     "pressHold": 0.45,
+     "untilState": "RopeSwinging",
+     "untilAlong": 28.73,
+     "max": 4.0
+    },
+    {
+     "name": "let go to the next rope",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAfter": 0.6,
+     "pressOn": "RopeSwinging",
+     "pressHold": 0.45,
+     "untilState": "RopeSwinging",
+     "untilAlong": 34.12,
+     "max": 6.0
+    },
+    {
+     "name": "let go",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAfter": 0.6,
+     "pressOn": "RopeSwinging",
+     "pressHold": 0.45,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 40.81,
+     "max": 6.0
+    },
+    {
+     "name": "to the zipline",
+     "sprint": false,
+     "to": [
+      0.0,
+      43.11
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump to the cable",
+     "sprint": false,
+     "to": [
+      0.0,
+      48.51
+     ],
+     "press": "jump",
+     "pressAt": 43.71,
+     "pressHold": 0.45,
+     "untilState": "Ziplining",
+     "max": 3.0
+    },
+    {
+     "name": "ride",
+     "sprint": false,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "untilAbove": 7.95,
+     "untilGrounded": true,
+     "untilAlong": 59.79,
+     "max": 15.0
+    },
+    {
+     "name": "to the step up",
+     "sprint": false,
+     "to": [
+      0.0,
+      62.89
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump up the step",
+     "sprint": false,
+     "to": [
+      0.0,
+      66.49
+     ],
+     "press": "jump",
+     "pressAt": 63.49,
+     "pressHold": 0.45,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 64.89,
+     "max": 4.0
+    },
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      2.5,
+      72.49
+     ],
+     "press": "jump",
+     "pressAt": 66.99,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 13.25,
+     "untilGrounded": true,
+     "untilAlong": 68.89,
+     "max": 6.0,
+     "crossing": "Stretch 1: ledge"
+    },
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      2.5,
+      77.49
+     ],
+     "press": "jump",
+     "pressAt": 71.99,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 16.55,
+     "untilGrounded": true,
+     "untilAlong": 73.89,
+     "max": 6.0,
+     "crossing": "Stretch 1: mastery entry"
+    },
+    {
+     "name": "to the gap",
+     "sprint": true,
+     "to": [
+      0.0,
+      78.368
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 84.068,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "crossing": "Stretch 1: mastery gap"
+    },
+    {
+     "name": "air dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAfter": 0.3,
+     "timed": true,
+     "untilAbove": 16.55,
+     "untilGrounded": true,
+     "untilAlong": 96.648,
+     "max": 6.0,
+     "crossing": "Stretch 1: mastery gap"
+    },
+    {
+     "name": "to the long gap",
+     "sprint": true,
+     "to": [
+      0.0,
+      99.348
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAt": 104.348,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "crossing": "Stretch 1: mastery long gap"
+    },
+    {
+     "name": "jump out of it",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 106.648,
+     "pressHold": 1.2,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "max": 3.0,
+     "crossing": "Stretch 1: mastery long gap"
+    },
+    {
+     "name": "air dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAfter": 0.55,
+     "timed": true,
+     "untilAbove": 16.55,
+     "untilGrounded": true,
+     "untilAlong": 121.878,
+     "max": 6.0,
+     "crossing": "Stretch 1: mastery long gap"
+    },
+    {
+     "name": "to the end",
+     "sprint": true,
+     "to": [
+      0.0,
+      126.978
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "Stretch 1: ledge",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 1: mastery entry",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 1: mastery gap",
+     "intended": "sprint jump and air dash",
+     "variants": [
+      {
+       "move": "sprint jump",
+       "noPress": [
+        "dash"
+       ]
+      }
+     ],
+     "also": []
+    },
+    {
+     "name": "Stretch 1: mastery long gap",
+     "intended": "dash, jump and air dash",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "de56e692122be4e73c0b2e50da9388da4c503c03",
+   "usesClock": false
+  },
+  {
+   "id": "C2-start",
+   "eighth": "Course 2 (W)",
+   "frame": "Face 6/Stretch 2",
+   "line": "main",
+   "checkpoint": "C2-start",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "run up",
+     "sprint": true,
+     "to": [
+      0.0,
+      6.8
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 2: slide into a jump"
+    },
+    {
+     "name": "slide under the beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      10.0
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0,
+     "crossing": "Stretch 2: slide into a jump"
+    },
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 13.2,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 20.14,
+     "max": 6.0,
+     "crossing": "Stretch 2: slide into a jump"
+    },
+    {
+     "name": "in line with the pad",
+     "sprint": true,
+     "to": [
+      4.0,
+      25.84
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "onto the pad",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "untilEvent": "Bounced",
+     "max": 3.0,
+     "crossing": "Stretch 2: bounce into a wall run"
+    },
+    {
+     "name": "air dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAfter": 0.64,
+     "timed": true,
+     "untilAfterPress": 0.32,
+     "max": 3.0,
+     "crossing": "Stretch 2: bounce into a wall run"
+    },
+    {
+     "name": "onto the wall",
+     "sprint": true,
+     "dir": [
+      0.5,
+      0.866
+     ],
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 54.89,
+     "max": 6.0,
+     "crossing": "Stretch 2: bounce into a wall run"
+    },
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      0.0,
+      66.59
+     ],
+     "press": "jump",
+     "pressAt": 61.09,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 13.25,
+     "untilGrounded": true,
+     "untilAlong": 62.99,
+     "max": 6.0,
+     "crossing": "Stretch 2: ledge"
+    },
+    {
+     "name": "to the way in",
+     "sprint": true,
+     "to": [
+      -3.0,
+      66.99
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "in under the roof",
+     "sprint": true,
+     "to": [
+      -3.0,
+      69.59
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump the hurdle",
+     "sprint": true,
+     "to": [
+      -3.0,
+      89.063
+     ],
+     "press": "jump",
+     "pressAt": 83.463,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 86.263,
+     "max": 4.0,
+     "crossing": "Stretch 2: hurdle 1"
+    },
+    {
+     "name": "into the pit",
+     "sprint": true,
+     "to": [
+      0.0,
+      97.848
+     ],
+     "untilAlong": 97.548,
+     "untilBelow": 9.0,
+     "max": 6.0
+    },
+    {
+     "name": "under its wall",
+     "sprint": false,
+     "to": [
+      1.9,
+      100.248
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "beside the crate",
+     "sprint": false,
+     "to": [
+      1.9,
+      100.448
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 2: mastery pit (main route)"
+    },
+    {
+     "name": "along it",
+     "sprint": false,
+     "to": [
+      1.9,
+      100.548
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 2: mastery pit (main route)"
+    },
+    {
+     "name": "onto the crate",
+     "sprint": false,
+     "to": [
+      0.0,
+      100.548
+     ],
+     "press": "jump",
+     "pressAfter": 0.1,
+     "pressHold": 0.45,
+     "untilAbove": 6.47,
+     "untilGrounded": true,
+     "max": 4.0,
+     "crossing": "Stretch 2: mastery pit (main route)"
+    },
+    {
+     "name": "to the lip",
+     "sprint": false,
+     "to": [
+      0.0,
+      106.048
+     ],
+     "press": "jump",
+     "pressAfter": 0.4,
+     "pressHold": 0.45,
+     "timed": true,
+     "idleUntilPress": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 103.348,
+     "max": 5.0,
+     "crossing": "Stretch 2: mastery pit (main route)"
+    },
+    {
+     "name": "jump the hurdle",
+     "sprint": true,
+     "to": [
+      0.0,
+      117.763
+     ],
+     "press": "jump",
+     "pressAt": 112.163,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 114.963,
+     "max": 4.0,
+     "crossing": "Stretch 2: hurdle 2"
+    },
+    {
+     "name": "to the beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      122.178
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "slide under it",
+     "sprint": true,
+     "to": [
+      0.0,
+      126.378
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0
+    },
+    {
+     "name": "to the end",
+     "sprint": true,
+     "to": [
+      0.0,
+      126.978
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "Stretch 2: slide into a jump",
+     "intended": "sprint jump",
+     "variants": [
+      {
+       "move": "jump",
+       "noSprint": true
+      }
+     ],
+     "also": []
+    },
+    {
+     "name": "Stretch 2: bounce into a wall run",
+     "intended": "bounce, air dash and wall run",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 2: ledge",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 2: hurdle 1",
+     "intended": "jump up",
+     "variants": [
+      {
+       "move": "run",
+       "noPress": [
+        "jump"
+       ]
+      }
+     ],
+     "also": []
+    },
+    {
+     "name": "Stretch 2: mastery pit (main route)",
+     "intended": "crate",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 2: hurdle 2",
+     "intended": "jump up",
+     "variants": [
+      {
+       "move": "run",
+       "noPress": [
+        "jump"
+       ]
+      }
+     ],
+     "also": []
+    }
+   ],
+   "hash": "1dc24ff995975115cfc51855d8dda219822b8182",
+   "usesClock": false
+  },
+  {
+   "id": "C2-mastery",
+   "eighth": "Course 2 (W)",
+   "frame": "Face 6/Stretch 2",
+   "line": "mastery",
+   "checkpoint": "C2-start",
+   "followsSection": "C2-start",
+   "follows": 7,
+   "steps": [
+    {
+     "name": "run up",
+     "sprint": true,
+     "to": [
+      0.0,
+      6.8
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "slide under the beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      10.0
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0
+    },
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 13.2,
+     "pressHold": 0.45,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 20.14,
+     "max": 6.0
+    },
+    {
+     "name": "in line with the pad",
+     "sprint": true,
+     "to": [
+      4.0,
+      25.84
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "onto the pad",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "untilEvent": "Bounced",
+     "max": 3.0
+    },
+    {
+     "name": "air dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAfter": 0.64,
+     "untilAfterPress": 0.32,
+     "max": 3.0
+    },
+    {
+     "name": "onto the wall",
+     "sprint": true,
+     "dir": [
+      0.5,
+      0.866
+     ],
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 54.89,
+     "max": 6.0
+    },
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      2.5,
+      66.59
+     ],
+     "press": "jump",
+     "pressAt": 61.09,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 13.25,
+     "untilGrounded": true,
+     "untilAlong": 62.99,
+     "max": 6.0,
+     "crossing": "Stretch 2: ledge"
+    },
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      2.5,
+      71.59
+     ],
+     "press": "jump",
+     "pressAt": 66.09,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 16.55,
+     "untilGrounded": true,
+     "untilAlong": 67.99,
+     "max": 6.0,
+     "crossing": "Stretch 2: mastery entry"
+    },
+    {
+     "name": "toward the run wall",
+     "sprint": true,
+     "to": [
+      3.0,
+      72.778
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump toward the wall",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 78.478,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "crossing": "Stretch 2: mastery wall run"
+    },
+    {
+     "name": "steer in",
+     "sprint": true,
+     "dir": [
+      0.34,
+      0.94
+     ],
+     "untilAbove": 16.55,
+     "untilGrounded": true,
+     "untilAlong": 92.048,
+     "max": 6.0,
+     "crossing": "Stretch 2: mastery wall run"
+    },
+    {
+     "name": "to the slide beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      92.548
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "slide under it",
+     "sprint": true,
+     "to": [
+      0.0,
+      96.348
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0,
+     "crossing": "Stretch 2: mastery slide beam 1"
+    },
+    {
+     "name": "to the long gap",
+     "sprint": true,
+     "to": [
+      0.0,
+      99.348
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAt": 104.348,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "crossing": "Stretch 2: mastery long gap"
+    },
+    {
+     "name": "jump out of it",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 106.648,
+     "pressHold": 1.2,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "max": 3.0,
+     "crossing": "Stretch 2: mastery long gap"
+    },
+    {
+     "name": "air dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAfter": 0.55,
+     "timed": true,
+     "untilAbove": 16.55,
+     "untilGrounded": true,
+     "untilAlong": 121.878,
+     "max": 6.0,
+     "crossing": "Stretch 2: mastery long gap"
+    },
+    {
+     "name": "to the end",
+     "sprint": true,
+     "to": [
+      0.0,
+      126.978
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "Stretch 2: ledge",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 2: mastery entry",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 2: mastery wall run",
+     "intended": "wall run",
+     "variants": [
+      {
+       "move": "sprint jump",
+       "dir": [
+        0.0,
+        1.0
+       ]
+      }
+     ],
+     "also": []
+    },
+    {
+     "name": "Stretch 2: mastery slide beam 1",
+     "intended": "slide",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 2: mastery long gap",
+     "intended": "dash, jump and air dash",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "51dd97591b1ed3df76f234bd0fe1542fa098960e",
+   "usesClock": false
+  },
+  {
+   "id": "C3-start",
+   "eighth": "Course 3 (SW)",
+   "frame": "Face 5/Stretch 3",
+   "line": "main",
+   "checkpoint": "C3-start",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "run up",
+     "sprint": true,
+     "to": [
+      0.0,
+      6.8
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 3: slide into a jump"
+    },
+    {
+     "name": "slide under the beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      10.0
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0,
+     "crossing": "Stretch 3: slide into a jump"
+    },
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 13.2,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 20.14,
+     "max": 6.0,
+     "crossing": "Stretch 3: slide into a jump"
+    },
+    {
+     "name": "into the corridor",
+     "sprint": true,
+     "to": [
+      1.0,
+      34.84
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump toward the wall",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 39.54,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "crossing": "Stretch 3: wall run"
+    },
+    {
+     "name": "onto it",
+     "sprint": true,
+     "dir": [
+      0.34,
+      0.94
+     ],
+     "untilState": "WallRunning",
+     "max": 3.0,
+     "crossing": "Stretch 3: wall run"
+    },
+    {
+     "name": "run along it, then jump",
+     "sprint": true,
+     "dir": [
+      0.2,
+      0.98
+     ],
+     "press": "jump",
+     "pressAfter": 0.35,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "max": 3.0,
+     "crossing": "Stretch 3: wall run"
+    },
+    {
+     "name": "to the other wall",
+     "sprint": true,
+     "dir": [
+      -0.6,
+      0.8
+     ],
+     "untilState": "WallRunning",
+     "untilSeconds": 0.1,
+     "max": 3.0,
+     "crossing": "Stretch 3: wall run"
+    },
+    {
+     "name": "run along it, then jump to the top",
+     "sprint": true,
+     "dir": [
+      -0.2,
+      0.98
+     ],
+     "press": "jump",
+     "pressAfter": 0.35,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "max": 3.0,
+     "crossing": "Stretch 3: wall run"
+    },
+    {
+     "name": "to the top",
+     "sprint": true,
+     "to": [
+      0.0,
+      55.81
+     ],
+     "untilAbove": 15.95,
+     "untilGrounded": true,
+     "untilAlong": 53.21,
+     "max": 5.0,
+     "crossing": "Stretch 3: wall run"
+    },
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      0.0,
+      68.81
+     ],
+     "press": "jump",
+     "pressAt": 63.31,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 13.25,
+     "untilGrounded": true,
+     "untilAlong": 65.21,
+     "max": 6.0,
+     "crossing": "Stretch 3: ledge"
+    },
+    {
+     "name": "to the way in",
+     "sprint": true,
+     "to": [
+      -3.0,
+      69.21
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "in under the roof",
+     "sprint": true,
+     "to": [
+      -3.0,
+      71.81
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "into the pit",
+     "sprint": true,
+     "to": [
+      0.0,
+      74.7
+     ],
+     "untilAlong": 74.4,
+     "untilBelow": 9.0,
+     "max": 6.0
+    },
+    {
+     "name": "under its wall",
+     "sprint": false,
+     "to": [
+      1.9,
+      77.1
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "beside the crate",
+     "sprint": false,
+     "to": [
+      1.9,
+      77.3
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 3: mastery pit (main route)"
+    },
+    {
+     "name": "along it",
+     "sprint": false,
+     "to": [
+      1.9,
+      77.4
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 3: mastery pit (main route)"
+    },
+    {
+     "name": "onto the crate",
+     "sprint": false,
+     "to": [
+      0.0,
+      77.4
+     ],
+     "press": "jump",
+     "pressAfter": 0.1,
+     "pressHold": 0.45,
+     "untilAbove": 6.47,
+     "untilGrounded": true,
+     "max": 4.0,
+     "crossing": "Stretch 3: mastery pit (main route)"
+    },
+    {
+     "name": "to the lip",
+     "sprint": false,
+     "to": [
+      0.0,
+      82.9
+     ],
+     "press": "jump",
+     "pressAfter": 0.4,
+     "pressHold": 0.45,
+     "timed": true,
+     "idleUntilPress": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 80.2,
+     "max": 5.0,
+     "crossing": "Stretch 3: mastery pit (main route)"
+    },
+    {
+     "name": "to the baffle's door",
+     "sprint": true,
+     "to": [
+      -3.0,
+      85.61
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "through it",
+     "sprint": true,
+     "to": [
+      -3.0,
+      88.81
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "to the baffle's door",
+     "sprint": true,
+     "to": [
+      3.0,
+      92.61
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "through it",
+     "sprint": true,
+     "to": [
+      3.0,
+      95.81
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "to the baffle's door",
+     "sprint": true,
+     "to": [
+      -3.0,
+      99.61
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "through it",
+     "sprint": true,
+     "to": [
+      -3.0,
+      102.81
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump the hurdle",
+     "sprint": true,
+     "to": [
+      -3.0,
+      117.763
+     ],
+     "press": "jump",
+     "pressAt": 112.163,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 114.963,
+     "max": 4.0,
+     "crossing": "Stretch 3: hurdle 1"
+    },
+    {
+     "name": "to the baffle's door",
+     "sprint": true,
+     "to": [
+      3.0,
+      123.378
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "through it",
+     "sprint": true,
+     "to": [
+      3.0,
+      126.578
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "to the end",
+     "sprint": true,
+     "to": [
+      3.0,
+      126.978
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "Stretch 3: slide into a jump",
+     "intended": "sprint jump",
+     "variants": [
+      {
+       "move": "jump",
+       "noSprint": true
+      }
+     ],
+     "also": []
+    },
+    {
+     "name": "Stretch 3: wall run",
+     "intended": "wall run",
+     "variants": [],
+     "also": [
+      "Stretch 3: wall jumps"
+     ]
+    },
+    {
+     "name": "Stretch 3: ledge",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 3: mastery pit (main route)",
+     "intended": "crate",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 3: hurdle 1",
+     "intended": "jump up",
+     "variants": [
+      {
+       "move": "run",
+       "noPress": [
+        "jump"
+       ]
+      }
+     ],
+     "also": []
+    }
+   ],
+   "hash": "8f5fb7f798b0d8b0edeffe940396d381867ed5a6",
+   "usesClock": false
+  },
+  {
+   "id": "C3-mastery",
+   "eighth": "Course 3 (SW)",
+   "frame": "Face 5/Stretch 3",
+   "line": "mastery",
+   "checkpoint": "C3-start",
+   "followsSection": "C3-start",
+   "follows": 10,
+   "steps": [
+    {
+     "name": "run up",
+     "sprint": true,
+     "to": [
+      0.0,
+      6.8
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "slide under the beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      10.0
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0
+    },
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 13.2,
+     "pressHold": 0.45,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 20.14,
+     "max": 6.0
+    },
+    {
+     "name": "into the corridor",
+     "sprint": true,
+     "to": [
+      1.0,
+      34.84
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "jump toward the wall",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 39.54,
+     "pressHold": 0.45,
+     "untilAfterPress": 0.02
+    },
+    {
+     "name": "onto it",
+     "sprint": true,
+     "dir": [
+      0.34,
+      0.94
+     ],
+     "untilState": "WallRunning",
+     "max": 3.0
+    },
+    {
+     "name": "run along it, then jump",
+     "sprint": true,
+     "dir": [
+      0.2,
+      0.98
+     ],
+     "press": "jump",
+     "pressAfter": 0.35,
+     "pressHold": 0.45,
+     "untilAfterPress": 0.02,
+     "max": 3.0
+    },
+    {
+     "name": "to the other wall",
+     "sprint": true,
+     "dir": [
+      -0.6,
+      0.8
+     ],
+     "untilState": "WallRunning",
+     "untilSeconds": 0.1,
+     "max": 3.0
+    },
+    {
+     "name": "run along it, then jump to the top",
+     "sprint": true,
+     "dir": [
+      -0.2,
+      0.98
+     ],
+     "press": "jump",
+     "pressAfter": 0.35,
+     "pressHold": 0.45,
+     "untilAfterPress": 0.02,
+     "max": 3.0
+    },
+    {
+     "name": "to the top",
+     "sprint": true,
+     "to": [
+      0.0,
+      55.81
+     ],
+     "untilAbove": 15.95,
+     "untilGrounded": true,
+     "untilAlong": 53.21,
+     "max": 5.0
+    },
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      2.5,
+      68.81
+     ],
+     "press": "jump",
+     "pressAt": 63.31,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 13.25,
+     "untilGrounded": true,
+     "untilAlong": 65.21,
+     "max": 6.0,
+     "crossing": "Stretch 3: ledge"
+    },
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      2.5,
+      73.81
+     ],
+     "press": "jump",
+     "pressAt": 68.31,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 16.55,
+     "untilGrounded": true,
+     "untilAlong": 70.21,
+     "max": 6.0,
+     "crossing": "Stretch 3: mastery entry"
+    },
+    {
+     "name": "into the chimney",
+     "sprint": false,
+     "to": [
+      0.0,
+      87.398
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "kick up the shaft",
+     "sprint": false,
+     "to": [
+      0.0,
+      91.148
+     ],
+     "press": "jump",
+     "pressAfter": 0.1,
+     "pressHold": 0.2,
+     "kicks": true,
+     "kickWidth": 3.5,
+     "kickTop": 22.6,
+     "untilAbove": 22.55,
+     "untilGrounded": true,
+     "untilAlong": 89.548,
+     "max": 14.0,
+     "crossing": "Stretch 3: mastery chimney"
+    },
+    {
+     "name": "to the slide beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      89.948
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "slide under them",
+     "sprint": true,
+     "to": [
+      0.0,
+      97.348
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0,
+     "crossing": "Stretch 3: mastery slide beam 1"
+    },
+    {
+     "name": "to the long gap",
+     "sprint": true,
+     "to": [
+      0.0,
+      99.348
+     ],
+     "untilNear": 0.3
+    },
+    {
+     "name": "dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAt": 104.348,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "crossing": "Stretch 3: mastery long gap"
+    },
+    {
+     "name": "jump out of it",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 106.648,
+     "pressHold": 1.2,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "max": 3.0,
+     "crossing": "Stretch 3: mastery long gap"
+    },
+    {
+     "name": "air dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAfter": 0.55,
+     "timed": true,
+     "untilAbove": 22.55,
+     "untilGrounded": true,
+     "untilAlong": 121.878,
+     "max": 6.0,
+     "crossing": "Stretch 3: mastery long gap"
+    },
+    {
+     "name": "to the end",
+     "sprint": true,
+     "to": [
+      0.0,
+      126.978
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "Stretch 3: ledge",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 3: mastery entry",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 3: mastery chimney",
+     "intended": "wall jump",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 3: mastery slide beam 1",
+     "intended": "slide",
+     "variants": [],
+     "also": [
+      "Stretch 3: mastery slide beam 2"
+     ]
+    },
+    {
+     "name": "Stretch 3: mastery long gap",
+     "intended": "dash, jump and air dash",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "b55a25bcbf97cb657145aa4038fe168abe416752",
+   "usesClock": false
+  },
+  {
+   "id": "C4-start",
+   "eighth": "Course 4 (S)",
+   "frame": "Face 4/Stretch 4",
+   "line": "main",
+   "checkpoint": "C4-start",
+   "followsSection": "",
+   "follows": 0,
+   "steps": [
+    {
+     "name": "run up",
+     "sprint": true,
+     "to": [
+      0.0,
+      6.8
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 4: slide into a jump"
+    },
+    {
+     "name": "slide under the beam",
+     "sprint": true,
+     "to": [
+      0.0,
+      10.0
+     ],
+     "hold": [
+      "crouch"
+     ],
+     "untilNear": 0.3,
+     "max": 4.0,
+     "crossing": "Stretch 4: slide into a jump"
+    },
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 13.2,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 20.14,
+     "max": 6.0,
+     "crossing": "Stretch 4: slide into a jump"
+    },
+    {
+     "name": "jump",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "jump",
+     "pressAt": 41.54,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAfterPress": 0.02,
+     "crossing": "Stretch 4: dash"
+    },
+    {
+     "name": "air dash",
+     "sprint": true,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "press": "dash",
+     "pressAfter": 0.3,
+     "timed": true,
+     "untilAbove": 9.95,
+     "untilGrounded": true,
+     "untilAlong": 54.12,
+     "max": 6.0,
+     "crossing": "Stretch 4: dash"
+    },
+    {
+     "name": "ledge",
+     "sprint": true,
+     "to": [
+      0.0,
+      60.82
+     ],
+     "press": "jump",
+     "pressAt": 55.32,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 13.25,
+     "untilGrounded": true,
+     "untilAlong": 57.22,
+     "max": 6.0,
+     "crossing": "Stretch 4: dash ledge"
+    },
+    {
+     "name": "off the ledge",
+     "sprint": false,
+     "to": [
+      0.0,
+      64.32
+     ],
+     "untilNear": 0.3,
+     "max": 6.0
+    },
+    {
+     "name": "to the crate's side",
+     "sprint": false,
+     "to": [
+      -2.0,
+      66.52
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "behind the crate",
+     "sprint": false,
+     "to": [
+      -2.0,
+      70.27
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "stop",
+     "sprint": false,
+     "dir": [
+      0.0,
+      0.0
+     ],
+     "untilSeconds": 0.4,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "take hold",
+     "sprint": false,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "hold": [
+      "interact"
+     ],
+     "untilState": "Grabbing",
+     "max": 2.0,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "move it",
+     "sprint": false,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "hold": [
+      "interact"
+     ],
+     "untilStopped": true,
+     "max": 12.0,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "let go",
+     "sprint": false,
+     "dir": [
+      0.0,
+      0.0
+     ],
+     "untilSeconds": 0.2,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "round it",
+     "sprint": false,
+     "to": [
+      -3.55,
+      72.57
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "beside it",
+     "sprint": false,
+     "to": [
+      -3.55,
+      74.12
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "stop",
+     "sprint": false,
+     "dir": [
+      0.0,
+      0.0
+     ],
+     "untilSeconds": 0.4,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "take hold",
+     "sprint": false,
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "hold": [
+      "interact"
+     ],
+     "untilState": "Grabbing",
+     "max": 2.0,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "move it",
+     "sprint": false,
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "hold": [
+      "interact"
+     ],
+     "untilStopped": true,
+     "max": 12.0,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "let go",
+     "sprint": false,
+     "dir": [
+      0.0,
+      0.0
+     ],
+     "untilSeconds": 0.2,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "round it again",
+     "sprint": false,
+     "to": [
+      0.1,
+      72.57
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "behind it again",
+     "sprint": false,
+     "to": [
+      1.0,
+      72.57
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "stop",
+     "sprint": false,
+     "dir": [
+      0.0,
+      0.0
+     ],
+     "untilSeconds": 0.4,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "take hold",
+     "sprint": false,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "hold": [
+      "interact"
+     ],
+     "untilState": "Grabbing",
+     "max": 2.0,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "move it",
+     "sprint": false,
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "hold": [
+      "interact"
+     ],
+     "untilStopped": true,
+     "max": 12.0,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "let go",
+     "sprint": false,
+     "dir": [
+      0.0,
+      0.0
+     ],
+     "untilSeconds": 0.2,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "onto the crate",
+     "sprint": false,
+     "to": [
+      1.0,
+      78.82
+     ],
+     "press": "jump",
+     "pressAfter": 0.1,
+     "pressHold": 0.45,
+     "untilAbove": 11.45,
+     "untilGrounded": true,
+     "max": 4.0,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "to the ledge",
+     "sprint": false,
+     "to": [
+      1.0,
+      80.82
+     ],
+     "press": "jump",
+     "pressAfter": 0.15,
+     "pressHold": 0.45,
+     "timed": true,
+     "untilAbove": 14.93,
+     "untilGrounded": true,
+     "untilAlong": 77.22,
+     "max": 5.0,
+     "crossing": "Stretch 4: crate"
+    },
+    {
+     "name": "to the panel",
+     "sprint": false,
+     "to": [
+      0.0,
+      81.22
+     ],
+     "untilNear": 0.3,
+     "crossing": "Stretch 4: panel"
+    },
+    {
+     "name": "panel",
+     "sprint": false,
+     "to": [
+      0.0,
+      85.82
+     ],
+     "untilAbove": 20.93,
+     "untilGrounded": true,
+     "untilAlong": 82.22,
+     "max": 20.0,
+     "crossing": "Stretch 4: panel"
+    },
+    {
+     "name": "over the finish",
+     "sprint": true,
+     "to": [
+      0.0,
+      92.52
+     ],
+     "untilNear": 0.3
+    }
+   ],
+   "crossings": [
+    {
+     "name": "Stretch 4: slide into a jump",
+     "intended": "sprint jump",
+     "variants": [
+      {
+       "move": "jump",
+       "noSprint": true
+      }
+     ],
+     "also": []
+    },
+    {
+     "name": "Stretch 4: dash",
+     "intended": "sprint jump and air dash",
+     "variants": [
+      {
+       "move": "sprint jump",
+       "noPress": [
+        "dash"
+       ]
+      }
+     ],
+     "also": []
+    },
+    {
+     "name": "Stretch 4: dash ledge",
+     "intended": "jump to the ledge",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 4: crate",
+     "intended": "crate",
+     "variants": [],
+     "also": []
+    },
+    {
+     "name": "Stretch 4: panel",
+     "intended": "climb",
+     "variants": [],
+     "also": []
+    }
+   ],
+   "hash": "cfb870a4cbd8c71c970bb5ac8dde4876bbe786c3",
+   "usesClock": false
+  }
+ ]
+}

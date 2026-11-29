@@ -37,6 +37,8 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
         private MMotionMotor motor;
         private Driver driver;
         private bool promptsWereHidden;
+        // The volume before the scene was loaded (SilentScene): it plays silent.
+        private float volumeWas = 1f;
         // Run as an attempt starts driving the character, where it stands still (for recording it as a lesson's ghost pass).
         private Action attemptStarting;
 
@@ -51,6 +53,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
         [UnitySetUp]
         public IEnumerator LoadTheScene()
         {
+            volumeWas = SilentScene.Mute();
             promptsWereHidden = TutorialPromptPresenter.Hidden;
 #if UNITY_EDITOR
             AsyncOperation loading = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
@@ -82,6 +85,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
                 while (unloading != null && !unloading.isDone) { yield return null; }
             }
             TutorialPromptPresenter.Hidden = promptsWereHidden;
+            SilentScene.Restore(volumeWas);
         }
 
         private static IEnumerator Steps(int steps)

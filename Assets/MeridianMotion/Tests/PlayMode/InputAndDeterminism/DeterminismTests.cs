@@ -292,6 +292,47 @@ namespace MeridianMotion.Tests.InputAndDeterminism
         }
 
         /// <summary>
+        /// The level's state written partway through holding a rope or a crate names its holder as the character it's
+        /// written for (StateSerializer.WriteWorld's character), not by its StableId, which counts the same-named roots
+        /// before it and so changes with what else is spawned, and when. Read into a new character with another name and
+        /// another place among the scene's roots (as in another session, or another spawn order), it holds on and steps
+        /// on exactly as the first did. Named by StableId, the read once failed in a later session: a replay's keyframe
+        /// from partway through a run couldn't be read (ReferenceAssets/OpenTasks.md, S21).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WrittenWhileHolding_AndReadIntoACharacterOfAnotherName_HoldsOnAndStepsOnExactly(
+            [Values(Ability.RopeSwinging, Ability.Pushing)] Ability ability)
+        {
+            const int at = 24;
+            yield return SetUp(ability);
+            yield return Record(at, step => AbilityScript(ability, step), new List<Pose>());
+            Assume.That(rig.Movement.lastStep.state.HasAny(Doing(ability).Value), Is.True, $"Test setup: the character should be {ability} by step {at}.");
+            byte[] character = StateSerializer.WriteCharacter(rig.Movement);
+            byte[] world = StateSerializer.WriteWorld(character: rig.Movement);
+            long levelTick = rig.LevelTick;
+            var first = new List<Pose>();
+            yield return Record(40, step => AbilityScript(ability, at + step), first, Doing(ability));
+
+            yield return ReplaceRig();
+            yield return SetUp(ability);
+            // Another name, and a root of the same name before it: its StableId isn't the first's.
+            var before = new GameObject(rig.Movement.gameObject.name);
+            before.transform.SetAsFirstSibling();
+            rig.Movement.gameObject.name += " (another session)";
+            try
+            {
+                StateSerializer.ReadCharacter(rig.Movement, character);
+                StateSerializer.ReadWorld(world, rig.Movement);
+                rig.LevelTick = levelTick;
+                var again = new List<Pose>();
+                yield return Record(40, step => AbilityScript(ability, at + step), again);
+                string differs = FirstDifference(first, again);
+                Assert.That(differs, Is.Null, $"Read into a character of another name, the state should step on exactly as it did: {differs}.");
+            }
+            finally { Object.Destroy(before); }
+        }
+
+        /// <summary>
         /// A character's state written to bytes partway through an ability, then read back into the same character a step
         /// later or two (so the step record it last stepped into is, or isn't, the one it was then: it alternates between
         /// two), steps on exactly as it did. Read in place, a record shared by two fields (its last step, and its slot of

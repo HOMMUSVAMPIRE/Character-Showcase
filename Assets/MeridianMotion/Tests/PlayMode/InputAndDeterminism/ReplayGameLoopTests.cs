@@ -51,6 +51,7 @@ namespace MeridianMotion.Tests.InputAndDeterminism
             });
             recorder = new GameObject("Replay Recorder").AddComponent<ReplayRecorder>();
             recorder.KeyframeSeconds = keyframeSeconds; // 1000: only the start's, nothing to hide a difference.
+            recorder.KeyframeOnChange = false;
             recorder.Attach(rig.Controller);
 
             var recorded = new List<MovementStateSummary>();

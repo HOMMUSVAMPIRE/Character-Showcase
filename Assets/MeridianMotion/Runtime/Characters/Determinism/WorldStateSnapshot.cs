@@ -27,12 +27,17 @@ namespace MeridianMotion.Characters
             return found;
         }
 
-        /// <summary>Saves every rope's, pushable object's and shortcut gate's state now (between steps).</summary>
-        public static WorldStateSnapshot Save()
+        /// <summary>
+        /// Saves every rope's, pushable object's and shortcut gate's state now (between steps); with include, only the
+        /// parts it takes (Restore then puts back only those, leaving the rest of the level as it is: for a character
+        /// rolled back in one part of a level while others play on elsewhere).
+        /// </summary>
+        public static WorldStateSnapshot Save(System.Predicate<MonoBehaviour> include = null)
         {
             var snapshot = new WorldStateSnapshot();
             foreach (MonoBehaviour part in MovingParts())
             {
+                if (include != null && !include(part)) { continue; }
                 Rigidbody body = part.GetComponent<Rigidbody>();
                 snapshot.parts.Add((part, ObjectGraphSnapshot.Capture(part, typeof(MonoBehaviour)),
                     body != null ? body.position : part.transform.position, body != null ? body.rotation : part.transform.rotation));

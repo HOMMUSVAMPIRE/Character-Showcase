@@ -1,6 +1,6 @@
 # Level checks from a played route (S15), and replays that keyframe on divergence (S16)
 
-Open tasks S15 and S16 (ReferenceAssets/OpenTasks.md). Status: design, not yet approved or built.
+Open tasks S15 and S16 (ReferenceAssets/OpenTasks.md). Status: approved; phases 1 (sampled paths and the quick check) and 2 (the route player) built, 3 (tempo) and 4 (S16) to come.
 
 ## Why
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using MeridianMotion.Characters;
 using MeridianMotion.Levels;
@@ -31,13 +32,15 @@ namespace MeridianMotion.Tests.InputAndDeterminism
             if (recorder != null) { Object.Destroy(recorder.gameObject); }
         }
 
-        private IEnumerator BuildAndSpawn()
+        private IEnumerator BuildAndSpawn(bool keyframeOnChange = false)
         {
             rig.Floor();
             rig.Box("Block", new Vector3(0f, 0.25f, 6f), new Vector3(4f, 0.5f, 2f));
             yield return rig.SpawnSettled(new Vector3(0f, 0.05f, 0f));
             recorder = new GameObject("Replay Recorder").AddComponent<ReplayRecorder>();
             recorder.KeyframeSeconds = KeyframeSeconds;
+            // Fixed-interval keyframes, unless a test is of the keyframes kept where the run changes (S16).
+            recorder.KeyframeOnChange = keyframeOnChange;
             recorder.Attach(rig.Controller);
         }
 
@@ -180,6 +183,101 @@ namespace MeridianMotion.Tests.InputAndDeterminism
                 ReplayClock.Remove();
                 LevelClock.TickSource = before;
             }
+        }
+
+        // ---- Keyframes kept only where the run could have gone its own way (KeyframeOnChange, S16) ----
+
+        private int Every(float seconds) => Mathf.RoundToInt(seconds / Time.fixedDeltaTime);
+
+        [UnityTest]
+        public IEnumerator StandingStill_ThenRunningStraightOn_KeepsAKeyframeOnlyAtTheStartAndTheCheckAfterTheChange()
+        {
+            yield return BuildAndSpawn(keyframeOnChange: true);
+            recorder.KeyframeSeconds = 1f;
+            recorder.MaxKeyframeSeconds = 1000f;
+            yield return rig.Run(Every(1.2f), _ => CharacterTestRig.Idle());
+            yield return rig.Run(Every(1.6f), _ => CharacterTestRig.Move(Vector3.left));
+            Replay run = recorder.CurrentRun();
+            Assert.That(run.Keyframes.Select(k => k.Frame), Is.EqualTo(new[] { 0, Every(2f) }),
+                "Nothing changed by the first check, so none then; the run had set off by the second.");
+        }
+
+        [UnityTest]
+        public IEnumerator ATurningStick_KeepsAKeyframeAtEachCheck_AndNoneBetween()
+        {
+            yield return BuildAndSpawn(keyframeOnChange: true);
+            recorder.KeyframeSeconds = 0.5f;
+            recorder.MaxKeyframeSeconds = 1000f;
+            yield return rig.Run(Steps, step => CharacterTestRig.Move(Quaternion.Euler(0f, step * 4f, 0f) * Vector3.forward));
+            int[] at = recorder.CurrentRun().Keyframes.Select(k => k.Frame).ToArray();
+            int every = Every(0.5f);
+            Assert.That(at, Is.EqualTo(Enumerable.Range(0, (Steps - 1) / every + 1).Select(i => i * every).ToArray()),
+                "A stick turning all the while changes by every check: a keyframe at each, and none between.");
+        }
+
+        [UnityTest]
+        public IEnumerator ATeleport_KeepsAKeyframeAtOnce_AndNothingChanging_OneEveryMaxKeyframeSeconds()
+        {
+            yield return BuildAndSpawn(keyframeOnChange: true);
+            recorder.KeyframeSeconds = 0.5f;
+            recorder.MaxKeyframeSeconds = 1f;
+            int step = 0;
+            yield return rig.Run(120, _ => CharacterTestRig.Idle(), _ =>
+            {
+                if (step++ == 70) { rig.Movement.Teleport(rig.Position + new Vector3(3f, 0f, 0f)); }
+            });
+            int[] at = recorder.CurrentRun().Keyframes.Select(k => k.Frame).ToArray();
+            Assert.That(at, Does.Contain(Every(1f)), "Nothing changing, there's still one every Max Keyframe Seconds.");
+            Assert.That(at, Has.No.Member(Every(0.5f)), "Nothing changing, a check keeps none.");
+            Assert.That(at.Any(f => f == 71 || f == 72), Is.True, $"A teleport should keep a keyframe at once (keyframes at {string.Join(", ", at)}).");
+        }
+
+        [UnityTest]
+        public IEnumerator ARunKeyframedWhereItChanges_ReplaysExactly()
+        {
+            yield return BuildAndSpawn(keyframeOnChange: true);
+            recorder.KeyframeSeconds = 0.5f;
+            recorder.MaxKeyframeSeconds = 1000f;
+            var first = new List<(Vector3, Quaternion, Vector3)>();
+            yield return Record(first);
+            Replay run = recorder.CurrentRun();
+            Assert.That(run.Keyframes.Count, Is.GreaterThan(1), "Test setup: the run's changes should keep keyframes.");
+            Assert.That(recorder.Play(run), Is.True);
+            int step = 0, differed = -1;
+            yield return rig.RunWithSource(Steps, recorder.PlaybackSource, _ =>
+            {
+                if (differed < 0 && !Pose().Equals(first[step])) { differed = step; }
+                step++;
+            });
+            Assert.That(differed, Is.EqualTo(-1), $"The replay should move exactly as the run did (it first differed at step {differed}).");
+        }
+
+        [UnityTest]
+        public IEnumerator ASavedReplay_IsCompressed_AndOneSavedUncompressed_StillLoads()
+        {
+            yield return BuildAndSpawn();
+            yield return rig.Run(Steps, Script);
+            Replay run = recorder.CurrentRun();
+            var raw = new MemoryStream();
+            run.Write(raw);
+            string folder = Path.Combine(Application.temporaryCachePath, "ReplayTests");
+            Directory.CreateDirectory(folder);
+            string saved = Path.Combine(folder, "compressed" + Replay.FileExtension), old = Path.Combine(folder, "uncompressed" + Replay.FileExtension);
+            try
+            {
+                run.Save(saved);
+                byte[] bytes = File.ReadAllBytes(saved);
+                Assert.That(bytes[0] == 0x1f && bytes[1] == 0x8b, Is.True, "A saved replay should be compressed (gzip).");
+                Assert.That(bytes.Length, Is.LessThan(raw.Length / 2), "...and well under its uncompressed size.");
+                var again = new MemoryStream();
+                Replay.Load(saved).Write(again);
+                Assert.That(again.ToArray(), Is.EqualTo(raw.ToArray()), "Loaded, it should be the replay that was saved.");
+                File.WriteAllBytes(old, raw.ToArray());
+                var fromOld = new MemoryStream();
+                Replay.Load(old).Write(fromOld);
+                Assert.That(fromOld.ToArray(), Is.EqualTo(raw.ToArray()), "A replay saved uncompressed (before) should still load.");
+            }
+            finally { Directory.Delete(folder, true); }
         }
     }
 }

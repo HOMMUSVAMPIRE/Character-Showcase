@@ -3,7 +3,7 @@
 They check the Basin's spec is unchanged by its helpers' move to levelspec.rings; the ring's spec is valid; it has one
 start checkpoint and one spawn point; each shortcut gate has its trigger on its far side; a hazard covers the ring; every
 lesson in the catalog has one zone and a checkpoint, in the design's order counterclockwise, the dash last; every
-crossing locks on its moves; and the course has four stretches of rising difficulty, a start, three splits and a
+crossing locks on its moves; and the course has four stretches, its ledges one height (it gets harder by its tempo), a start, three splits and a
 finish, every combination the design asks for, and no lesson zones.
 """
 
@@ -198,10 +198,11 @@ class Course(unittest.TestCase):
         cls.spec = levelspec.normalize(tutorial_ring.build())
         cls.crossings = [(c, t) for c, t in tutorial_ring.CROSSINGS if c.name.startswith("Stretch")]
 
-    def test_course_has_four_stretches_with_rising_shares(self):
+    def test_course_has_four_stretches_with_ledges_the_same_height(self):
+        # The course gets harder by its timing (its tempo), not by tighter margins: its ledges are one height.
         self.assertEqual(len(tutorial_ring.STRETCHES), 4)
-        self.assertEqual(tutorial_ring.SHARES, sorted(tutorial_ring.SHARES))
-        self.assertLessEqual(max(tutorial_ring.SHARES), locks.INTENDED_SHARE)
+        heights = {c.need for c, _ in self.crossings if c.kind == "climb" and c.intended == {"jump to the ledge"}}
+        self.assertEqual(heights, {tutorial_ring.course_ledge()})
         for n in range(4):
             self.assertGreaterEqual(sum(1 for c, _ in self.crossings if c.name.startswith(f"Stretch {n + 1}:")), 3,
                                     f"Stretch {n + 1} should have at least three crossings.")
@@ -319,10 +320,10 @@ class Mastery(unittest.TestCase):
         self.assertGreater(pads, 0, "The ladder pits should have bounce pads.")
 
     def test_the_roof_is_out_of_the_main_routes_reach(self):
-        out_of_reach = tutorial_ring.reach("jump to the ledge", "climb") / locks.OTHER_SHARE
+        out_of_reach = tutorial_ring.reach("jump to the ledge", "climb")
         for stretch, m in tutorial_ring.MASTERY.items():
             self.assertGreater(m["roof"] - tutorial_ring.FLOOR, out_of_reach, f"{stretch}: from its deck")
-            self.assertGreater(m["roof"] - tutorial_ring.FLOOR - tutorial_ring.VAULT_WALL, out_of_reach, f"{stretch}: from a hurdle")
+            self.assertGreater(m["roof"] - tutorial_ring.FLOOR - tutorial_ring.hurdle_height(), out_of_reach, f"{stretch}: from a hurdle")
 
     def test_every_pit_has_a_way_out(self):
         for stretch, m in tutorial_ring.MASTERY.items():

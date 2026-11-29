@@ -1,0 +1,4118 @@
+{
+    "version": 1,
+    "scene": "TutorialRing",
+    "sections": [
+        {
+            "id": "L01-move",
+            "eighth": "Lessons 1 (SE)",
+            "hash": "6221c75c111da62f47c0bc3c60c8639c6d588631",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 145,
+            "seconds": 2.899998903274536,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                78.99144744873047,
+                10.0,
+                -147.28271484375
+            ],
+            "keyframes": [
+                0,
+                50,
+                100
+            ],
+            "keyFeet": [
+                68.73863220214844,
+                10.0,
+                -157.53558349609375,
+                72.27409362792969,
+                10.0,
+                -154.0001220703125,
+                75.80955505371094,
+                10.0,
+                -150.46466064453125
+            ],
+            "stepStarts": [
+                0
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [],
+            "crossings": []
+        },
+        {
+            "id": "L02-jump",
+            "eighth": "Lessons 1 (SE)",
+            "hash": "ad1918c5e86912d2485dac5524b706d3edf8d40f",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 131,
+            "seconds": 2.6199989318847656,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                88.82637786865234,
+                10.0,
+                -137.4477996826172
+            ],
+            "keyframes": [
+                0,
+                50,
+                100
+            ],
+            "keyFeet": [
+                80.05233764648438,
+                10.0,
+                -146.22186279296875,
+                83.09893035888672,
+                11.9755220413208,
+                -143.1752471923828,
+                86.63439178466797,
+                11.359999656677246,
+                -139.63978576660156
+            ],
+            "stepStarts": [
+                0,
+                18,
+                67
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Jump",
+                    "step": "jump up",
+                    "crossing": "L02 step",
+                    "frame": 36,
+                    "seconds": 0.7199997305870056,
+                    "along": 4.599903583526611
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L02 step",
+                    "intended": "jump up",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump up",
+                            "button": "jump",
+                            "note": "",
+                            "first": -11,
+                            "last": 25,
+                            "played": 7,
+                            "tried": 16,
+                            "seconds": 0.7399997115135193,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L03-sprint",
+            "eighth": "Lessons 1 (SE)",
+            "hash": "21ffa916f8e39cdd1d229f72a88ec97b873bf098",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 144,
+            "seconds": 2.8799989223480225,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                110.31609344482422,
+                10.0,
+                -115.95803833007813
+            ],
+            "keyframes": [
+                0,
+                50,
+                100
+            ],
+            "keyFeet": [
+                89.95183563232422,
+                10.0,
+                -136.32237243652344,
+                97.02275848388672,
+                10.0,
+                -129.25144958496094,
+                104.09368133544922,
+                11.10748291015625,
+                -122.18052673339844
+            ],
+            "stepStarts": [
+                0,
+                109
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "L03 gap",
+                    "frame": 68,
+                    "seconds": 1.359999418258667,
+                    "along": 14.599714279174805
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L03 gap",
+                    "intended": "sprint jump",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump",
+                            "button": "jump",
+                            "note": "",
+                            "first": -18,
+                            "last": 6,
+                            "played": -6,
+                            "tried": 22,
+                            "seconds": 0.4999997913837433,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "jump",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "L04-crouch",
+            "eighth": "Lessons 1 (SE)",
+            "hash": "52647b60c5cc915d7673df04127afdc9efc7b31f",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 200,
+            "seconds": 3.9999983310699463,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                120.17369079589844,
+                10.0,
+                -106.1004638671875
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200
+            ],
+            "keyFeet": [
+                111.40545654296875,
+                10.0,
+                -114.86874389648438,
+                113.80963134765625,
+                10.0,
+                -112.46452331542969,
+                115.93098449707031,
+                10.0,
+                -110.34317016601563,
+                118.05233764648438,
+                10.0,
+                -108.22181701660156,
+                120.17369079589844,
+                10.0,
+                -106.1004638671875
+            ],
+            "stepStarts": [
+                0,
+                10,
+                165
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "crouch through",
+                    "crossing": "L04 tunnel",
+                    "frame": 10,
+                    "seconds": 0.19999992847442627,
+                    "along": 2.000009536743164
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L04 tunnel",
+                    "intended": "crouch",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L05-slide",
+            "eighth": "Lessons 2 (E)",
+            "hash": "969a85be509e1a06716a5bacc8461bc6a404c654",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 203,
+            "seconds": 4.059998512268066,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                159.99998474121094,
+                10.0,
+                -34.33883285522461
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200
+            ],
+            "keyFeet": [
+                160.0,
+                10.0,
+                -62.78892517089844,
+                160.0,
+                10.0,
+                -52.78888702392578,
+                159.99998474121094,
+                10.0,
+                -42.870887756347656,
+                159.99998474121094,
+                10.0,
+                -37.51890563964844,
+                159.99998474121094,
+                10.0,
+                -34.518836975097656
+            ],
+            "stepStarts": [
+                0,
+                59,
+                130
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "slide",
+                    "crossing": "",
+                    "frame": 59,
+                    "seconds": 1.179999589920044,
+                    "along": 12.800027847290039
+                }
+            ],
+            "crossings": []
+        },
+        {
+            "id": "L06-roll",
+            "eighth": "Lessons 2 (E)",
+            "hash": "71bff2815e74f9f7b7280e96fd9db7458f205482",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 412,
+            "seconds": 8.239996910095215,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                160.0,
+                10.0,
+                -9.35059642791748
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400
+            ],
+            "keyFeet": [
+                160.00001525878906,
+                10.0,
+                -32.788917541503906,
+                160.0,
+                10.0,
+                -29.628936767578125,
+                160.0,
+                10.0,
+                -26.628963470458984,
+                160.0,
+                10.0,
+                -23.628990173339844,
+                160.0,
+                10.0,
+                -20.629016876220703,
+                160.0,
+                10.0,
+                -17.629043579101563,
+                160.0,
+                10.0,
+                -17.56904411315918,
+                160.0,
+                10.0,
+                -13.560220718383789,
+                160.0,
+                10.0,
+                -10.070601463317871
+            ],
+            "stepStarts": [
+                0,
+                4,
+                251,
+                364
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "crouch to the blockers",
+                    "crossing": "",
+                    "frame": 4,
+                    "seconds": 0.07999996840953827,
+                    "along": 1.3999863862991333
+                },
+                {
+                    "button": "Roll",
+                    "step": "roll",
+                    "crossing": "L06 blockers",
+                    "frame": 328,
+                    "seconds": 6.55999755859375,
+                    "along": 16.21986961364746
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L06 blockers",
+                    "intended": "roll",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "roll",
+                            "button": "roll",
+                            "note": "",
+                            "first": 25,
+                            "last": 43,
+                            "played": 34,
+                            "tried": 87,
+                            "seconds": 0.3799998462200165,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L07-vault",
+            "eighth": "Lessons 2 (E)",
+            "hash": "3ff636a120d28f1da5cd95c9bc4208741db39b14",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 58,
+            "seconds": 1.1599994897842407,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                160.0,
+                10.0,
+                2.6550350189208984
+            ],
+            "keyframes": [
+                0,
+                50
+            ],
+            "keyFeet": [
+                160.00001525878906,
+                10.0,
+                -7.788909912109375,
+                160.0,
+                10.223320007324219,
+                1.055035948753357
+            ],
+            "stepStarts": [
+                0
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [],
+            "crossings": []
+        },
+        {
+            "id": "L08-ledge",
+            "eighth": "Lessons 2 (E)",
+            "hash": "e13d5bc1d3b0cd457bd0793d65d9b4fe233bc477",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 124,
+            "seconds": 2.47999906539917,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                160.0,
+                10.253952026367188,
+                22.61688232421875
+            ],
+            "keyframes": [
+                0,
+                50,
+                100
+            ],
+            "keyFeet": [
+                160.00001525878906,
+                10.0,
+                4.211090087890625,
+                160.00001525878906,
+                12.711736679077148,
+                10.99236011505127,
+                160.00001525878906,
+                13.275968551635742,
+                17.816864013671875
+            ],
+            "stepStarts": [
+                0,
+                66
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "L08 ledge",
+                    "frame": 28,
+                    "seconds": 0.5599997639656067,
+                    "along": 6.600001811981201
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L08 ledge",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -25,
+                            "last": 25,
+                            "played": 0,
+                            "tried": 15,
+                            "seconds": 1.019999623298645,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L09-wallrun",
+            "eighth": "Lessons 2 (E)",
+            "hash": "c613660e60cbef9aed0140ff31a9f08d3dffc46f",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 224,
+            "seconds": 4.4799981117248535,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                160.064208984375,
+                10.0,
+                59.78580856323242
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200
+            ],
+            "keyFeet": [
+                160.00001525878906,
+                10.0,
+                24.211090087890625,
+                162.9093017578125,
+                10.0,
+                33.7390251159668,
+                164.27395629882813,
+                11.631047248840332,
+                43.49819564819336,
+                164.58091735839844,
+                9.177051544189453,
+                51.9805908203125,
+                162.74649047851563,
+                10.0,
+                55.805198669433594
+            ],
+            "stepStarts": [
+                0,
+                46,
+                73,
+                177
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Jump",
+                    "step": "jump toward the wall",
+                    "crossing": "L09 wall run",
+                    "frame": 72,
+                    "seconds": 1.4399994611740112,
+                    "along": 14.927963256835938
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L09 wall run",
+                    "intended": "wall run",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump toward the wall",
+                            "button": "jump",
+                            "note": "",
+                            "first": -15,
+                            "last": 6,
+                            "played": -4,
+                            "tried": 23,
+                            "seconds": 0.4399998188018799,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "sprint jump",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "L10-walljump",
+            "eighth": "Lessons 3 (NE)",
+            "hash": "f76976ce40d10629606bc33f95e7d5a6553f6912",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 384,
+            "seconds": 7.679996967315674,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                143.34011840820313,
+                13.637569427490234,
+                82.93370056152344
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350
+            ],
+            "keyFeet": [
+                157.53555297851563,
+                10.0,
+                68.73861694335938,
+                154.00009155273438,
+                10.0,
+                72.27407836914063,
+                153.15756225585938,
+                13.259086608886719,
+                73.96923828125,
+                153.0305633544922,
+                16.48708724975586,
+                74.5278091430664,
+                152.6221466064453,
+                19.453092575073242,
+                74.66170501708984,
+                152.11297607421875,
+                22.289098739624023,
+                74.72868347167969,
+                151.5850372314453,
+                25.06110382080078,
+                74.7799301147461,
+                148.14466857910156,
+                16.999998092651367,
+                78.12147521972656
+            ],
+            "stepStarts": [
+                0,
+                65,
+                335
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "L10 shaft",
+                    "frame": 70,
+                    "seconds": 1.3999994993209839,
+                    "along": 7.574009895324707
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "L10 shaft",
+                    "frame": 88,
+                    "seconds": 1.7599992752075195,
+                    "along": 7.737149238586426
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "L10 shaft",
+                    "frame": 112,
+                    "seconds": 2.2399990558624268,
+                    "along": 7.926346778869629
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "L10 shaft",
+                    "frame": 136,
+                    "seconds": 2.719998836517334,
+                    "along": 8.205903053283691
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "L10 shaft",
+                    "frame": 161,
+                    "seconds": 3.219998836517334,
+                    "along": 8.401719093322754
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "L10 shaft",
+                    "frame": 187,
+                    "seconds": 3.7399985790252686,
+                    "along": 8.620312690734863
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "L10 shaft",
+                    "frame": 213,
+                    "seconds": 4.259998321533203,
+                    "along": 8.837639808654785
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "L10 shaft",
+                    "frame": 239,
+                    "seconds": 4.779998302459717,
+                    "along": 9.05275821685791
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "L10 shaft",
+                    "frame": 265,
+                    "seconds": 5.299997806549072,
+                    "along": 9.265385627746582
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "L10 shaft",
+                    "frame": 291,
+                    "seconds": 5.819997787475586,
+                    "along": 9.474995613098145
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L10 shaft",
+                    "intended": "wall jump",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L11-climb",
+            "eighth": "Lessons 3 (NE)",
+            "hash": "c0a9eea3f4e6852db7cae24b665e0f8e7e9e8ca9",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 270,
+            "seconds": 5.399997711181641,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                129.28070068359375,
+                13.444271087646484,
+                96.99346923828125
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250
+            ],
+            "keyFeet": [
+                142.33274841308594,
+                10.0,
+                83.94141387939453,
+                138.7972869873047,
+                10.0,
+                87.47687530517578,
+                137.64584350585938,
+                10.700002670288086,
+                88.6283187866211,
+                137.64584350585938,
+                13.20001220703125,
+                88.6283187866211,
+                137.46078491210938,
+                16.499998092651367,
+                88.8133773803711,
+                132.10906982421875,
+                16.431821823120117,
+                94.16509246826172
+            ],
+            "stepStarts": [
+                0,
+                62,
+                213
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [],
+            "crossings": [
+                {
+                    "name": "L11 panel",
+                    "intended": "climb",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L12-ladder",
+            "eighth": "Lessons 3 (NE)",
+            "hash": "9056a6cbc742a9340218b581f8c076b02bf137f2",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 271,
+            "seconds": 5.419997692108154,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                115.07495880126953,
+                13.284567832946777,
+                111.19921112060547
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250
+            ],
+            "keyFeet": [
+                128.19061279296875,
+                10.0,
+                98.08354949951172,
+                124.6551513671875,
+                10.0,
+                101.61901092529297,
+                123.44007110595703,
+                10.650002479553223,
+                102.8341064453125,
+                123.44007110595703,
+                13.150012016296387,
+                102.8341064453125,
+                123.29439544677734,
+                16.5,
+                102.97978210449219,
+                118.04476165771484,
+                16.420503616333008,
+                108.22941589355469
+            ],
+            "stepStarts": [
+                0,
+                62,
+                212
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [],
+            "crossings": [
+                {
+                    "name": "L12 ladder",
+                    "intended": "ladder",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L13-crate",
+            "eighth": "Lessons 3 (NE)",
+            "hash": "42f52e2c04d3585def7c62c74b5a8ca1b62fe6ff",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 533,
+            "seconds": 10.659996032714844,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                99.61204528808594,
+                11.933952331542969,
+                126.6631851196289
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400,
+                450,
+                500
+            ],
+            "keyFeet": [
+                114.0484848022461,
+                10.0,
+                112.2256851196289,
+                113.28345489501953,
+                10.0,
+                116.05852508544922,
+                112.11067962646484,
+                10.0,
+                114.56993865966797,
+                110.83771514892578,
+                10.0,
+                115.84290313720703,
+                109.79388427734375,
+                10.0,
+                116.88673400878906,
+                113.13359069824219,
+                10.0,
+                116.08460998535156,
+                111.30481719970703,
+                10.0,
+                115.37690734863281,
+                110.03185272216797,
+                10.0,
+                116.64987182617188,
+                109.1352767944336,
+                11.62997817993164,
+                117.41706085205078,
+                107.84725952148438,
+                13.435219764709473,
+                118.47378540039063,
+                104.29119110107422,
+                14.979999542236328,
+                122.008544921875
+            ],
+            "stepStarts": [
+                0,
+                22,
+                52,
+                71,
+                91,
+                96,
+                191,
+                201,
+                218,
+                249,
+                268,
+                288,
+                297,
+                376,
+                386,
+                421,
+                475
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Interact",
+                    "step": "take hold",
+                    "crossing": "L13 crate",
+                    "frame": 91,
+                    "seconds": 1.81999933719635,
+                    "along": 4.319845199584961
+                },
+                {
+                    "button": "Interact",
+                    "step": "take hold",
+                    "crossing": "L13 crate",
+                    "frame": 288,
+                    "seconds": 5.759997844696045,
+                    "along": 4.224309921264648
+                },
+                {
+                    "button": "Jump",
+                    "step": "onto the crate",
+                    "crossing": "L13 crate",
+                    "frame": 391,
+                    "seconds": 7.8199968338012695,
+                    "along": 8.063193321228027
+                },
+                {
+                    "button": "Jump",
+                    "step": "to the ledge",
+                    "crossing": "L13 crate",
+                    "frame": 437,
+                    "seconds": 8.739996910095215,
+                    "along": 9.798758506774902
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L13 crate",
+                    "intended": "crate",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "to the ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -8,
+                            "last": 25,
+                            "played": 8,
+                            "tried": 16,
+                            "seconds": 0.6799997091293335,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L14-bounce",
+            "eighth": "Lessons 3 (NE)",
+            "hash": "02417a853a0ef4ddbc44ea2afbe79cdde4c20187",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 137,
+            "seconds": 2.7399988174438477,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                85.3402099609375,
+                13.637569427490234,
+                140.9339599609375
+            ],
+            "keyframes": [
+                0,
+                50,
+                100
+            ],
+            "keyFeet": [
+                98.49213409423828,
+                10.0,
+                127.78203582763672,
+                94.95667266845703,
+                16.246021270751953,
+                131.3175048828125,
+                90.57270050048828,
+                16.999998092651367,
+                135.70147705078125
+            ],
+            "stepStarts": [
+                0,
+                88
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [],
+            "crossings": [
+                {
+                    "name": "L14 bounce",
+                    "intended": "bounce",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L15-rope",
+            "eighth": "Lessons 4 (N)",
+            "hash": "67c2446185233f34e6cdf5a746c6bfa6123db164",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 142,
+            "seconds": 2.839998960494995,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                36.30152130126953,
+                10.0,
+                160.0
+            ],
+            "keyframes": [
+                0,
+                50,
+                100
+            ],
+            "keyFeet": [
+                62.78889846801758,
+                10.0,
+                160.0,
+                52.78886032104492,
+                11.62997817993164,
+                160.0,
+                44.16079330444336,
+                13.593311309814453,
+                160.0
+            ],
+            "stepStarts": [
+                0,
+                71,
+                139
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Jump",
+                    "step": "jump to the rope",
+                    "crossing": "L15 rope",
+                    "frame": 41,
+                    "seconds": 0.8199996948242188,
+                    "along": 9.200032234191895
+                },
+                {
+                    "button": "Jump",
+                    "step": "let go",
+                    "crossing": "L15 rope",
+                    "frame": 99,
+                    "seconds": 1.9799991846084595,
+                    "along": 19.59495735168457
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L15 rope",
+                    "intended": "rope",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump to the rope",
+                            "button": "jump",
+                            "note": "",
+                            "first": -12,
+                            "last": 6,
+                            "played": -3,
+                            "tried": 23,
+                            "seconds": 0.3799998462200165,
+                            "wide": true
+                        },
+                        {
+                            "step": "let go",
+                            "button": "jump",
+                            "note": "",
+                            "first": -25,
+                            "last": 21,
+                            "played": -2,
+                            "tried": 20,
+                            "seconds": 0.9399996399879456,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L16-zipline",
+            "eighth": "Lessons 4 (N)",
+            "hash": "9897f6cb3fa345032e048bf397ce29dc864361dc",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 418,
+            "seconds": 8.359996795654297,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                0.2273409515619278,
+                10.0,
+                160.0
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400
+            ],
+            "keyFeet": [
+                34.81890106201172,
+                10.0,
+                160.0,
+                29.81893539428711,
+                10.0,
+                160.0,
+                28.30939292907715,
+                13.399999618530273,
+                160.0,
+                23.10468292236328,
+                10.735187530517578,
+                160.0,
+                13.938735008239746,
+                9.778740882873535,
+                160.0,
+                5.042349815368652,
+                11.0,
+                160.0,
+                2.6693296432495117,
+                10.0,
+                160.0,
+                5.523229598999023,
+                10.581278800964355,
+                160.0,
+                2.049867630004883,
+                12.161937713623047,
+                160.0
+            ],
+            "stepStarts": [
+                0,
+                54,
+                131,
+                277,
+                339,
+                410
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Jump",
+                    "step": "jump to the cable",
+                    "crossing": "L16 zipline",
+                    "frame": 71,
+                    "seconds": 1.4199994802474976,
+                    "along": 7.4482927322387695
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump up the step",
+                    "crossing": "L16 zipline",
+                    "frame": 368,
+                    "seconds": 7.359997272491455,
+                    "along": 31.004627227783203
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L16 zipline",
+                    "intended": "zipline",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump to the cable",
+                            "button": "jump",
+                            "note": "",
+                            "first": -9,
+                            "last": 25,
+                            "played": 8,
+                            "tried": 16,
+                            "seconds": 0.6999997496604919,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L17-swim",
+            "eighth": "Lessons 4 (N)",
+            "hash": "55ab5feac395fda10e2ea73917755561bade291e",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 475,
+            "seconds": 9.499996185302734,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                -28.64861488342285,
+                10.0,
+                160.0
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400,
+                450
+            ],
+            "keyFeet": [
+                -1.1811001300811768,
+                10.0,
+                160.0,
+                -6.181095600128174,
+                10.0,
+                160.0,
+                -8.25629711151123,
+                8.14139461517334,
+                160.0,
+                -10.550707817077637,
+                8.31342887878418,
+                160.0,
+                -13.550728797912598,
+                7.637331008911133,
+                160.0,
+                -16.55074119567871,
+                6.443109512329102,
+                160.0,
+                -19.55071449279785,
+                6.391908645629883,
+                160.0,
+                -22.550687789916992,
+                6.391908645629883,
+                160.0,
+                -24.899394989013672,
+                7.541913032531738,
+                160.0,
+                -26.148605346679688,
+                10.0,
+                160.0
+            ],
+            "stepStarts": [
+                0,
+                84,
+                189,
+                281,
+                374,
+                443
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "dive under it",
+                    "crossing": "L17 arch",
+                    "frame": 189,
+                    "seconds": 3.779998540878296,
+                    "along": 12.709626197814941
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L17 arch",
+                    "intended": "swim",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "L18-dash",
+            "eighth": "Lessons 4 (N)",
+            "hash": "fcf8cafabf88db2320ccbf9f306d17f1d56ce454",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 129,
+            "seconds": 2.5799989700317383,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                -58.14839172363281,
+                10.0,
+                160.0
+            ],
+            "keyframes": [
+                0,
+                50,
+                100
+            ],
+            "keyFeet": [
+                -30.181100845336914,
+                10.0,
+                160.0,
+                -40.18113708496094,
+                10.0,
+                160.0,
+                -52.34836959838867,
+                10.383049011230469,
+                160.0
+            ],
+            "stepStarts": [
+                0,
+                51,
+                106
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "L18 gap",
+                    "frame": 50,
+                    "seconds": 0.9999995827674866,
+                    "along": 11.00003719329834
+                },
+                {
+                    "button": "Dash",
+                    "step": "air dash",
+                    "crossing": "L18 gap",
+                    "frame": 78,
+                    "seconds": 1.5599993467330933,
+                    "along": 16.600059509277344
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "L18 gap",
+                    "intended": "sprint jump and air dash",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump",
+                            "button": "jump",
+                            "note": "",
+                            "first": -14,
+                            "last": 6,
+                            "played": -4,
+                            "tried": 24,
+                            "seconds": 0.4199998378753662,
+                            "wide": true
+                        },
+                        {
+                            "step": "air dash",
+                            "button": "dash",
+                            "note": "",
+                            "first": -1,
+                            "last": 25,
+                            "played": 12,
+                            "tried": 20,
+                            "seconds": 0.539999783039093,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "sprint jump",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "C1-start",
+            "eighth": "Course 1 (NW)",
+            "hash": "dfd73b18066d2a6b3dec289845a8a4f63d3b5c33",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 1178,
+            "seconds": 23.55998992919922,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                -155.54652404785156,
+                10.0,
+                66.48924255371094
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400,
+                450,
+                500,
+                550,
+                600,
+                650,
+                700,
+                750,
+                800,
+                850,
+                900,
+                950,
+                1000,
+                1050,
+                1100,
+                1150
+            ],
+            "keyFeet": [
+                -68.73863983154297,
+                10.0,
+                157.53553771972656,
+                -76.07406616210938,
+                10.0,
+                150.20008850097656,
+                -83.0561752319336,
+                10.0,
+                143.2179718017578,
+                -90.20742797851563,
+                11.806665420532227,
+                136.06674194335938,
+                -93.92814636230469,
+                13.209672927856445,
+                132.34596252441406,
+                -98.21051788330078,
+                10.0,
+                128.06224060058594,
+                -99.28507232666016,
+                13.399999618530273,
+                126.98841094970703,
+                -103.1697998046875,
+                10.5717191696167,
+                123.10435485839844,
+                -110.4231185913086,
+                9.274639129638672,
+                115.85103607177734,
+                -115.33377838134766,
+                10.373791694641113,
+                110.94037628173828,
+                -113.34468841552734,
+                10.997232437133789,
+                112.92947387695313,
+                -113.17404174804688,
+                11.245108604431152,
+                113.10015869140625,
+                -116.31864929199219,
+                10.0,
+                109.95552062988281,
+                -116.9991226196289,
+                13.300000190734863,
+                107.88417053222656,
+                -122.99243927001953,
+                9.115195274353027,
+                103.27931213378906,
+                -126.04544067382813,
+                4.5,
+                100.24601745605469,
+                -126.471923828125,
+                5.700004577636719,
+                99.80223846435547,
+                -126.47191619873047,
+                8.514575004577637,
+                99.80224609375,
+                -129.18026733398438,
+                10.0,
+                97.09390258789063,
+                -135.205810546875,
+                11.223678588867188,
+                91.06826782226563,
+                -140.7444305419922,
+                10.0,
+                85.52940368652344,
+                -145.3758087158203,
+                10.0,
+                80.89768981933594,
+                -148.07015991210938,
+                11.065543174743652,
+                78.20362854003906,
+                -152.66212463378906,
+                10.0,
+                71.07915496826172
+            ],
+            "stepStarts": [
+                0,
+                28,
+                42,
+                95,
+                107,
+                144,
+                179,
+                248,
+                252,
+                329,
+                453,
+                515,
+                586,
+                638,
+                666,
+                679,
+                701,
+                729,
+                750,
+                881,
+                956,
+                971,
+                990,
+                1133,
+                1160,
+                1176
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "slide under the beam",
+                    "crossing": "Stretch 1: slide into a jump",
+                    "frame": 28,
+                    "seconds": 0.5599997639656067,
+                    "along": 6.599881172180176
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "Stretch 1: slide into a jump",
+                    "frame": 55,
+                    "seconds": 1.0999995470046997,
+                    "along": 12.323858261108398
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump to the rope",
+                    "crossing": "Stretch 1: ropes",
+                    "frame": 118,
+                    "seconds": 2.359999179840088,
+                    "along": 24.8480224609375
+                },
+                {
+                    "button": "Jump",
+                    "step": "let go to the next rope",
+                    "crossing": "Stretch 1: ropes",
+                    "frame": 171,
+                    "seconds": 3.4199986457824707,
+                    "along": 34.00984191894531
+                },
+                {
+                    "button": "Jump",
+                    "step": "let go",
+                    "crossing": "Stretch 1: ropes",
+                    "frame": 217,
+                    "seconds": 4.339998245239258,
+                    "along": 37.46907043457031
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump to the cable",
+                    "crossing": "Stretch 1: zipline",
+                    "frame": 269,
+                    "seconds": 5.379997730255127,
+                    "along": 43.95829772949219
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump up the step",
+                    "crossing": "Stretch 1: zipline",
+                    "frame": 544,
+                    "seconds": 10.879995346069336,
+                    "along": 63.50944137573242
+                },
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "Stretch 1: ledge",
+                    "frame": 600,
+                    "seconds": 11.999995231628418,
+                    "along": 68.2883071899414
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump the hurdle",
+                    "crossing": "Stretch 1: hurdle 1",
+                    "frame": 911,
+                    "seconds": 18.219993591308594,
+                    "along": 88.67733001708984
+                },
+                {
+                    "button": "Crouch",
+                    "step": "slide under it",
+                    "crossing": "",
+                    "frame": 971,
+                    "seconds": 19.419992446899414,
+                    "along": 96.74181365966797
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump the hurdle",
+                    "crossing": "Stretch 1: hurdle 2",
+                    "frame": 1095,
+                    "seconds": 21.899991989135742,
+                    "along": 112.19198608398438
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "Stretch 1: slide into a jump",
+                    "intended": "sprint jump",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump",
+                            "button": "jump",
+                            "note": "",
+                            "first": -18,
+                            "last": 7,
+                            "played": -5,
+                            "tried": 20,
+                            "seconds": 0.5199998021125793,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "jump",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        }
+                    ]
+                },
+                {
+                    "name": "Stretch 1: ropes",
+                    "intended": "rope",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump to the rope",
+                            "button": "jump",
+                            "note": "",
+                            "first": -15,
+                            "last": 6,
+                            "played": -4,
+                            "tried": 19,
+                            "seconds": 0.4399998188018799,
+                            "wide": true
+                        },
+                        {
+                            "step": "let go to the next rope",
+                            "button": "jump",
+                            "note": "",
+                            "first": -25,
+                            "last": 18,
+                            "played": -3,
+                            "tried": 19,
+                            "seconds": 0.8799996376037598,
+                            "wide": true
+                        },
+                        {
+                            "step": "let go",
+                            "button": "jump",
+                            "note": "",
+                            "first": -9,
+                            "last": 25,
+                            "played": 8,
+                            "tried": 20,
+                            "seconds": 0.6999997496604919,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 1: zipline",
+                    "intended": "zipline",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump to the cable",
+                            "button": "jump",
+                            "note": "",
+                            "first": -9,
+                            "last": 25,
+                            "played": 8,
+                            "tried": 16,
+                            "seconds": 0.6999997496604919,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 1: ledge",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -3,
+                            "last": 25,
+                            "played": 11,
+                            "tried": 16,
+                            "seconds": 0.5799997448921204,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 1: mastery pit (main route)",
+                    "intended": "ladder",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 1: hurdle 1",
+                    "intended": "jump up",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump the hurdle",
+                            "button": "jump",
+                            "note": "",
+                            "first": -25,
+                            "last": 25,
+                            "played": 0,
+                            "tried": 15,
+                            "seconds": 1.019999623298645,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "run",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 1
+                        }
+                    ]
+                },
+                {
+                    "name": "Stretch 1: hurdle 2",
+                    "intended": "jump up",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump the hurdle",
+                            "button": "jump",
+                            "note": "",
+                            "first": -25,
+                            "last": 25,
+                            "played": 0,
+                            "tried": 15,
+                            "seconds": 1.019999623298645,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "run",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "C1-mastery",
+            "eighth": "Course 1 (NW)",
+            "hash": "de56e692122be4e73c0b2e50da9388da4c503c03",
+            "tuning": "12718787610478400638",
+            "line": "mastery",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 930,
+            "seconds": 18.599992752075195,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                -157.70932006835938,
+                16.599998474121094,
+                68.56535339355469
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400,
+                450,
+                500,
+                550,
+                600,
+                650,
+                700,
+                750,
+                800,
+                850,
+                900
+            ],
+            "keyFeet": [
+                -68.73863983154297,
+                10.0,
+                157.53553771972656,
+                -76.07406616210938,
+                10.0,
+                150.20008850097656,
+                -83.0561752319336,
+                10.0,
+                143.2179718017578,
+                -90.20742797851563,
+                11.806665420532227,
+                136.06674194335938,
+                -93.92814636230469,
+                13.209672927856445,
+                132.34596252441406,
+                -98.21051788330078,
+                10.0,
+                128.06224060058594,
+                -99.28507232666016,
+                13.399999618530273,
+                126.98841094970703,
+                -103.1697998046875,
+                10.5717191696167,
+                123.10435485839844,
+                -110.4231185913086,
+                9.274639129638672,
+                115.85103607177734,
+                -115.33377838134766,
+                10.373791694641113,
+                110.94037628173828,
+                -113.34468841552734,
+                10.997232437133789,
+                112.92947387695313,
+                -113.17404174804688,
+                11.245108604431152,
+                113.10015869140625,
+                -117.07054138183594,
+                10.0,
+                110.70516967773438,
+                -119.74820709228516,
+                13.300000190734863,
+                109.46968078613281,
+                -122.09166717529297,
+                16.599998474121094,
+                107.24723815917969,
+                -127.18982696533203,
+                16.84510612487793,
+                99.25361633300781,
+                -135.793212890625,
+                16.775043487548828,
+                90.65023040771484,
+                -143.8093719482422,
+                17.277671813964844,
+                82.47870635986328,
+                -153.473388671875,
+                16.806936264038086,
+                72.81468200683594
+            ],
+            "stepStarts": [
+                0,
+                28,
+                42,
+                95,
+                107,
+                144,
+                179,
+                248,
+                252,
+                329,
+                453,
+                515,
+                586,
+                637,
+                695,
+                723,
+                750,
+                809,
+                821,
+                840,
+                848,
+                906
+            ],
+            "worldParts": [],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "slide under the beam",
+                    "crossing": "Stretch 1: slide into a jump",
+                    "frame": 28,
+                    "seconds": 0.5599997639656067,
+                    "along": 6.599881172180176
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "Stretch 1: slide into a jump",
+                    "frame": 55,
+                    "seconds": 1.0999995470046997,
+                    "along": 12.323858261108398
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump to the rope",
+                    "crossing": "Stretch 1: ropes",
+                    "frame": 118,
+                    "seconds": 2.359999179840088,
+                    "along": 24.8480224609375
+                },
+                {
+                    "button": "Jump",
+                    "step": "let go to the next rope",
+                    "crossing": "Stretch 1: ropes",
+                    "frame": 171,
+                    "seconds": 3.4199986457824707,
+                    "along": 34.00984191894531
+                },
+                {
+                    "button": "Jump",
+                    "step": "let go",
+                    "crossing": "Stretch 1: ropes",
+                    "frame": 217,
+                    "seconds": 4.339998245239258,
+                    "along": 37.46907043457031
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump to the cable",
+                    "crossing": "Stretch 1: zipline",
+                    "frame": 269,
+                    "seconds": 5.379997730255127,
+                    "along": 43.95829772949219
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump up the step",
+                    "crossing": "Stretch 1: zipline",
+                    "frame": 544,
+                    "seconds": 10.879995346069336,
+                    "along": 63.50944137573242
+                },
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "Stretch 1: ledge",
+                    "frame": 600,
+                    "seconds": 11.999995231628418,
+                    "along": 68.2898941040039
+                },
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "Stretch 1: mastery entry",
+                    "frame": 658,
+                    "seconds": 13.159995079040527,
+                    "along": 72.6535415649414
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "Stretch 1: mastery gap",
+                    "frame": 749,
+                    "seconds": 14.97999382019043,
+                    "along": 83.34278106689453
+                },
+                {
+                    "button": "Dash",
+                    "step": "air dash",
+                    "crossing": "Stretch 1: mastery gap",
+                    "frame": 777,
+                    "seconds": 15.539994239807129,
+                    "along": 88.94268035888672
+                },
+                {
+                    "button": "Dash",
+                    "step": "dash",
+                    "crossing": "Stretch 1: mastery long gap",
+                    "frame": 839,
+                    "seconds": 16.779993057250977,
+                    "along": 102.75625610351563
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump out of it",
+                    "crossing": "Stretch 1: mastery long gap",
+                    "frame": 847,
+                    "seconds": 16.939992904663086,
+                    "along": 106.40625
+                },
+                {
+                    "button": "Dash",
+                    "step": "air dash",
+                    "crossing": "Stretch 1: mastery long gap",
+                    "frame": 880,
+                    "seconds": 17.599992752075195,
+                    "along": 114.65606689453125
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "Stretch 1: ledge",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -3,
+                            "last": 25,
+                            "played": 11,
+                            "tried": 16,
+                            "seconds": 0.5799997448921204,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 1: mastery entry",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -18,
+                            "last": 25,
+                            "played": 3,
+                            "tried": 15,
+                            "seconds": 0.8799996376037598,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 1: mastery gap",
+                    "intended": "sprint jump and air dash",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump",
+                            "button": "jump",
+                            "note": "",
+                            "first": -14,
+                            "last": 6,
+                            "played": -4,
+                            "tried": 24,
+                            "seconds": 0.4199998378753662,
+                            "wide": true
+                        },
+                        {
+                            "step": "air dash",
+                            "button": "dash",
+                            "note": "",
+                            "first": -1,
+                            "last": 25,
+                            "played": 12,
+                            "tried": 20,
+                            "seconds": 0.539999783039093,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "sprint jump",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        }
+                    ]
+                },
+                {
+                    "name": "Stretch 1: mastery long gap",
+                    "intended": "dash, jump and air dash",
+                    "passed": false,
+                    "note": "'jump out of it' gets across only 0.22 s of presses (steps -6 to 4 from its moment): under the reaction window",
+                    "windows": [
+                        {
+                            "step": "dash",
+                            "button": "dash",
+                            "note": "",
+                            "first": -20,
+                            "last": 3,
+                            "played": -8,
+                            "tried": 24,
+                            "seconds": 0.4799998104572296,
+                            "wide": true
+                        },
+                        {
+                            "step": "jump out of it",
+                            "button": "jump",
+                            "note": "",
+                            "first": -6,
+                            "last": 4,
+                            "played": -1,
+                            "tried": 34,
+                            "seconds": 0.21999990940093994,
+                            "wide": false
+                        },
+                        {
+                            "step": "air dash",
+                            "button": "dash",
+                            "note": "",
+                            "first": -8,
+                            "last": 16,
+                            "played": 4,
+                            "tried": 25,
+                            "seconds": 0.4999997913837433,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "C2-start",
+            "eighth": "Course 2 (W)",
+            "hash": "1dc24ff995975115cfc51855d8dda219822b8182",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 808,
+            "seconds": 16.15999412536621,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                -159.9995574951172,
+                10.0,
+                -62.958797454833984
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400,
+                450,
+                500,
+                550,
+                600,
+                650,
+                700,
+                750,
+                800
+            ],
+            "keyFeet": [
+                -160.00003051757813,
+                10.0,
+                62.78889465332031,
+                -159.99966430664063,
+                10.0,
+                52.414878845214844,
+                -160.42953491210938,
+                10.0,
+                42.61565399169922,
+                -163.82733154296875,
+                10.0,
+                33.7642822265625,
+                -163.82733154296875,
+                19.143213272094727,
+                23.034358978271484,
+                -164.57327270507813,
+                16.167217254638672,
+                13.536632537841797,
+                -164.3887176513672,
+                10.0,
+                4.539309978485107,
+                -161.42051696777344,
+                13.300000190734863,
+                0.8432407379150391,
+                -157.00790405273438,
+                12.968840599060059,
+                -6.529653072357178,
+                -157.00364685058594,
+                10.0,
+                -16.529645919799805,
+                -156.9996795654297,
+                10.749701499938965,
+                -26.059276580810547,
+                -160.15740966796875,
+                9.195320129394531,
+                -34.486515045166016,
+                -160.88926696777344,
+                6.649978160858154,
+                -36.6950569152832,
+                -160.32423400878906,
+                7.899760723114014,
+                -37.43478775024414,
+                -160.1656494140625,
+                10.0,
+                -42.19136047363281,
+                -160.0250701904297,
+                11.969066619873047,
+                -52.19044494628906,
+                -160.0012969970703,
+                10.0,
+                -61.334754943847656
+            ],
+            "stepStarts": [
+                0,
+                28,
+                42,
+                95,
+                128,
+                156,
+                209,
+                294,
+                351,
+                383,
+                395,
+                504,
+                552,
+                583,
+                585,
+                586,
+                621,
+                686,
+                769,
+                786,
+                805
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "slide under the beam",
+                    "crossing": "Stretch 2: slide into a jump",
+                    "frame": 28,
+                    "seconds": 0.5599997639656067,
+                    "along": 6.600003242492676
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "Stretch 2: slide into a jump",
+                    "frame": 55,
+                    "seconds": 1.0999995470046997,
+                    "along": 12.323999404907227
+                },
+                {
+                    "button": "Dash",
+                    "step": "air dash",
+                    "crossing": "Stretch 2: bounce into a wall run",
+                    "frame": 193,
+                    "seconds": 3.8599984645843506,
+                    "along": 37.517024993896484
+                },
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "Stretch 2: ledge",
+                    "frame": 315,
+                    "seconds": 6.299997329711914,
+                    "along": 61.85182189941406
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump the hurdle",
+                    "crossing": "Stretch 2: hurdle 1",
+                    "frame": 466,
+                    "seconds": 9.319995880126953,
+                    "along": 83.51854705810547
+                },
+                {
+                    "button": "Jump",
+                    "step": "onto the crate",
+                    "crossing": "Stretch 2: mastery pit (main route)",
+                    "frame": 591,
+                    "seconds": 11.819994926452637,
+                    "along": 100.36935424804688
+                },
+                {
+                    "button": "Jump",
+                    "step": "to the lip",
+                    "crossing": "Stretch 2: mastery pit (main route)",
+                    "frame": 643,
+                    "seconds": 12.859994888305664,
+                    "along": 100.52531433105469
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump the hurdle",
+                    "crossing": "Stretch 2: hurdle 2",
+                    "frame": 731,
+                    "seconds": 14.619994163513184,
+                    "along": 112.17970275878906
+                },
+                {
+                    "button": "Crouch",
+                    "step": "slide under it",
+                    "crossing": "",
+                    "frame": 786,
+                    "seconds": 15.719993591308594,
+                    "along": 121.97364807128906
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "Stretch 2: slide into a jump",
+                    "intended": "sprint jump",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump",
+                            "button": "jump",
+                            "note": "",
+                            "first": -18,
+                            "last": 7,
+                            "played": -5,
+                            "tried": 20,
+                            "seconds": 0.5199998021125793,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "jump",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        }
+                    ]
+                },
+                {
+                    "name": "Stretch 2: bounce into a wall run",
+                    "intended": "bounce, air dash and wall run",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "air dash",
+                            "button": "dash",
+                            "note": "",
+                            "first": -10,
+                            "last": 21,
+                            "played": 5,
+                            "tried": 25,
+                            "seconds": 0.6399997472763062,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 2: ledge",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -17,
+                            "last": 25,
+                            "played": 4,
+                            "tried": 15,
+                            "seconds": 0.8599996566772461,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 2: hurdle 1",
+                    "intended": "jump up",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump the hurdle",
+                            "button": "jump",
+                            "note": "",
+                            "first": -25,
+                            "last": 25,
+                            "played": 0,
+                            "tried": 15,
+                            "seconds": 1.019999623298645,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "run",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 1
+                        }
+                    ]
+                },
+                {
+                    "name": "Stretch 2: mastery pit (main route)",
+                    "intended": "crate",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "to the lip",
+                            "button": "jump",
+                            "note": "",
+                            "first": -20,
+                            "last": 25,
+                            "played": 2,
+                            "tried": 15,
+                            "seconds": 0.9199996590614319,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 2: hurdle 2",
+                    "intended": "jump up",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump the hurdle",
+                            "button": "jump",
+                            "note": "",
+                            "first": -25,
+                            "last": 25,
+                            "played": 0,
+                            "tried": 15,
+                            "seconds": 1.019999623298645,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "run",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "C2-mastery",
+            "eighth": "Course 2 (W)",
+            "hash": "51dd97591b1ed3df76f234bd0fe1542fa098960e",
+            "tuning": "12718787610478400638",
+            "line": "mastery",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 938,
+            "seconds": 18.759992599487305,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                -159.99903869628906,
+                16.600000381469727,
+                -62.9305534362793
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400,
+                450,
+                500,
+                550,
+                600,
+                650,
+                700,
+                750,
+                800,
+                850,
+                900
+            ],
+            "keyFeet": [
+                -160.00003051757813,
+                10.0,
+                62.78889465332031,
+                -159.99966430664063,
+                10.0,
+                52.414878845214844,
+                -160.42953491210938,
+                10.0,
+                42.61565399169922,
+                -163.82733154296875,
+                10.0,
+                33.7642822265625,
+                -163.82733154296875,
+                19.143213272094727,
+                23.034358978271484,
+                -164.57327270507813,
+                16.167217254638672,
+                13.536632537841797,
+                -164.5975341796875,
+                10.0,
+                4.493871212005615,
+                -163.06930541992188,
+                13.300000190734863,
+                0.8082440495491028,
+                -162.64254760742188,
+                16.600000381469727,
+                -3.6097750663757324,
+                -162.99131774902344,
+                16.600000381469727,
+                -11.675891876220703,
+                -164.57107543945313,
+                17.79037094116211,
+                -21.239042282104492,
+                -164.58090209960938,
+                16.63554573059082,
+                -27.758413314819336,
+                -160.10433959960938,
+                16.600000381469727,
+                -28.753049850463867,
+                -156.15000915527344,
+                16.600000381469727,
+                -33.902523040771484,
+                -158.91693115234375,
+                16.600000381469727,
+                -33.611488342285156,
+                -159.93080139160156,
+                16.600000381469727,
+                -34.46994400024414,
+                -159.98402404785156,
+                16.600000381469727,
+                -37.46830368041992,
+                -159.98402404785156,
+                16.600000381469727,
+                -40.4683723449707,
+                -159.98402404785156,
+                17.835479736328125,
+                -55.335777282714844
+            ],
+            "stepStarts": [
+                0,
+                28,
+                42,
+                95,
+                128,
+                156,
+                209,
+                294,
+                351,
+                409,
+                436,
+                462,
+                567,
+                600,
+                721,
+                764,
+                853,
+                858,
+                914
+            ],
+            "worldParts": [],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "slide under the beam",
+                    "crossing": "Stretch 2: slide into a jump",
+                    "frame": 28,
+                    "seconds": 0.5599997639656067,
+                    "along": 6.600003242492676
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "Stretch 2: slide into a jump",
+                    "frame": 55,
+                    "seconds": 1.0999995470046997,
+                    "along": 12.323999404907227
+                },
+                {
+                    "button": "Dash",
+                    "step": "air dash",
+                    "crossing": "Stretch 2: bounce into a wall run",
+                    "frame": 193,
+                    "seconds": 3.8599984645843506,
+                    "along": 37.517024993896484
+                },
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "Stretch 2: ledge",
+                    "frame": 314,
+                    "seconds": 6.2799973487854,
+                    "along": 61.99375915527344
+                },
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "Stretch 2: mastery entry",
+                    "frame": 372,
+                    "seconds": 7.43999719619751,
+                    "along": 66.72489166259766
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump toward the wall",
+                    "crossing": "Stretch 2: mastery wall run",
+                    "frame": 461,
+                    "seconds": 9.219996452331543,
+                    "along": 77.66477966308594
+                },
+                {
+                    "button": "Crouch",
+                    "step": "slide under it",
+                    "crossing": "Stretch 2: mastery slide beam 1",
+                    "frame": 600,
+                    "seconds": 11.999995231628418,
+                    "along": 92.54194641113281
+                },
+                {
+                    "button": "Dash",
+                    "step": "dash",
+                    "crossing": "Stretch 2: mastery long gap",
+                    "frame": 852,
+                    "seconds": 17.039993286132813,
+                    "along": 104.37727355957031
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump out of it",
+                    "crossing": "Stretch 2: mastery long gap",
+                    "frame": 857,
+                    "seconds": 17.13999366760254,
+                    "along": 106.75227355957031
+                },
+                {
+                    "button": "Dash",
+                    "step": "air dash",
+                    "crossing": "Stretch 2: mastery long gap",
+                    "frame": 889,
+                    "seconds": 17.779993057250977,
+                    "along": 114.75228118896484
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "Stretch 2: ledge",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -16,
+                            "last": 25,
+                            "played": 4,
+                            "tried": 15,
+                            "seconds": 0.8399996757507324,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 2: mastery entry",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -18,
+                            "last": 25,
+                            "played": 3,
+                            "tried": 15,
+                            "seconds": 0.8799996376037598,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 2: mastery wall run",
+                    "intended": "wall run",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump toward the wall",
+                            "button": "jump",
+                            "note": "",
+                            "first": -16,
+                            "last": 5,
+                            "played": -5,
+                            "tried": 25,
+                            "seconds": 0.4399998188018799,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "sprint jump",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        }
+                    ]
+                },
+                {
+                    "name": "Stretch 2: mastery slide beam 1",
+                    "intended": "slide",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 2: mastery long gap",
+                    "intended": "dash, jump and air dash",
+                    "passed": false,
+                    "note": "'jump out of it' gets across only 0.18 s of presses (steps -4 to 4 from its moment): under the reaction window",
+                    "windows": [
+                        {
+                            "step": "dash",
+                            "button": "dash",
+                            "note": "",
+                            "first": -25,
+                            "last": 25,
+                            "played": 0,
+                            "tried": 15,
+                            "seconds": 1.019999623298645,
+                            "wide": true
+                        },
+                        {
+                            "step": "jump out of it",
+                            "button": "jump",
+                            "note": "",
+                            "first": -4,
+                            "last": 4,
+                            "played": 0,
+                            "tried": 30,
+                            "seconds": 0.1799999326467514,
+                            "wide": false
+                        },
+                        {
+                            "step": "air dash",
+                            "button": "dash",
+                            "note": "",
+                            "first": -9,
+                            "last": 16,
+                            "played": 3,
+                            "tried": 24,
+                            "seconds": 0.5199998021125793,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "C3-start",
+            "eighth": "Course 3 (SW)",
+            "hash": "8f5fb7f798b0d8b0edeffe940396d381867ed5a6",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 839,
+            "seconds": 16.779993057250977,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                -70.77391052246094,
+                10.0,
+                -159.73892211914063
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400,
+                450,
+                500,
+                550,
+                600,
+                650,
+                700,
+                750,
+                800
+            ],
+            "keyFeet": [
+                -157.53553771972656,
+                10.0,
+                -68.73866271972656,
+                -150.19992065429688,
+                10.0,
+                -76.07396697998047,
+                -143.2504425048828,
+                10.0,
+                -83.0876693725586,
+                -136.68954467773438,
+                10.0,
+                -90.6346206665039,
+                -130.13873291015625,
+                11.9755220413208,
+                -98.11067962646484,
+                -121.515869140625,
+                12.753482818603516,
+                -102.52171325683594,
+                -118.58013916015625,
+                15.999999046325684,
+                -108.47798919677734,
+                -111.3409194946289,
+                13.34000015258789,
+                -115.07353973388672,
+                -105.26390838623047,
+                10.838719367980957,
+                -119.4911880493164,
+                -104.21659851074219,
+                6.532869338989258,
+                -123.36532592773438,
+                -103.33831024169922,
+                7.750651836395264,
+                -123.4036865234375,
+                -99.45982360839844,
+                10.0,
+                -125.57546997070313,
+                -94.03488159179688,
+                10.0,
+                -131.5463104248047,
+                -89.9449462890625,
+                10.0,
+                -137.24635314941406,
+                -81.65218353271484,
+                10.0,
+                -140.39208984375,
+                -74.57592010498047,
+                12.50278091430664,
+                -147.45803833007813,
+                -73.16229248046875,
+                10.0,
+                -152.88519287109375
+            ],
+            "stepStarts": [
+                0,
+                28,
+                42,
+                95,
+                167,
+                187,
+                203,
+                219,
+                237,
+                251,
+                284,
+                355,
+                372,
+                384,
+                406,
+                434,
+                436,
+                437,
+                472,
+                537,
+                569,
+                585,
+                620,
+                636,
+                671,
+                686,
+                780,
+                822,
+                837
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "slide under the beam",
+                    "crossing": "Stretch 3: slide into a jump",
+                    "frame": 28,
+                    "seconds": 0.5599997639656067,
+                    "along": 6.599915504455566
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "Stretch 3: slide into a jump",
+                    "frame": 55,
+                    "seconds": 1.0999995470046997,
+                    "along": 12.32390022277832
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump toward the wall",
+                    "crossing": "Stretch 3: wall run",
+                    "frame": 186,
+                    "seconds": 3.719998598098755,
+                    "along": 38.414459228515625
+                },
+                {
+                    "button": "Jump",
+                    "step": "run along it, then jump",
+                    "crossing": "Stretch 3: wall run",
+                    "frame": 218,
+                    "seconds": 4.3599982261657715,
+                    "along": 44.397613525390625
+                },
+                {
+                    "button": "Jump",
+                    "step": "run along it, then jump to the top",
+                    "crossing": "Stretch 3: wall run",
+                    "frame": 250,
+                    "seconds": 4.999998092651367,
+                    "along": 50.35798263549805
+                },
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "Stretch 3: ledge",
+                    "frame": 334,
+                    "seconds": 6.679997444152832,
+                    "along": 63.43851852416992
+                },
+                {
+                    "button": "Jump",
+                    "step": "onto the crate",
+                    "crossing": "Stretch 3: mastery pit (main route)",
+                    "frame": 442,
+                    "seconds": 8.839996337890625,
+                    "along": 77.23380279541016
+                },
+                {
+                    "button": "Jump",
+                    "step": "to the lip",
+                    "crossing": "Stretch 3: mastery pit (main route)",
+                    "frame": 494,
+                    "seconds": 9.879996299743652,
+                    "along": 77.37862396240234
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump the hurdle",
+                    "crossing": "Stretch 3: hurdle 1",
+                    "frame": 735,
+                    "seconds": 14.699994087219238,
+                    "along": 112.32429504394531
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "Stretch 3: slide into a jump",
+                    "intended": "sprint jump",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump",
+                            "button": "jump",
+                            "note": "",
+                            "first": -18,
+                            "last": 7,
+                            "played": -5,
+                            "tried": 20,
+                            "seconds": 0.5199998021125793,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "jump",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        }
+                    ]
+                },
+                {
+                    "name": "Stretch 3: wall run",
+                    "intended": "wall run",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump toward the wall",
+                            "button": "jump",
+                            "note": "",
+                            "first": -19,
+                            "last": 6,
+                            "played": -6,
+                            "tried": 23,
+                            "seconds": 0.5199998021125793,
+                            "wide": true
+                        },
+                        {
+                            "step": "run along it, then jump",
+                            "button": "jump",
+                            "note": "",
+                            "first": -11,
+                            "last": 5,
+                            "played": -3,
+                            "tried": 22,
+                            "seconds": 0.33999985456466675,
+                            "wide": true
+                        },
+                        {
+                            "step": "run along it, then jump to the top",
+                            "button": "jump",
+                            "note": "",
+                            "first": -13,
+                            "last": 3,
+                            "played": -5,
+                            "tried": 22,
+                            "seconds": 0.33999985456466675,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 3: ledge",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -25,
+                            "last": 25,
+                            "played": 0,
+                            "tried": 15,
+                            "seconds": 1.019999623298645,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 3: mastery pit (main route)",
+                    "intended": "crate",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "to the lip",
+                            "button": "jump",
+                            "note": "",
+                            "first": -20,
+                            "last": 25,
+                            "played": 2,
+                            "tried": 15,
+                            "seconds": 0.9199996590614319,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 3: hurdle 1",
+                    "intended": "jump up",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump the hurdle",
+                            "button": "jump",
+                            "note": "",
+                            "first": -25,
+                            "last": 25,
+                            "played": 0,
+                            "tried": 15,
+                            "seconds": 1.019999623298645,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "run",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "C3-mastery",
+            "eighth": "Course 3 (SW)",
+            "hash": "b55a25bcbf97cb657145aa4038fe168abe416752",
+            "tuning": "12718787610478400638",
+            "line": "mastery",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 1012,
+            "seconds": 20.239992141723633,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                -68.61946868896484,
+                22.600000381469727,
+                -157.6566925048828
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400,
+                450,
+                500,
+                550,
+                600,
+                650,
+                700,
+                750,
+                800,
+                850,
+                900,
+                950,
+                1000
+            ],
+            "keyFeet": [
+                -157.53553771972656,
+                10.0,
+                -68.73866271972656,
+                -150.19992065429688,
+                10.0,
+                -76.07396697998047,
+                -143.2504425048828,
+                10.0,
+                -83.0876693725586,
+                -136.68954467773438,
+                10.0,
+                -90.6346206665039,
+                -130.13873291015625,
+                11.9755220413208,
+                -98.11067962646484,
+                -121.515869140625,
+                12.753482818603516,
+                -102.52171325683594,
+                -118.91255950927734,
+                15.999999046325684,
+                -108.78478240966797,
+                -112.84956359863281,
+                13.34000015258789,
+                -116.56835174560547,
+                -110.73484802246094,
+                16.600000381469727,
+                -119.05982971191406,
+                -107.06291961669922,
+                16.600000381469727,
+                -121.90628051757813,
+                -103.05558013916016,
+                16.600000381469727,
+                -124.89662170410156,
+                -99.0482406616211,
+                16.600000381469727,
+                -127.886962890625,
+                -95.35570526123047,
+                18.185087203979492,
+                -128.72886657714844,
+                -95.02981567382813,
+                22.424427032470703,
+                -129.3057861328125,
+                -95.45609283447266,
+                22.600000381469727,
+                -133.8456573486328,
+                -91.55256652832031,
+                22.600000381469727,
+                -139.99339294433594,
+                -89.28728485107422,
+                22.600000381469727,
+                -137.8664093017578,
+                -87.66046905517578,
+                22.600000381469727,
+                -138.6531982421875,
+                -85.53911590576172,
+                22.600000381469727,
+                -140.774169921875,
+                -79.39794921875,
+                24.56906509399414,
+                -146.91513061523438,
+                -70.32689666748047,
+                22.600000381469727,
+                -155.9700927734375
+            ],
+            "stepStarts": [
+                0,
+                28,
+                42,
+                95,
+                167,
+                187,
+                203,
+                219,
+                237,
+                251,
+                284,
+                355,
+                409,
+                580,
+                682,
+                689,
+                812,
+                837,
+                927,
+                932,
+                988
+            ],
+            "worldParts": [],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "slide under the beam",
+                    "crossing": "Stretch 3: slide into a jump",
+                    "frame": 28,
+                    "seconds": 0.5599997639656067,
+                    "along": 6.599915504455566
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "Stretch 3: slide into a jump",
+                    "frame": 55,
+                    "seconds": 1.0999995470046997,
+                    "along": 12.32390022277832
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump toward the wall",
+                    "crossing": "Stretch 3: wall run",
+                    "frame": 186,
+                    "seconds": 3.719998598098755,
+                    "along": 38.414459228515625
+                },
+                {
+                    "button": "Jump",
+                    "step": "run along it, then jump",
+                    "crossing": "Stretch 3: wall run",
+                    "frame": 218,
+                    "seconds": 4.3599982261657715,
+                    "along": 44.397613525390625
+                },
+                {
+                    "button": "Jump",
+                    "step": "run along it, then jump to the top",
+                    "crossing": "Stretch 3: wall run",
+                    "frame": 250,
+                    "seconds": 4.999998092651367,
+                    "along": 50.35798263549805
+                },
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "Stretch 3: ledge",
+                    "frame": 334,
+                    "seconds": 6.679997444152832,
+                    "along": 63.377044677734375
+                },
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "Stretch 3: mastery entry",
+                    "frame": 371,
+                    "seconds": 7.419997215270996,
+                    "along": 69.6082992553711
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "Stretch 3: mastery chimney",
+                    "frame": 585,
+                    "seconds": 11.699995040893555,
+                    "along": 87.22405242919922
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "Stretch 3: mastery chimney",
+                    "frame": 603,
+                    "seconds": 12.059995651245117,
+                    "along": 87.38726043701172
+                },
+                {
+                    "button": "Jump",
+                    "step": "kick up the shaft",
+                    "crossing": "Stretch 3: mastery chimney",
+                    "frame": 627,
+                    "seconds": 12.539995193481445,
+                    "along": 87.6827621459961
+                },
+                {
+                    "button": "Crouch",
+                    "step": "slide under them",
+                    "crossing": "Stretch 3: mastery slide beam 1",
+                    "frame": 689,
+                    "seconds": 13.77999496459961,
+                    "along": 89.91532135009766
+                },
+                {
+                    "button": "Dash",
+                    "step": "dash",
+                    "crossing": "Stretch 3: mastery long gap",
+                    "frame": 926,
+                    "seconds": 18.51999282836914,
+                    "along": 104.40586853027344
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump out of it",
+                    "crossing": "Stretch 3: mastery long gap",
+                    "frame": 931,
+                    "seconds": 18.619993209838867,
+                    "along": 106.78083801269531
+                },
+                {
+                    "button": "Dash",
+                    "step": "air dash",
+                    "crossing": "Stretch 3: mastery long gap",
+                    "frame": 963,
+                    "seconds": 19.259992599487305,
+                    "along": 114.78068542480469
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "Stretch 3: ledge",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -25,
+                            "last": 25,
+                            "played": 0,
+                            "tried": 15,
+                            "seconds": 1.019999623298645,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 3: mastery entry",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -2,
+                            "last": 25,
+                            "played": 11,
+                            "tried": 18,
+                            "seconds": 0.5599997639656067,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 3: mastery chimney",
+                    "intended": "wall jump",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 3: mastery slide beam 1",
+                    "intended": "slide",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 3: mastery long gap",
+                    "intended": "dash, jump and air dash",
+                    "passed": false,
+                    "note": "'jump out of it' gets across only 0.18 s of presses (steps -4 to 4 from its moment): under the reaction window",
+                    "windows": [
+                        {
+                            "step": "dash",
+                            "button": "dash",
+                            "note": "",
+                            "first": -25,
+                            "last": 25,
+                            "played": 0,
+                            "tried": 15,
+                            "seconds": 1.019999623298645,
+                            "wide": true
+                        },
+                        {
+                            "step": "jump out of it",
+                            "button": "jump",
+                            "note": "",
+                            "first": -4,
+                            "last": 4,
+                            "played": 0,
+                            "tried": 30,
+                            "seconds": 0.1799999326467514,
+                            "wide": false
+                        },
+                        {
+                            "step": "air dash",
+                            "button": "dash",
+                            "note": "",
+                            "first": -9,
+                            "last": 16,
+                            "played": 3,
+                            "tried": 24,
+                            "seconds": 0.5199998021125793,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                }
+            ]
+        },
+        {
+            "id": "C4-start",
+            "eighth": "Course 4 (S)",
+            "hash": "cfb870a4cbd8c71c970bb5ac8dde4876bbe786c3",
+            "tuning": "12718787610478400638",
+            "line": "main",
+            "check": "5:0.25:0.5:0.12:2.8:0.5:0.9:0.05",
+            "failed": "",
+            "frames": 1143,
+            "seconds": 22.8599910736084,
+            "stepLength": 0.019999992102384567,
+            "end": [
+                28.489585876464844,
+                17.92426300048828,
+                -160.0004119873047
+            ],
+            "keyframes": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300,
+                350,
+                400,
+                450,
+                500,
+                550,
+                600,
+                650,
+                700,
+                750,
+                800,
+                850,
+                900,
+                950,
+                1000,
+                1050,
+                1100
+            ],
+            "keyFeet": [
+                -62.78891372680664,
+                10.0,
+                -160.0,
+                -52.41489791870117,
+                10.0,
+                -160.0,
+                -42.540523529052734,
+                10.0,
+                -160.0,
+                -32.54048538208008,
+                10.0,
+                -160.0,
+                -22.540447235107422,
+                10.474217414855957,
+                -160.0,
+                -10.3732328414917,
+                9.951048851013184,
+                -160.0,
+                -6.9274163246154785,
+                13.300000190734863,
+                -160.0,
+                -2.2553844451904297,
+                13.300000190734863,
+                -160.0,
+                2.1841447353363037,
+                10.0,
+                -158.45909118652344,
+                6.264819622039795,
+                10.0,
+                -158.00750732421875,
+                8.016826629638672,
+                10.0,
+                -158.00750732421875,
+                9.164030075073242,
+                10.0,
+                -158.00750732421875,
+                10.118600845336914,
+                10.0,
+                -156.57801818847656,
+                10.118600845336914,
+                10.0,
+                -158.56982421875,
+                10.118600845336914,
+                10.0,
+                -159.87730407714844,
+                9.224343299865723,
+                10.0,
+                -160.73406982421875,
+                11.0243558883667,
+                10.0,
+                -160.73406982421875,
+                12.750819206237793,
+                11.92550277709961,
+                -160.89083862304688,
+                12.805916786193848,
+                14.979999542236328,
+                -160.9739227294922,
+                17.232126235961914,
+                14.979999542236328,
+                -160.04916381835938,
+                17.659387588500977,
+                16.279951095581055,
+                -160.03343200683594,
+                17.659387588500977,
+                18.7799129486084,
+                -160.01881408691406,
+                19.88963508605957,
+                20.979997634887695,
+                -160.014892578125
+            ],
+            "stepStarts": [
+                0,
+                28,
+                42,
+                95,
+                199,
+                254,
+                307,
+                375,
+                405,
+                442,
+                462,
+                469,
+                542,
+                552,
+                566,
+                579,
+                599,
+                604,
+                697,
+                707,
+                718,
+                725,
+                745,
+                749,
+                812,
+                822,
+                857,
+                911,
+                950,
+                1091
+            ],
+            "worldParts": [
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 1#0/L13-crate#0/Pushable Crate | pull=1 | speed=1 | reset=L13-crate#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Stretch 4#0/Pushable Crate | pull=1 | speed=1 | reset=C4-start,C4-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 6#0/Stretch 2#0/Pushable Crate | pull=1 | speed=1 | reset=C2-start,C2-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 0#0/L15-rope#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Lessons Shortcut#0/Shortcut Gate | id=lessons | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 5#0/Stretch 3#0/Pushable Crate | pull=1 | speed=1 | reset=C3-start,C3-mid#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 4#0/Shortcut Gate | id=course | travel=0,-6.5,0 | time=1.5#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#0",
+                "TutorialRing/Tutorial Ring#0/Tutorial Ring#0/Face 7#0/Stretch 1#0/Rope | length=6 | thickness=0.07#1"
+            ],
+            "presses": [
+                {
+                    "button": "Crouch",
+                    "step": "slide under the beam",
+                    "crossing": "Stretch 4: slide into a jump",
+                    "frame": 28,
+                    "seconds": 0.5599997639656067,
+                    "along": 6.600022315979004
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "Stretch 4: slide into a jump",
+                    "frame": 55,
+                    "seconds": 1.0999995470046997,
+                    "along": 12.324018478393555
+                },
+                {
+                    "button": "Jump",
+                    "step": "jump",
+                    "crossing": "Stretch 4: dash",
+                    "frame": 198,
+                    "seconds": 3.959998369216919,
+                    "along": 40.84846878051758
+                },
+                {
+                    "button": "Dash",
+                    "step": "air dash",
+                    "crossing": "Stretch 4: dash",
+                    "frame": 226,
+                    "seconds": 4.519998073577881,
+                    "along": 46.448490142822266
+                },
+                {
+                    "button": "Jump",
+                    "step": "ledge",
+                    "crossing": "Stretch 4: dash ledge",
+                    "frame": 269,
+                    "seconds": 5.379997730255127,
+                    "along": 56.61830520629883
+                },
+                {
+                    "button": "Interact",
+                    "step": "take hold",
+                    "crossing": "Stretch 4: crate",
+                    "frame": 462,
+                    "seconds": 9.239995956420898,
+                    "along": 70.05374145507813
+                },
+                {
+                    "button": "Interact",
+                    "step": "take hold",
+                    "crossing": "Stretch 4: crate",
+                    "frame": 599,
+                    "seconds": 11.979995727539063,
+                    "along": 73.90752410888672
+                },
+                {
+                    "button": "Interact",
+                    "step": "take hold",
+                    "crossing": "Stretch 4: crate",
+                    "frame": 745,
+                    "seconds": 14.899993896484375,
+                    "along": 72.6412582397461
+                },
+                {
+                    "button": "Jump",
+                    "step": "onto the crate",
+                    "crossing": "Stretch 4: crate",
+                    "frame": 827,
+                    "seconds": 16.539993286132813,
+                    "along": 75.1146469116211
+                },
+                {
+                    "button": "Jump",
+                    "step": "to the ledge",
+                    "crossing": "Stretch 4: crate",
+                    "frame": 873,
+                    "seconds": 17.459993362426758,
+                    "along": 76.61874389648438
+                }
+            ],
+            "crossings": [
+                {
+                    "name": "Stretch 4: slide into a jump",
+                    "intended": "sprint jump",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump",
+                            "button": "jump",
+                            "note": "",
+                            "first": -18,
+                            "last": 7,
+                            "played": -5,
+                            "tried": 20,
+                            "seconds": 0.5199998021125793,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "jump",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        }
+                    ]
+                },
+                {
+                    "name": "Stretch 4: dash",
+                    "intended": "sprint jump and air dash",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "jump",
+                            "button": "jump",
+                            "note": "",
+                            "first": -14,
+                            "last": 6,
+                            "played": -4,
+                            "tried": 24,
+                            "seconds": 0.4199998378753662,
+                            "wide": true
+                        },
+                        {
+                            "step": "air dash",
+                            "button": "dash",
+                            "note": "",
+                            "first": -1,
+                            "last": 25,
+                            "played": 12,
+                            "tried": 20,
+                            "seconds": 0.539999783039093,
+                            "wide": true
+                        }
+                    ],
+                    "variants": [
+                        {
+                            "move": "sprint jump",
+                            "crossed": false,
+                            "at": 0,
+                            "tries": 52
+                        }
+                    ]
+                },
+                {
+                    "name": "Stretch 4: dash ledge",
+                    "intended": "jump to the ledge",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -6,
+                            "last": 25,
+                            "played": 9,
+                            "tried": 16,
+                            "seconds": 0.6399997472763062,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 4: crate",
+                    "intended": "crate",
+                    "passed": true,
+                    "note": "",
+                    "windows": [
+                        {
+                            "step": "to the ledge",
+                            "button": "jump",
+                            "note": "",
+                            "first": -8,
+                            "last": 25,
+                            "played": 8,
+                            "tried": 16,
+                            "seconds": 0.6799997091293335,
+                            "wide": true
+                        }
+                    ],
+                    "variants": []
+                },
+                {
+                    "name": "Stretch 4: panel",
+                    "intended": "climb",
+                    "passed": true,
+                    "note": "",
+                    "windows": [],
+                    "variants": []
+                }
+            ]
+        }
+    ]
+}

@@ -8,8 +8,11 @@ namespace MeridianMotion.Characters
     /// <summary>
     /// Records the local player's run in the scene, and plays a recorded run back (a Replay). Put it in a scene (the Replay
     /// Recorder prefab); it records the player's character (its own Character, else the spawner's player) from its first
-    /// step: each step's input frame, and a keyframe of its state and the level's every Keyframe Seconds (the first at
-    /// the start). Nothing's written to a file until Save, which also starts a new recording. Play puts the character and
+    /// step: each step's input frame, and a keyframe of its state and the level's (the first at the start). Every Keyframe
+    /// Seconds one's kept if the run could have gone its own way since the last: its input changed from the last
+    /// keyframe's (the stick, the look, a button), or it got onto or off moving ground; and one at once at a respawn or a
+    /// teleport, and at least every Max Keyframe Seconds. None while it stands still or runs straight on: a replay of that
+    /// stays on its path by itself. Saved replays are compressed (Replay.Save). Nothing's written to a file until Save, which also starts a new recording. Play puts the character and
     /// the level back as the replay began and drives the character with its frames (the player's input stops reaching
     /// it; the camera's is still the player's), snapping to each keyframe as it comes, then raises PlaybackFinished; the
     /// character stands idle until StopPlayback gives it back to the player (and records from there) or PlayAgain.
@@ -21,8 +24,18 @@ namespace MeridianMotion.Characters
         [SerializeField] private MMotionCharacter character;
         [Tooltip("Whether it records from the character's first step (else from StartRecording)")]
         [SerializeField] private bool recordOnStart = true;
-        [Tooltip("How often (seconds) a keyframe of the character's and the level's state is kept, which a replay snaps to (so it stays on its path on another build)")]
+        [Tooltip("How often (seconds) a keyframe of the character's and the level's state is kept, which a replay snaps to (so it stays on its path on another build): with Keyframe On Change, how often one's kept if anything changed")]
         [Min(0.1f)] [SerializeField] private float keyframeSeconds = 2f;
+        [Tooltip("Whether a keyframe every Keyframe Seconds is kept only if the run could have gone its own way since the last (its input changed from the last keyframe's, or it got onto or off moving ground), and one at once at a respawn or teleport. Off: one every Keyframe Seconds")]
+        [SerializeField] private bool keyframeOnChange = true;
+        [Tooltip("With Keyframe On Change, the longest (seconds) a run goes without a keyframe while nothing changes")]
+        [Min(0.1f)] [SerializeField] private float maxKeyframeSeconds = 10f;
+        [Tooltip("With Keyframe On Change, how far the move input (0 to 1) must be from the last keyframe's to count as a change")]
+        [Range(0f, 1f)] [SerializeField] private float moveTolerance = 0.15f;
+        [Tooltip("With Keyframe On Change, how far (degrees) the look's yaw or pitch must be from the last keyframe's to count as a change")]
+        [Range(0f, 90f)] [SerializeField] private float lookTolerance = 10f;
+        [Tooltip("With Keyframe On Change, how far (metres) the feet may land from where the last step's velocity takes them before it's a teleport")]
+        [Min(0.01f)] [SerializeField] private float teleportDistance = 0.5f;
         [Tooltip("The longest a recording runs (minutes): at it, the recording stops, keeping its start")]
         [Min(1f)] [SerializeField] private float maxMinutes = 60f;
 
@@ -33,6 +46,14 @@ namespace MeridianMotion.Characters
         private int playedFrames;
         private bool finishedPending, finished;
         private ScriptedInputSource source;
+        // What the last keyframe was taken with (its frame's input), and the character as its last step left it: what a
+        // change is measured from.
+        private CharacterInputFrame keyframeInput;
+        private bool keyframeOnMovingGround;
+        private int lastKeyframeAt;
+        private int lastRespawns;
+        private bool lastOnMovingGround;
+        private Vector3 lastFeet, lastVelocity;
 
         /// <summary>Whether a replay's been saved this run of the game (any scene): reset as the game starts.</summary>
         public static bool SavedThisSession { get; private set; }
@@ -64,8 +85,12 @@ namespace MeridianMotion.Characters
         public int PlayedFrames => playedFrames;
         /// <summary>What drives the character while a replay plays (its frames), or null before the first Play.</summary>
         public ICharacterInputSource PlaybackSource => source;
-        /// <summary>The keyframe interval, in seconds.</summary>
+        /// <summary>How often a keyframe's kept (with KeyframeOnChange, if anything changed), in seconds.</summary>
         public float KeyframeSeconds { get => keyframeSeconds; set => keyframeSeconds = Mathf.Max(0.1f, value); }
+        /// <summary>Whether a keyframe every KeyframeSeconds is kept only if the run could have gone its own way since the last.</summary>
+        public bool KeyframeOnChange { get => keyframeOnChange; set => keyframeOnChange = value; }
+        /// <summary>With KeyframeOnChange, the longest a run goes without a keyframe while nothing changes, in seconds.</summary>
+        public float MaxKeyframeSeconds { get => maxKeyframeSeconds; set => maxKeyframeSeconds = Mathf.Max(0.1f, value); }
 
         /// <summary>Forgets that anything's been saved this run (SavedThisSession, LastSavedPath), as when the game starts: for tests.</summary>
         public static void ForgetSessionSaves() => ResetSession();
@@ -279,6 +304,7 @@ namespace MeridianMotion.Characters
                     Frames = new InputRecording(capacity, Time.fixedDeltaTime, character.Motor.TuningFingerprint()),
                 };
                 recording.Keyframes.Add(Capture(0));
+                Kept(0, frame);
             }
             InputRecording frames = recording.Frames;
             if (frames.Count >= frames.Capacity)
@@ -287,9 +313,70 @@ namespace MeridianMotion.Characters
                 warnedFull = true;
                 return;
             }
-            int every = Mathf.Max(1, Mathf.RoundToInt(keyframeSeconds / Time.fixedDeltaTime));
-            if (frames.Count > 0 && frames.Count % every == 0) { recording.Keyframes.Add(Capture(frames.Count)); }
+            int at = frames.Count;
+            if (at > 0 && KeyframeDue(at, frame))
+            {
+                recording.Keyframes.Add(Capture(at));
+                Kept(at, frame);
+            }
+            else { Moved(); }
             frames.Add(frame);
+        }
+
+        /// <summary>
+        /// Whether a keyframe's due before the step frame at is given (frame its input): every KeyframeSeconds; with
+        /// KeyframeOnChange, every KeyframeSeconds only if the input's changed from the last keyframe's or the character
+        /// got onto or off moving ground since, at once where it jumped (a respawn, a teleport) in the last step, and at
+        /// least every MaxKeyframeSeconds. (Measured on playtests' replays: as often as a change keeps one, players change
+        /// something nearly every moment, and the files got bigger; every KeyframeSeconds, skipping the unchanged ones,
+        /// they got smaller.)
+        /// </summary>
+        private bool KeyframeDue(int at, in CharacterInputFrame frame)
+        {
+            int since = at - lastKeyframeAt;
+            int every = Mathf.Max(1, Mathf.RoundToInt(keyframeSeconds / Time.fixedDeltaTime));
+            if (!keyframeOnChange) { return since >= every; }
+            MMotionMotor motor = character.Motor;
+            bool respawned = motor.levelPresence.respawns != lastRespawns;
+            bool teleported = Vector3.Distance(motor.Feet, lastFeet + lastVelocity * Time.fixedDeltaTime) > teleportDistance;
+            if (respawned || teleported) { return true; }
+            if (since >= Mathf.Max(1, Mathf.RoundToInt(maxKeyframeSeconds / Time.fixedDeltaTime))) { return true; }
+            if (since % every != 0) { return false; }
+            return OnMovingGround(lastOnMovingGround) != keyframeOnMovingGround
+                || frame.held != keyframeInput.held
+                || Vector2.Distance(frame.move, keyframeInput.move) > moveTolerance
+                || Mathf.Abs(Mathf.DeltaAngle(frame.lookYaw, keyframeInput.lookYaw)) > lookTolerance
+                || Mathf.Abs(Mathf.DeltaAngle(frame.lookPitch, keyframeInput.lookPitch)) > lookTolerance;
+        }
+
+        /// <summary>A keyframe's been kept before the step frame at, with frame's input: changes are measured from here.</summary>
+        private void Kept(int at, in CharacterInputFrame frame)
+        {
+            lastKeyframeAt = at;
+            keyframeInput = frame;
+            Moved();
+            keyframeOnMovingGround = lastOnMovingGround;
+        }
+
+        /// <summary>
+        /// Whether the character stands on moving ground (its GroundVelocity), judged only on the ground: in the air it's
+        /// none, which would make every hop off a platform a change, so there it's as it was (was).
+        /// </summary>
+        private bool OnMovingGround(bool was)
+        {
+            MMotionMotor motor = character.Motor;
+            bool grounded = motor.lastStep != null && motor.lastStep.state.HasAny(CharacterState.Grounded);
+            return grounded ? motor.GroundVelocity.sqrMagnitude > 1e-4f : was;
+        }
+
+        /// <summary>Notes where the character is after its last step (and how it's moving), to tell a jump in its path by.</summary>
+        private void Moved()
+        {
+            MMotionMotor motor = character.Motor;
+            lastRespawns = motor.levelPresence.respawns;
+            lastOnMovingGround = OnMovingGround(lastOnMovingGround);
+            lastFeet = motor.Feet;
+            lastVelocity = motor.lastStep != null ? motor.lastStep.finalVelocity : Vector3.zero;
         }
 
         private Replay.Keyframe Capture(int frame) => new()
@@ -297,12 +384,12 @@ namespace MeridianMotion.Characters
             Frame = frame,
             LevelTick = LevelClock.Tick,
             Character = StateSerializer.WriteCharacter(character.Motor),
-            World = StateSerializer.WriteWorld(),
+            World = StateSerializer.WriteWorld(character: character.Motor),
         };
 
         private void Restore(Replay.Keyframe keyframe)
         {
-            if (keyframe.World != null && keyframe.World.Length > 0) { StateSerializer.ReadWorld(keyframe.World); }
+            if (keyframe.World != null && keyframe.World.Length > 0) { StateSerializer.ReadWorld(keyframe.World, character.Motor); }
             StateSerializer.ReadCharacter(character.Motor, keyframe.Character);
         }
 

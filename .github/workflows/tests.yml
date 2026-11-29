@@ -57,9 +57,10 @@ jobs:
       - name: Check every Python script compiles
         run: find Tools -name '*.py' -print0 | xargs -0 python3 -m py_compile
 
-  # Whether anything the Unity tests read changed: the project (Assets, Packages, ProjectSettings), the two files under
-  # Tools they read (the movement envelope and the level spec schema), or this workflow. A change only to the Python
-  # tools, the CI script or the docs has nothing for the Unity job to test, which takes up to an hour.
+  # Whether anything the Unity tests read changed: the project (Assets, Packages, ProjectSettings), what they read under
+  # Tools (the movement envelope, the level spec schema, and the Tutorial Ring's route plan and saved route), or this
+  # workflow. A change only to the Python tools, the CI script or the docs has nothing for the Unity job to test, which
+  # takes up to an hour.
   changes:
     name: Find what changed
     runs-on: ubuntu-latest
@@ -78,6 +79,7 @@ jobs:
               - 'ProjectSettings/**'
               - 'Tools/LevelSpec/envelope.json'
               - 'Tools/LevelSpec/level-spec.schema.json'
+              - 'Tools/LevelSpec/routes/**'
               - '.github/workflows/tests.yml'
 
   unity-tests:

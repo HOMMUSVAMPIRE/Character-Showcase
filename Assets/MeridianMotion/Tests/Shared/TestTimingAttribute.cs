@@ -25,7 +25,8 @@ namespace MeridianMotion.Tests
     [AttributeUsage(AttributeTargets.Class, Inherited = true)]
     public sealed class TestTimingAttribute : NUnitAttribute, IOuterUnityTestAction
     {
-        // The most frames a marker's time is kept for in one test: far more than any test runs for.
+        // The most frames a marker's time is kept for in one test: more than nearly any test runs for (a longer one's
+        // marked time is its last this many frames').
         private const int MaxFrames = 50000;
 
         private static string[] markers;
@@ -81,7 +82,10 @@ namespace MeridianMotion.Tests
             {
                 if (!recorder.Valid) { continue; }
                 long nanoseconds = 0;
-                for (int i = 0; i < recorder.Count; i++) { nanoseconds += recorder.GetSample(i).Value; }
+                // A test longer than MaxFrames frames (the Tutorial Ring's played route) keeps only its last MaxFrames:
+                // Count goes on past what the recorder holds.
+                int kept = Math.Min(recorder.Count, recorder.Capacity);
+                for (int i = 0; i < kept; i++) { nanoseconds += recorder.GetSample(i).Value; }
                 recorder.Dispose();
                 if (nanoseconds > 0) { totals.Add((name, nanoseconds * 1e-9)); }
             }

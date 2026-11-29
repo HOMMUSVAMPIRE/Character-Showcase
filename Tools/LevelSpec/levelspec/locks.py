@@ -3,20 +3,19 @@ meant for, against what the character can do (envelope.json). The Tutorial Ring'
 runs it on every lesson and course crossing it lays out, and writes no spec if one fails.
 
 A crossing names its intended moves. It passes when:
-- each intended move reaches it, with room to spare: a measured move's reach is at least the need over INTENDED_SHARE
-  (the need at most 95% of the reach); a move the envelope doesn't measure (a wall jump, a rope, a ladder...) reaches
-  only where the crossing has its fixture (FIXTURE_MOVES);
-- and every other move the player has by then (taught) falls short, with room to spare (its reach at most OTHER_SHARE,
-  90%, of the need), or is ruled out by the crossing's geometry:
+- each intended move reaches it: a measured move's reach is at least the need; a move the envelope doesn't measure (a
+  wall jump, a rope, a ladder...) reaches only where the crossing has its fixture (FIXTURE_MOVES);
+- and every other move the player has by then (taught) falls short (its reach under the need), or is ruled out by the
+  crossing's geometry:
   - a ceiling lower than the character's standing height rules out every jump (and the wall run, which starts with one);
     a ceiling over standing height only shortens a jump, so it isn't counted (the check stays on the safe side);
   - no marked wall beside it (wall_beside, or "walls" among its fixtures) rules out the wall run and the wall jump: the
     character only runs along or slides down a wall marked for it (a TraversableWall), so a plain wall is no help;
   - a marked band that starts high over the floor (wall_band, its bottom's height: plain wall below it) rules out the
     wall run from the floor when no jump takes the body's top over its bottom (the top at a jump's peak, maxJumpHeight
-    over the floor and standHeight more, at most OTHER_SHARE of the band's height). A move onto it off a bounce pad
-    there (one named with "bounce" and "wall run": the level gives its reach, in reaches) needs the pad's launch to take
-    the feet over the band's bottom (lift, the feet's rise: the band at most INTENDED_SHARE of it), and a crossing with a
+    over the floor and standHeight more, under the band's height). A move onto it off a bounce pad there (one named
+    with "bounce" and "wall run": the level gives its reach, in reaches) needs the pad's launch to take the feet over
+    the band's bottom (lift, the feet's rise), and a crossing with a
     lift fails if a jump from the floor gets the body onto the band (its wall run wouldn't need the lift);
   - a move named with "bounce" needs a bounce pad;
   - something in the dash's straight line (dash_blocked) rules out the dash;
@@ -50,7 +49,7 @@ so it still crosses at the height it left, with no help at the far side.
 Where the envelope has a jump's reaction window (its "windows": Jump pressed at the start, middle and end of a player's
 reaction window (MovementCapabilities.Window.ReactionTime) off a lip, the end the last step coyote time allows, each with the widest gap it crosses to a far deck at a
 few heights over the lip, measured by running the movement; see MovementCapabilities.Window), a gap crossing is held to
-it instead of the shares (S15: the margin is the player's reaction time, not a share of the distance). An intended
+it (S15: the margin is the player's reaction time, not distance). An intended
 windowed jump must cross the gap at all three moments (window_reach: the least of the three, to a far deck at the
 crossing's landing height); a windowed jump that isn't meant to cross must fall short at its best (best_reach: the most
 of the three, or its full search's widest gap catching the lip, whichever is further). Only the three moments are
@@ -62,23 +61,18 @@ Kinds of crossing, and the moves measured for each (the envelope's figures, or i
   wall beside it gets across, wallRunGap);
 - "climb": up (step up, jump up, jump to the ledge);
 - "passage": a low way through, its ceiling given (roll, slide; crouch gets through any length that fits it; standing,
-  "walk", through one at least WALK_SHARE of the standing height).
+  "walk", through one at least the standing height).
 """
 
 import math
 from dataclasses import dataclass, field
 
-#: An intended move must reach the need with it at most this share of its reach (no frame-perfect crossings).
-INTENDED_SHARE = 0.95
-#: Every other move must reach at most this share of the need (so it clearly falls short).
-OTHER_SHARE = 0.90
-#: How finely a crossing's need is kept (the specs' coordinates, to 0.1 mm): a need sized at exactly INTENDED_SHARE of a
-#: reach (the course's hardest stretch) is rounded, so it's compared within half of this.
+# No shares of a reach (S15, the user's call): this is the quick check, and the played route (the route player in Unity,
+# TutorialRingRouteTests) holds each crossing in play, its intended way for a whole reaction window and the rest at
+# every timing. So a move here reaches a crossing or it doesn't: the room to spare is the level's, sized by its script.
+#: How finely a crossing's need is kept (the specs' coordinates, to 0.1 mm): a need sized at exactly a reach is rounded,
+#: so it's compared within half of this.
 NEED_ROUNDING = 0.00005
-#: A low passage fits a crouch if its ceiling is at least the crouch height over this; standing, if it's at least this
-#: share of the standing height.
-CROUCH_FIT_SHARE = 0.95
-WALK_SHARE = 0.95
 
 #: The moves a crossing's geometry can't rule out by measuring them: each counts as reaching only where the crossing has
 #: the fixture or geometry it needs.
@@ -263,7 +257,7 @@ def best_reach(move, env, landing=0.0, catches_lip=True):
 
 def _windowed(move, c, env):
     """Whether the crossing holds this move to its reaction window (a gap, a jump the envelope has a window for, no
-    figure of the level's own), rather than to the shares."""
+    figure of the level's own), rather than to its distance."""
     return c.kind == "gap" and move not in c.reaches and _windows(move, env) is not None and c.catches_lip
 
 
@@ -295,23 +289,22 @@ def _ruled_out(move, c, env, taught=()):
     if c.timed and move == "crouch":
         return "too slow for its timing"
     if c.kind == "passage" and move in ("crouch", "slide", "roll") and c.ceiling is not None:
-        if c.ceiling < _number(env.get("crouchHeight"), "the crouch height") / CROUCH_FIT_SHARE:
+        if c.ceiling < _number(env.get("crouchHeight"), "the crouch height"):
             return "too low to fit crouched"
     return None
 
 
 def band_within_a_jump(c, env):
     """Whether a jump from the crossing's floor takes the body's top onto its raised marked band (wall_band): the top at
-    the jump's peak (maxJumpHeight over the floor, and standHeight more) over OTHER_SHARE of the band's height. A wall
-    run starts with the body beside the band, so one under it can't."""
+    the jump's peak (maxJumpHeight over the floor, and standHeight more) at the band's height or over it. A wall run
+    starts with the body beside the band, so one under it can't."""
     top = _number(env.get("maxJumpHeight"), "the jump height") + _number(env.get("standHeight"), "the standing height")
-    return top > OTHER_SHARE * c.wall_band
+    return top + NEED_ROUNDING >= c.wall_band
 
 
 def lift_short(c):
-    """Whether the crossing's lift (a bounce pad's launch height: the feet's rise) leaves the feet under its raised
-    band, or too near its bottom (the band over INTENDED_SHARE of the lift)."""
-    return c.lift is None or c.wall_band > INTENDED_SHARE * c.lift + NEED_ROUNDING
+    """Whether the crossing's lift (a bounce pad's launch height: the feet's rise) leaves the feet under its raised band."""
+    return c.lift is None or c.wall_band > c.lift + NEED_ROUNDING
 
 
 def _reach_for(move, c, env):
@@ -324,7 +317,7 @@ def _reach_for(move, c, env):
         return math.inf
     if c.kind == "passage" and move == "walk":
         stand = _number(env.get("standHeight"), "the standing height")
-        return math.inf if c.ceiling is None or c.ceiling >= stand * WALK_SHARE else 0.0
+        return math.inf if c.ceiling is None or c.ceiling >= stand else 0.0
     if move in FIXTURE_MOVES:
         return math.inf if FIXTURE_MOVES[move] in c.fixtures else 0.0
     return 0.0
@@ -341,8 +334,7 @@ def check_crossing(c, taught, env):
             failures.append(f"{c.name}: a jump from the floor gets the body onto the marked band ({c.wall_band:.2f} m up): "
                             f"the wall run doesn't need the lift")
         if lift_short(c):
-            failures.append(f"{c.name}: the lift ({c.lift:.2f} m) doesn't take the feet over the marked band ({c.wall_band:.2f} m up) "
-                            f"with room (the band at most {INTENDED_SHARE:.0%} of it)")
+            failures.append(f"{c.name}: the lift ({c.lift:.2f} m) doesn't take the feet over the marked band ({c.wall_band:.2f} m up)")
     for move in sorted(c.intended):
         why = _ruled_out(move, c, env, taught)
         if why:
@@ -357,9 +349,8 @@ def check_crossing(c, taught, env):
         r = _reach_for(move, c, env)
         if r <= 0:
             failures.append(f"{c.name}: its intended move, {move}, can't cross a {c.kind}")
-        elif c.need > INTENDED_SHARE * r + NEED_ROUNDING:
-            failures.append(f"{c.name}: {move} reaches {r:.2f} m, too close to the {c.need:.2f} m needed "
-                            f"(at most {INTENDED_SHARE:.0%} of its reach: {INTENDED_SHARE * r:.2f} m)")
+        elif c.need > r + NEED_ROUNDING:
+            failures.append(f"{c.name}: {move} reaches {r:.2f} m, short of the {c.need:.2f} m needed")
     for move in sorted(set(taught) - set(c.intended) - set(c.also_allowed)):
         r = _other_reach(move, c, env, taught)
         across = _gets_across(move, r, c, env)
@@ -369,17 +360,13 @@ def check_crossing(c, taught, env):
             continue
         if across:
             got = "gets through" if math.isinf(r) else f"reaches {r:.2f} m"
-            failures.append(f"{c.name}: {move} {got}, against {c.need:.2f} m needed: it should fall short "
-                            f"(at most {OTHER_SHARE:.0%} of the need) or be ruled out")
+            failures.append(f"{c.name}: {move} {got}, against {c.need:.2f} m needed: it should fall short or be ruled out")
     return failures
 
 
 def _gets_across(move, r, c, env):
-    """Whether a move that isn't meant to cross gets over the crossing, reaching r: a windowed jump at its best, no share
-    (its reach at least the need); any other at more than OTHER_SHARE of the need."""
-    if _windowed(move, c, env):
-        return r + NEED_ROUNDING >= c.need
-    return r > OTHER_SHARE * c.need
+    """Whether a move that isn't meant to cross gets over the crossing: its reach (r) at least the need."""
+    return r + NEED_ROUNDING >= c.need
 
 
 def _other_reach(move, c, env, taught):

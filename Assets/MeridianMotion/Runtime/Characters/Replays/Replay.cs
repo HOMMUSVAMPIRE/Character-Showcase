@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Text;
 using UnityEngine;
 
@@ -83,15 +84,27 @@ namespace MeridianMotion.Characters
         {
             string folder = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(folder)) { Directory.CreateDirectory(folder); }
-            using FileStream stream = File.Create(path);
+            // Compressed: a keyframe is mostly the same bytes as the one before (playtests' replays: about a tenth the size).
+            using FileStream file = File.Create(path);
+            using var stream = new GZipStream(file, System.IO.Compression.CompressionLevel.Optimal);
             Write(stream);
         }
 
-        /// <summary>Reads a replay file. Throws InvalidDataException if it isn't one, or is of a newer format.</summary>
+        /// <summary>
+        /// Reads a replay file, compressed (as Save writes it) or not (as replays were saved before). Throws
+        /// InvalidDataException if it isn't one, or is of a newer format.
+        /// </summary>
         public static Replay Load(string path)
         {
-            using FileStream stream = File.OpenRead(path);
-            return Read(stream);
+            byte[] bytes = File.ReadAllBytes(path);
+            bool compressed = bytes.Length >= 2 && bytes[0] == 0x1f && bytes[1] == 0x8b;
+            using var file = new MemoryStream(bytes);
+            if (!compressed) { return Read(file); }
+            using var unzipped = new GZipStream(file, CompressionMode.Decompress);
+            using var buffer = new MemoryStream();
+            unzipped.CopyTo(buffer);
+            buffer.Position = 0;
+            return Read(buffer);
         }
 
         /// <summary>Writes the header, the keyframes and the frames.</summary>

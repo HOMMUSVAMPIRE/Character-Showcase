@@ -31,10 +31,13 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
         // The player's input, and whether it auto-switched schemes before the test.
         private PlayerInput player;
         private bool playerAutoSwitched;
+        // The volume before the scene was loaded (SilentScene): it plays silent.
+        private float volumeWas = 1f;
 
         [UnitySetUp]
         public IEnumerator LoadTheSceneWithAGamepad()
         {
+            volumeWas = SilentScene.Mute();
             gamepad = new VirtualGamepad();
 #if UNITY_EDITOR
             AsyncOperation loading = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
@@ -67,6 +70,7 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             }
             Time.timeScale = 1f;
             gamepad?.Dispose();
+            SilentScene.Restore(volumeWas);
             gamepad = null;
         }
 

@@ -93,9 +93,14 @@ namespace MeridianMotion.Characters
         /// <summary>
         /// Writes the level's moving parts' own state: each rope (how it swings, who holds it), each pushable object
         /// (where it is, how fast it's falling, who holds it) and each shortcut gate (when it opened), by StableId. Platforms need none: they go by the level's
-        /// clock (LevelClock), which the reader sets itself.
+        /// clock (LevelClock), which the reader sets itself. With include, only the parts it takes (a part of the level a
+        /// character keeps to: the reader puts back what was written, and leaves the rest as they are). With character, a
+        /// part that character holds (a rope it swings on, a crate it pushes) names it as the character, not by its
+        /// StableId: a character's place among the scene's roots (which its StableId counts) changes with what else was
+        /// spawned, and in what order, so a keyframe from partway through a run could name one another session hasn't
+        /// got. Read it with the same character (ReadWorld's).
         /// </summary>
-        public static byte[] WriteWorld()
+        public static byte[] WriteWorld(Predicate<MonoBehaviour> include = null, MMotionMotor character = null)
         {
             using var stream = new MemoryStream();
             using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
@@ -103,8 +108,9 @@ namespace MeridianMotion.Characters
                 writer.Write(WorldMagic);
                 writer.Write(FormatVersion);
                 List<MonoBehaviour> parts = WorldStateSnapshot.MovingParts();
+                if (include != null) { parts.RemoveAll(part => !include(part)); }
                 writer.Write(parts.Count);
-                var graph = new GraphWriter(writer, null);
+                var graph = new GraphWriter(writer, character != null ? character.transform : null);
                 foreach (MonoBehaviour part in parts)
                 {
                     writer.Write(StableId.Of(part.transform));
@@ -118,14 +124,18 @@ namespace MeridianMotion.Characters
             return stream.ToArray();
         }
 
-        /// <summary>Reads what WriteWorld wrote into the level's ropes, pushables and shortcut gates (found by StableId).</summary>
-        public static void ReadWorld(byte[] state)
+        /// <summary>
+        /// Reads what WriteWorld wrote into the level's ropes, pushables and shortcut gates (found by StableId). With
+        /// character, a part written as held by WriteWorld's character is held by this one (without, it keeps whoever
+        /// holds it now).
+        /// </summary>
+        public static void ReadWorld(byte[] state, MMotionMotor character = null)
         {
             using var stream = new MemoryStream(state);
             using var reader = new BinaryReader(stream, Encoding.UTF8);
             Expect(reader, WorldMagic, "a level's state");
             int count = reader.ReadInt32();
-            var graph = new GraphReader(reader, null);
+            var graph = new GraphReader(reader, character != null ? character.transform : null);
             for (int i = 0; i < count; i++)
             {
                 ulong id = reader.ReadUInt64();

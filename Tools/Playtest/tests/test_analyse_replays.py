@@ -7,6 +7,7 @@ Run from the repository root:  python3 -m unittest discover -s Tools/Playtest/te
 """
 
 import io
+import gzip
 import json
 import math
 import struct
@@ -111,6 +112,16 @@ class TestReading(unittest.TestCase):
         self.assertEqual([f.held for f in replay.frames], [0, 5])
         self.assertEqual(replay.frames[1].move, (0.5, 0.5))
         self.assertTrue(replay.recorded.endswith("Z"))
+
+    def test_a_compressed_replay_reads_as_the_same(self):
+        # Replay.Save compresses (gzip); replays saved before weren't.
+        with tempfile.TemporaryDirectory() as folder:
+            plain, packed = Path(folder) / "Plain.mmreplay", Path(folder) / "Packed.mmreplay"
+            write_replay(plain, [(0, (1.0, 2.0, 3.0)), (100, (4.0, 5.0, 6.0))], [((0.0, 1.0), 0), ((0.5, 0.5), 1 | 4)])
+            packed.write_bytes(gzip.compress(plain.read_bytes()))
+            a, b = tool.read_replay(plain), tool.read_replay(packed)
+        self.assertEqual([(k.frame, k.position) for k in a.keyframes], [(k.frame, k.position) for k in b.keyframes])
+        self.assertEqual([f.move for f in a.frames], [f.move for f in b.frames])
 
     def test_what_isnt_a_replay_is_said_so(self):
         with tempfile.TemporaryDirectory() as folder:
