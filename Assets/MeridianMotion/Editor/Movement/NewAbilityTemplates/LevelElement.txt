@@ -1,4 +1,9 @@
 using System.Collections.Generic;
+{{^package}}
+{{#elementState}}
+using MeridianMotion.Levels;
+{{/elementState}}
+{{/package}}
 using UnityEngine;
 
 namespace {{ElementNamespace}}
@@ -6,10 +11,21 @@ namespace {{ElementNamespace}}
     /// <summary>
     /// A place in the level where the {{Display}} ability starts (made by New Ability): a character within its
     /// ability's reach of one starts it. It knows nothing about the character (the level never does): the ability finds
-    /// it through All. Replace it with what your ability uses in the level. If it gets state of its own that the
-    /// character's movement depends on (as a rope's swing does), see docs/adding-level-content.md for the rules it keeps.
+    /// it through All. Replace it with what your ability uses in the level.
+{{#elementState}}
+    /// What changes as the game runs is in its State, saved with the level (by the SavedLevelPart beside it): a rollback or
+    /// a replay puts it back. Keep more there, plain values and plain objects, and go by the level's clock (LevelClock).
+    /// See docs/adding-an-ability.md (Level side).
+{{/elementState}}
+{{^elementState}}
+    /// If it gets state of its own that the character's movement depends on (as a rope's swing does), see
+    /// docs/adding-an-ability.md (Level side) for how it's saved.
+{{/elementState}}
     /// </summary>
-    [AddComponentMenu("{{MenuRoot}}/Levels/{{Display}} {{ElementDisplayTail}}")]
+{{#elementState}}
+    [RequireComponent(typeof(SavedLevelPart))]
+{{/elementState}}
+    [AddComponentMenu("{{MenuRoot}}/Levels/{{ElementDisplay}}")]
     public class {{Element}} : MonoBehaviour
     {
         private static readonly List<{{Element}}> active = new();
@@ -17,9 +33,41 @@ namespace {{ElementNamespace}}
         /// <summary>Every enabled {{Element}}, for characters to look for one.</summary>
         public static IReadOnlyList<{{Element}}> All => active;
 
+{{#elementState}}
+        /// <summary>The level's tick it was last used at, if it hasn't been: never.</summary>
+        public const long NeverUsed = long.MinValue / 4;
+
+        /// <summary>What changes as the game runs: saved with the level (see SavedLevelPart).</summary>
+        private sealed class State
+        {
+            public long usedTick = NeverUsed;
+        }
+
+        private readonly State state = new();
+
+        /// <summary>The level's tick it was last used at (NeverUsed if it hasn't been).</summary>
+        public long UsedTick => state.usedTick;
+
+        /// <summary>Uses it, at the level's tick.</summary>
+        public void Use() => state.usedTick = LevelClock.Tick;
+
+        private void OnEnable()
+        {
+            active.Add(this);
+            SavedLevelPart.Keep(this, state);
+        }
+
+        private void OnDisable()
+        {
+            active.Remove(this);
+            SavedLevelPart.Drop(this, state);
+        }
+{{/elementState}}
+{{^elementState}}
         private void OnEnable() => active.Add(this);
 
         private void OnDisable() => active.Remove(this);
+{{/elementState}}
 
         private void OnDrawGizmos()
         {

@@ -95,7 +95,10 @@ holds the movement the same to the bit (`AudioReadsOnlyTests`).
 Tools > Meridian Motion > Showcase > Create Audio Assets (`AudioAssets.CreateFromCommandLine` for `-executeMethod`)
 makes what's missing in `Assets/Showcase/Audio`: the buses, the surfaces and the Surface Map, an empty Sound Event for
 every sound below, the sound sets pointing at them, a Music Track per showcase scene, the Sound Library and
-`Audio.prefab` (the service and the music player). Then they're hand-edited; running it again changes nothing.
+`Audio.prefab` (the service and the music player). Then they're hand-edited; running it again changes nothing, but
+for a movement event it knows that a character's set has no row for (one added since the set was made, as Using's
+Switch Used was), or a level material the Surface Map hasn't (a moving variant made since), which it adds: so a row taken out by hand comes back, and an event is silenced by leaving its Sound
+Event without clips instead.
 
 Set Up Scene adds the audio to the showcase's scenes (`AudioSceneSetup`, through `CharacterSceneSetup.AfterSettingUp`):
 the Audio prefab, and an Audio object with the director (connected to the spawner), the Level Sounds, the UI Sounds and
@@ -111,7 +114,7 @@ settings are on the sets, which are where to retune them):
 - **The character's one-shots** (`Sounds/Character`, rows of the Mannequin and Fox Sound Sets): Jump, Air Jump, Wall
   Jump, Land, Land (Hard), Dash, Hit Wall, Hit Ceiling, Slide Start, Roll, Crouch, Stand, Ledge Grab, Ledge Climb, Ledge
   Drop, Grab, Vault, Step Up, Wall Run Start, Wall Climb Start, Rope Grab, Rope Release, Zipline Attach, Zipline Detach,
-  Bounce, Dive, Surface and Splash. Jump, Land, Land (Hard), Hit Wall, Slide Start, Roll and Step Up have one per surface
+  Bounce, Switch Used, Dive, Surface and Splash. Jump, Land, Land (Hard), Hit Wall, Slide Start, Roll and Step Up have one per surface
   ("Land (Metal)"), as do the footsteps (Footstep, Footstep (Crouched)).
 - **The character's loops**: Slide, Wall Run, Wall Slide, Climb, Rope Creak, Zipline, Swim, Wade, Underwater and Wind.
 - **Surfaces** (`Surfaces/`): Concrete (the fallback), Metal, Glass, Soil, Grass and Foliage, mapped from the
@@ -137,7 +140,7 @@ clips, so clips put on by hand stay; to take a regenerated set, clear the Sound 
 `--list` names its sounds; `AudioAssets.Clips.cs` says which Sound Event each goes on.
 
 The generator makes concrete, metal and grass: Glass takes concrete's, Soil and Foliage grass's. It makes the
-character's one-shots, the splash, the dive and surfacing, and the slide, wall run and zipline loops; the other loops
+character's one-shots (a switch used: `switch_click`), the splash, the dive and surfacing, and the slide, wall run and zipline loops; the other loops
 (wall slide, climb, rope creak, swim, wade, underwater, wind), the level's and the UI's sounds, and the music are still
 empty slots. It also makes a few the sets have no row for yet: a slide's end and a wall run's end (`SlideEnded`,
 `WallRunEnded` rows would play them) and a dash in the air.

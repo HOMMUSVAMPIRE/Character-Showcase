@@ -7,7 +7,8 @@ namespace Abilities
     /// Zz Gliding's IK (made by New Ability): it places the limbs while Zz Gliding is under way, easing in as it starts and
     /// out as it ends. As made, it holds the hands where the animation has them: replace Solve's placement with yours,
     /// in world space (HumanoidIK corrects it for a stretched model). CableGripIK (hands on a rope or cable) and
-    /// LedgeHandIK (hands on a ledge) are examples to copy from; see docs/animation.md, IK for your own model. Every
+    /// LedgeHandIK (hands on a ledge) are examples to copy from, and SwitchReachIK (one hand to a thing used: chosen by its side as
+    /// the ability starts, and the character turned square to the thing's front, not toward its middle); see docs/animation.md, IK for your own model. Every
     /// humanoid model gets it ([HumanoidIK]) the next time Prepare Humanoid Models runs.
     /// </summary>
     [HumanoidIK]

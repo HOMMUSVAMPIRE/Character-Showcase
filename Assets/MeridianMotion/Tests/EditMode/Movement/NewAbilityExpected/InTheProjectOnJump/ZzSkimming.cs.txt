@@ -52,7 +52,7 @@ namespace Abilities
             ZzSkimmingState state = motor.StateOf<ZzSkimmingState>();
             if (!state.IsActive)
             {
-                if (!CanStart(inputs, motor)) { return; }
+                if (!CanStart(step, inputs, motor)) { return; }
                 state.timeLeft = zzSkimmingDuration * motor.DurationScale;
             }
             // Your ability's movement goes here. As made: on the way it faces (its physics pose's), at its speed.
@@ -69,10 +69,11 @@ namespace Abilities
         }
 
         /// <summary>Whether Zz Skimming can start this step: turned on by a duration, and what starts it.</summary>
-        private bool CanStart(StepInputs inputs, MMotionMotor motor)
+        private bool CanStart(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
             if (zzSkimmingDuration <= 0f) { return false; }
-            return motor.StateOf<ZzSkimmingState>().press.Consume(inputs.jump, zzSkimmingInputBuffer);
+            if (!motor.StateOf<ZzSkimmingState>().press.Consume(inputs.jump, zzSkimmingInputBuffer)) { return false; }
+            return true;
         }
     }
 

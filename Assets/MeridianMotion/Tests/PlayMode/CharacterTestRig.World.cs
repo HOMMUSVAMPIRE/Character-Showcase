@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace MeridianMotion.Tests
 {
     // The rig's world: boxes, a floor, ladders, ropes, ziplines, water, bounce pads, pushable boxes, moving platforms,
-    // checkpoints, hazards and shortcut gates.
+    // checkpoints, hazards, shortcut gates, switches and switched gates.
     public sealed partial class CharacterTestRig
     {
         public GameObject Box(string name, Vector3 center, Vector3 size, Quaternion? rotation = null)
@@ -205,6 +205,38 @@ namespace MeridianMotion.Tests
             box.AddComponent<Rigidbody>();
             var gate = box.AddComponent<ShortcutGate>();
             gate.Id = id;
+            gate.Travel = travel;
+            gate.OpenTime = openTime;
+            return gate;
+        }
+
+        /// <summary>
+        /// A switch (a LevelSwitch, with no geometry: the character doesn't meet it) at position, its front facing along
+        /// facing (flattened: the way a character stands from it to use it), of the given kind.
+        /// </summary>
+        public LevelSwitch Switch(string id, Vector3 position, Vector3 facing, SwitchKind kind = SwitchKind.Toggle, float holdSeconds = 1f)
+        {
+            // Its going off by itself (a Momentary one's) is raised in its FixedUpdate.
+            needsUnityPhysicsSteps = true;
+            var holder = new GameObject($"Switch {id}");
+            holder.transform.SetPositionAndRotation(position, Quaternion.LookRotation(facing, Vector3.up));
+            created.Add(holder);
+            var levelSwitch = holder.AddComponent<LevelSwitch>();
+            levelSwitch.Id = id;
+            levelSwitch.Kind = kind;
+            levelSwitch.HoldSeconds = holdSeconds;
+            return levelSwitch;
+        }
+
+        /// <summary>A switched gate: a box (a kinematic Rigidbody) of the given size around center, opened by travel over openTime seconds while its switches are on.</summary>
+        public SwitchedGate SwitchedGate(Vector3 center, Vector3 size, Vector3 travel, float openTime, bool needsEverySwitch, params LevelSwitch[] switches)
+        {
+            needsUnityPhysicsSteps = true;
+            GameObject box = Box("Switched Gate", center, size);
+            box.AddComponent<Rigidbody>();
+            var gate = box.AddComponent<SwitchedGate>();
+            gate.Switches.AddRange(switches);
+            gate.NeedsEverySwitch = needsEverySwitch;
             gate.Travel = travel;
             gate.OpenTime = openTime;
             return gate;

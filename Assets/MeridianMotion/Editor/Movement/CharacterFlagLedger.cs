@@ -1,6 +1,8 @@
-using System;
 using System.Collections.Generic;
+using System.Linq;
+using System;
 using MeridianMotion.Characters;
+using UnityEditor;
 using UnityEngine;
 
 namespace MeridianMotion.EditorTools
@@ -59,6 +61,66 @@ namespace MeridianMotion.EditorTools
 
         /// <summary>Records a movement event and the bit given to it.</summary>
         public void AddEvent(string name, int bit) => events.Add(new Entry { name = name, bit = bit });
+
+        /// <summary>
+        /// What's wrong between the flags the project's code declares and the ledger, if anything: two with one bit, one the
+        /// ledger has given no bit to, or one whose bit isn't the one it was given. (A flag in the ledger that the code no
+        /// longer declares is right: its bit's never given again.)
+        /// </summary>
+        public List<string> Problems(IEnumerable<(string name, int bit)> declaredStates, IEnumerable<(string name, int bit)> declaredEvents)
+        {
+            var problems = new List<string>();
+            Check("state", declaredStates, states, problems);
+            Check("event", declaredEvents, events, problems);
+            return problems;
+        }
+
+        private static void Check(string kind, IEnumerable<(string name, int bit)> declared, List<Entry> given, List<string> problems)
+        {
+            var byBit = new Dictionary<int, string>();
+            foreach ((string name, int bit) in declared)
+            {
+                if (byBit.TryGetValue(bit, out string other)) { problems.Add($"{name} and {other} are both {kind} bit {bit}."); }
+                else { byBit[bit] = name; }
+                int index = given.FindIndex(e => e.name == name);
+                if (index < 0) { problems.Add($"{name} ({kind} bit {bit}) isn't in the ledger: add it with New Ability's Add A Flag, and use the bit it gives."); }
+                else if (given[index].bit != bit) { problems.Add($"{name} is {kind} bit {bit}, but the ledger gave it {given[index].bit}: put that back."); }
+            }
+        }
+
+        /// <summary>Checks the project's own flags against its ledger each time the code's compiled, and logs what's wrong.</summary>
+        [InitializeOnLoadMethod]
+        private static void CheckOnLoad()
+        {
+            var declaredStates = new List<(string, int)>();
+            var declaredEvents = new List<(string, int)>();
+            foreach (Type type in TypeCache.GetTypesWithAttribute<MovementFlagsAttribute>())
+            {
+                // A test's own flags aren't the project's.
+                if (type.Assembly.GetReferencedAssemblies().Any(a => a.Name == "nunit.framework")) { continue; }
+                foreach (System.Reflection.FieldInfo field in type.GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly))
+                {
+                    // What the name registry takes for a flag (FlagNames): a public readonly of one bit, not a mask of several.
+                    if (!field.IsInitOnly || (field.FieldType != typeof(CharacterState) && field.FieldType != typeof(MovementEvents))) { continue; }
+                    object value;
+                    try { value = field.GetValue(null); }
+                    catch (TypeInitializationException) { continue; }
+                    bool isState = value is CharacterState;
+                    int bit = isState ? ((CharacterState)value).SingleBit : ((MovementEvents)value).SingleBit;
+                    if (bit >= 0) { (isState ? declaredStates : declaredEvents).Add(($"{type.Name}.{field.Name}", bit)); }
+                }
+            }
+            if (declaredStates.Count + declaredEvents.Count == 0) { return; }
+            string path = AbilityScaffold.LedgerPath(new AbilityScaffold.Answers());
+            try
+            {
+                foreach (string problem in Parse(NewAbilityWindow.ReadProjectFile(path)).Problems(declaredStates, declaredEvents))
+                {
+                    Debug.LogError($"[Character Flags] {problem} (A bit is saved data: see {path}.)");
+                }
+            }
+            catch (ArgumentException exception) { Debug.LogError($"[Character Flags] {path} can't be read: {exception.Message}"); }
+        }
 
         private static int Next(List<Entry> given, int declared)
         {

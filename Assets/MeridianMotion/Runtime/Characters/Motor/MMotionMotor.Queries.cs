@@ -88,5 +88,30 @@ namespace MeridianMotion.Characters
                 rotation = target.rotation;
             }
         }
+
+        /// <summary>
+        /// Where a level element is as physics has it, on whatever carries it: worked out from the nearest Rigidbody above it
+        /// (a moving platform's, whose Transform is only where it's drawn) by its place under that, so it's the same at any
+        /// frame rate. Its own Transform's pose with none.
+        /// </summary>
+        public static void GetPhysicsPoseOn(Transform target, out Vector3 position, out Quaternion rotation)
+        {
+            position = Vector3.zero;
+            rotation = Quaternion.identity;
+            // By its local place at each step up, which drawing the carrier somewhere else doesn't touch.
+            for (Transform at = target; at != null; at = at.parent)
+            {
+                if (at.TryGetComponent(out Rigidbody body))
+                {
+                    position = body.position + body.rotation * Vector3.Scale(at.lossyScale, position);
+                    rotation = body.rotation * rotation;
+                    return;
+                }
+                position = at.localPosition + at.localRotation * Vector3.Scale(at.localScale, position);
+                rotation = at.localRotation * rotation;
+            }
+            position = target.position;
+            rotation = target.rotation;
+        }
     }
 }

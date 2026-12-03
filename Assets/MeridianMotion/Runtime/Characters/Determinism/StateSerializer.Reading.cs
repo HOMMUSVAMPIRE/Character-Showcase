@@ -37,6 +37,19 @@ namespace MeridianMotion.Characters
                 ReadFields(root, root.GetType(), stopAt);
             }
 
+            /// <summary>Reads fields written in the order given, setting those obj still has (by name) and passing over the rest.</summary>
+            public void ReadOldRoot(object obj, (string name, Type type)[] fields)
+            {
+                read.Add(obj);
+                filled.Add(obj);
+                foreach ((string name, Type type) in fields)
+                {
+                    FieldInfo field = obj.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                    object value = ReadValue(type, field?.GetValue(obj));
+                    field?.SetValue(obj, value);
+                }
+            }
+
             private void ReadFields(object obj, Type type, Type stopAt)
             {
                 foreach (FieldInfo field in FieldsOf(type, stopAt)) { field.SetValue(obj, ReadValue(field.FieldType, field.GetValue(obj))); }

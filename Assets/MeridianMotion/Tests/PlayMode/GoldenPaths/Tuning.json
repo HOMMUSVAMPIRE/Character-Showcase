@@ -25,6 +25,10 @@
             "settings": "{\"enabled\":true,\"pushPullSpeed\":1.7999999523162842,\"grabReach\":0.25,\"grabMaxAngle\":50.0}"
         },
         {
+            "type": "MeridianMotion.Characters.Using",
+            "settings": "{\"enabled\":true,\"usingDuration\":0.6000000238418579,\"useMoment\":0.25,\"usingInputBuffer\":0.10000000149011612,\"usingReach\":1.2000000476837158,\"usingMaxAngle\":70.0}"
+        },
+        {
             "type": "MeridianMotion.Characters.WallClimbing",
             "settings": "{\"enabled\":true,\"wallClimbSpeed\":2.5,\"wallClimbStartMaxAngle\":80.0,\"wallClimbStartReach\":0.10000000149011612,\"wallClimbMinApproachSpeed\":1.0,\"wallClimbGripHeight\":0.6000000238418579,\"wallClimbMaxLeanBack\":30.0,\"wallClimbMaxOverhang\":30.0,\"wallClimbSnapSpeed\":3.0,\"wallClimbJumpAwaySpeed\":7.0,\"wallClimbJumpUpSpeed\":8.0,\"wallClimbRegrabDelay\":0.4000000059604645,\"wallClimbEnterDuration\":0.699999988079071,\"wallClimbExitDuration\":0.699999988079071,\"wallClimbLeapDistance\":0.0,\"wallClimbLeapDuration\":0.30000001192092898,\"wallClimbCatchDuration\":0.15000000596046449,\"ladderSlideSpeed\":0.0}"
         },

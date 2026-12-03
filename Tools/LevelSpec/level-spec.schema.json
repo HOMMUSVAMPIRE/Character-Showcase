@@ -1812,6 +1812,87 @@
       "required": ["piece", "parent", "name", "at", "height", "yaw"],
       "additionalProperties": false
     },
+    "piece.Switch": {
+      "type": "object",
+      "properties": {
+        "piece": {
+          "const": "Switch"
+        },
+        "parent": {
+          "$ref": "#/$defs/path"
+        },
+        "id": {
+          "type": ["string", "null"]
+        },
+        "at": {
+          "$ref": "#/$defs/point2"
+        },
+        "floor": {
+          "type": "number"
+        },
+        "facing": {
+          "$ref": "#/$defs/point2"
+        },
+        "kind": {
+          "type": ["string", "null"],
+          "default": "toggle"
+        },
+        "height": {
+          "type": "number",
+          "default": 1.1
+        },
+        "hold": {
+          "type": "number",
+          "default": 3
+        },
+        "on": {
+          "type": "boolean",
+          "default": false
+        },
+        "label": {
+          "type": ["string", "null"],
+          "default": ""
+        }
+      },
+      "required": ["piece", "parent", "id", "at", "floor", "facing"],
+      "additionalProperties": false
+    },
+    "piece.SwitchedGate": {
+      "type": "object",
+      "properties": {
+        "piece": {
+          "const": "SwitchedGate"
+        },
+        "parent": {
+          "$ref": "#/$defs/path"
+        },
+        "switches": {
+          "type": ["string", "null"]
+        },
+        "centre": {
+          "$ref": "#/$defs/point3"
+        },
+        "size": {
+          "$ref": "#/$defs/point3"
+        },
+        "travel": {
+          "$ref": "#/$defs/point3"
+        },
+        "time": {
+          "type": "number"
+        },
+        "all": {
+          "type": "boolean",
+          "default": false
+        },
+        "yaw": {
+          "type": "number",
+          "default": 0
+        }
+      },
+      "required": ["piece", "parent", "switches", "centre", "size", "travel", "time"],
+      "additionalProperties": false
+    },
     "piece.TimingGate": {
       "type": "object",
       "properties": {
@@ -2370,6 +2451,12 @@
         },
         {
           "$ref": "#/$defs/piece.SpawnMarker"
+        },
+        {
+          "$ref": "#/$defs/piece.Switch"
+        },
+        {
+          "$ref": "#/$defs/piece.SwitchedGate"
         },
         {
           "$ref": "#/$defs/piece.TimingGate"

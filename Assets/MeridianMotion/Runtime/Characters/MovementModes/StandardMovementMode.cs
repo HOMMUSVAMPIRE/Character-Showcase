@@ -61,6 +61,7 @@ namespace MeridianMotion.Characters
             yield return new Ledges();
             yield return new Vaulting();
             yield return new PushingAndPulling();
+            yield return new Using();
             yield return new WallClimbing();
             yield return new Swimming();
             yield return new WallRunning();

@@ -259,6 +259,12 @@ MonoBehaviour:
     strengthFrom: 0
     fullStrengthSpeed: 10
     minSpeed: 0
+  - eventName: SwitchUsed
+    sound: {fileID: 11400000, guid: 32b487db91afa4803b0ad50eec3f33f7, type: 2}
+    bySurface: []
+    strengthFrom: 0
+    fullStrengthSpeed: 10
+    minSpeed: 0
   loops:
   - stateName: Sliding
     loop: {fileID: 11400000, guid: 81db5ab2c407147439225d15436dbcd1, type: 2}

@@ -297,6 +297,25 @@ def _shapes(piece, f, state):
         if abs(tx) > 1e-3 or abs(tz) > 1e-3:
             out[0][5]["arrow"] = ((c[0], c[2]), (c[0] + tx, c[2] + tz))
         return out
+    if name == "SwitchedGate":
+        c, size, travel, yaw = g("centre"), g("size"), g("travel"), g("yaw", 0)
+        which = " and ".join(x.strip() for x in str(g("switches")).split(",") if x.strip()) if g("all", False) else \
+            " or ".join(x.strip() for x in str(g("switches")).split(",") if x.strip())
+        out = [("mechanics", "poly", _oriented((c[0], c[2]), (size[0], size[2]), yaw), c[1] - size[1] / 2, c[1] + size[1] / 2,
+                {"label": f"Switched Gate ({which}): opens by {_n(round(math.sqrt(sum(t * t for t in travel)), 2))} m in {_n(g('time'))} s"})]
+        a = math.radians(yaw)
+        tx, tz = travel[0] * math.cos(a) + travel[2] * math.sin(a), -travel[0] * math.sin(a) + travel[2] * math.cos(a)
+        if abs(tx) > 1e-3 or abs(tz) > 1e-3:
+            out[0][5]["arrow"] = ((c[0], c[2]), (c[0] + tx, c[2] + tz))
+        return out
+    if name == "Switch":
+        at, f = g("at"), g("facing")
+        length = math.hypot(f[0], f[1]) or 1.0
+        kind = g("kind", "toggle")
+        detail = f", {_n(g('hold', 3))} s" if kind == "momentary" else ""
+        y = g("floor") + g("height", 1.1)
+        return [("mechanics", "point", [tuple(at)], y, y,
+                 {"label": f"Switch {g('id')} ({kind}{detail})", "arrow": (tuple(at), (at[0] + f[0] / length, at[1] + f[1] / length))})]
     if name == "LowBeam":
         return [("mechanics", "line", [tuple(g("a")), tuple(g("b"))], g("floor") + g("clear"), g("floor") + g("clear") + 0.5,
                  {"label": f"{label}: {_n(g('clear'))} m clear"})]

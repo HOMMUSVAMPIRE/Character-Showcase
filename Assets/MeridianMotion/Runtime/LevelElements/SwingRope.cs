@@ -15,6 +15,7 @@ namespace MeridianMotion.Levels
     /// mesh on this object, made again whenever it swings). Size it with its settings, not its scale.
     /// </summary>
     [ExecuteAlways]
+    [RequireComponent(typeof(SavedLevelPart))]
     [DisallowMultipleComponent]
     [AddComponentMenu("Meridian Motion/Levels/Swing Rope")]
     public class SwingRope : MonoBehaviour
@@ -36,14 +37,20 @@ namespace MeridianMotion.Levels
         /// <summary>Every enabled rope, for characters to look for one to catch.</summary>
         public static IReadOnlyList<SwingRope> All => active;
 
-        // The way down the rope from its anchor (unit length) at the last physics step and the one before it (for
-        // drawing between them), and, swinging by itself, its bottom end's velocity.
-        private Vector3 direction = Vector3.down, previousDirection = Vector3.down;
-        private Vector3 tipVelocity;
-        // The physics step (LevelClock.Tick) direction was last moved on from, so it's moved on once per step, whether the
-        // rope's own FixedUpdate or a holder comes first.
-        private long snapshotTick = long.MinValue;
-        private Object holder;
+        /// <summary>What changes as it swings: saved with the level (see SavedLevelPart).</summary>
+        private sealed class State
+        {
+            // The way down the rope from its anchor (unit length) at the last physics step and the one before it (for
+            // drawing between them), and, swinging by itself, its bottom end's velocity.
+            public Vector3 direction = Vector3.down, previousDirection = Vector3.down;
+            public Vector3 tipVelocity;
+            // The physics step (LevelClock.Tick) direction was last moved on from, so it's moved on once per step, whether
+            // the rope's own FixedUpdate or a holder comes first.
+            public long snapshotTick = long.MinValue;
+            public Object holder;
+        }
+
+        private readonly State state = new();
 
         private Mesh mesh;
         // The way down it was last drawn, and its object's rotation then (the mesh is in its space, hanging toward world
@@ -66,13 +73,13 @@ namespace MeridianMotion.Levels
         /// <summary>Where the rope hangs from, in world space.</summary>
         public Vector3 Anchor => transform.position;
         /// <summary>The way down the rope from its anchor (unit length), at the last physics step.</summary>
-        public Vector3 Direction => direction;
+        public Vector3 Direction => state.direction;
         /// <summary>Its bottom end, at the last physics step.</summary>
-        public Vector3 Tip => Anchor + direction * length;
+        public Vector3 Tip => Anchor + state.direction * length;
         /// <summary>Whether a character is holding it (and so swinging it).</summary>
-        public bool IsHeld => holder != null;
+        public bool IsHeld => state.holder != null;
         /// <summary>Who's holding it, if anyone.</summary>
-        public Object Holder => holder;
+        public Object Holder => state.holder;
 
         /// <summary>
         /// The way down the rope as it's drawn: between its last two physics steps, as far through as the frame is, as an
@@ -84,8 +91,8 @@ namespace MeridianMotion.Levels
             get
             {
                 if (!Application.isPlaying) { return Vector3.down; }
-                Vector3 drawn = Vector3.Slerp(previousDirection, direction, RenderFraction);
-                return drawn.sqrMagnitude > 1e-8f ? drawn.normalized : direction;
+                Vector3 drawn = Vector3.Slerp(state.previousDirection, state.direction, RenderFraction);
+                return drawn.sqrMagnitude > 1e-8f ? drawn.normalized : state.direction;
             }
         }
 
@@ -101,8 +108,8 @@ namespace MeridianMotion.Levels
         /// <summary>The point on the rope nearest point (at the last physics step), and how far down the rope (m) from its anchor that is.</summary>
         public Vector3 ClosestPoint(Vector3 point, out float along)
         {
-            along = Mathf.Clamp(Vector3.Dot(point - Anchor, direction), 0f, length);
-            return Anchor + direction * along;
+            along = Mathf.Clamp(Vector3.Dot(point - Anchor, state.direction), 0f, length);
+            return Anchor + state.direction * along;
         }
 
         /// <summary>
@@ -112,9 +119,9 @@ namespace MeridianMotion.Levels
         public void Hold(Object by, Vector3 down)
         {
             Snapshot();
-            holder = by;
-            if (down.sqrMagnitude > 1e-8f) { direction = down.normalized; }
-            tipVelocity = Vector3.zero;
+            state.holder = by;
+            if (down.sqrMagnitude > 1e-8f) { state.direction = down.normalized; }
+            state.tipVelocity = Vector3.zero;
         }
 
         /// <summary>
@@ -123,9 +130,9 @@ namespace MeridianMotion.Levels
         /// </summary>
         public void Release(Object by, Vector3 endVelocity)
         {
-            if (holder != by) { return; }
-            holder = null;
-            tipVelocity = endVelocity - direction * Vector3.Dot(endVelocity, direction);
+            if (state.holder != by) { return; }
+            state.holder = null;
+            state.tipVelocity = endVelocity - state.direction * Vector3.Dot(endVelocity, state.direction);
         }
 
         /// <summary>
@@ -136,13 +143,13 @@ namespace MeridianMotion.Levels
         /// </summary>
         public bool ResetToRest()
         {
-            if (holder != null) { return false; }
-            holder = null; // A holder destroyed without letting go (Unity's null check).
-            direction = previousDirection = Vector3.down;
-            tipVelocity = Vector3.zero;
+            if (state.holder != null) { return false; }
+            state.holder = null; // A holder destroyed without letting go (Unity's null check).
+            state.direction = state.previousDirection = Vector3.down;
+            state.tipVelocity = Vector3.zero;
             // This step's snapshot is taken (the pose before is the one just set), so a holder or FixedUpdate later this
             // physics step doesn't take it again.
-            snapshotTick = LevelClock.Tick;
+            state.snapshotTick = LevelClock.Tick;
             dirty = true;
             return true;
         }
@@ -150,23 +157,25 @@ namespace MeridianMotion.Levels
         /// <summary>The rope's way down as the last physics step left it becomes the one before, once each step.</summary>
         private void Snapshot()
         {
-            if (snapshotTick == LevelClock.Tick) { return; }
-            snapshotTick = LevelClock.Tick;
-            previousDirection = direction;
+            if (state.snapshotTick == LevelClock.Tick) { return; }
+            state.snapshotTick = LevelClock.Tick;
+            state.previousDirection = state.direction;
         }
 
         private void OnEnable()
         {
             if (!active.Contains(this)) { active.Add(this); }
-            direction = previousDirection = Vector3.down;
-            tipVelocity = Vector3.zero;
+            SavedLevelPart.Keep(this, state);
+            state.direction = state.previousDirection = Vector3.down;
+            state.tipVelocity = Vector3.zero;
             dirty = true;
         }
 
         private void OnDisable()
         {
             active.Remove(this);
-            holder = null;
+            SavedLevelPart.Drop(this, state);
+            state.holder = null;
         }
 
         private void OnValidate() => dirty = true;
@@ -179,21 +188,21 @@ namespace MeridianMotion.Levels
         {
             if (!Application.isPlaying) { return; }
             Snapshot();
-            if (holder != null) { return; }
+            if (state.holder != null) { return; }
             // A holder destroyed without letting go (Unity's null check: the reference itself isn't null).
-            if (!ReferenceEquals(holder, null)) { holder = null; }
+            if (!ReferenceEquals(state.holder, null)) { state.holder = null; }
 
             float dt = Time.fixedDeltaTime;
-            if (tipVelocity.sqrMagnitude < 1e-6f && Vector3.Angle(direction, Vector3.down) < 0.05f) { return; } // At rest.
-            tipVelocity += Physics.gravity * dt;
-            tipVelocity -= direction * Vector3.Dot(tipVelocity, direction);
-            tipVelocity *= Mathf.Max(0f, 1f - swingDamping * dt);
-            Vector3 tip = direction * length + tipVelocity * dt;
+            if (state.tipVelocity.sqrMagnitude < 1e-6f && Vector3.Angle(state.direction, Vector3.down) < 0.05f) { return; } // At rest.
+            state.tipVelocity += Physics.gravity * dt;
+            state.tipVelocity -= state.direction * Vector3.Dot(state.tipVelocity, state.direction);
+            state.tipVelocity *= Mathf.Max(0f, 1f - swingDamping * dt);
+            Vector3 tip = state.direction * length + state.tipVelocity * dt;
             if (tip.sqrMagnitude < 1e-8f) { return; }
             Vector3 swung = tip.normalized;
             // The velocity the step actually moved it at, so it stays across the rope.
-            tipVelocity = (swung - direction) * (length / dt);
-            direction = swung;
+            state.tipVelocity = (swung - state.direction) * (length / dt);
+            state.direction = swung;
         }
 
         private void Update()

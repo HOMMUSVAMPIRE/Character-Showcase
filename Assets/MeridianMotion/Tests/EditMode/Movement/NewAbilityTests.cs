@@ -189,6 +189,91 @@ namespace MeridianMotion.Tests.EditMode.Movement
             Assert.That(new CharacterFlagLedger().NextStateBit(), Is.GreaterThanOrEqualTo(MeridianMotion.Characters.Flags256.UserFirstBit));
         }
 
+        /// <summary>
+        /// A name whose state property would be a word of C#'s (Using's was motor.using, which didn't compile: category W's
+        /// friction log, 9) is escaped (@stackalloc), on the MMotionMotor and wherever the component reaches it.
+        /// </summary>
+        [Test]
+        public void AStatePropertyThatsAKeyword_IsEscaped()
+        {
+            var answers = new AbilityScaffold.Answers { target = AbilityScaffold.Target.Package, name = "Stackalloc", kind = AbilityScaffold.Kind.TakesOver, button = AbilityScaffold.StartButton.Interact, after = "Rolling" };
+            string component = Changed(Plan(answers), $"{AbilityScaffold.ComponentsFolder}/Stackalloc.cs").text;
+            Assert.That(component, Does.Contain("public StackallocState @stackalloc { get; }"));
+            Assert.That(component, Does.Contain("motor.@stackalloc.timeLeft"));
+            Assert.That(component, Does.Not.Contain("motor.stackalloc"));
+            Assert.That(AbilityScaffold.IsKeyword("using") && !AbilityScaffold.IsKeyword("gliding"), Is.True);
+        }
+
+        /// <summary>A level element can be named (a switch's LevelSwitch, not the ability's name and Point: the log's 8).</summary>
+        [Test]
+        public void ALevelElement_TakesTheNameGiven()
+        {
+            AbilityScaffold.Answers answers = ProjectAnswers("ZzGliding", levelElement: true, needsIK: false);
+            answers.elementName = "ZzGlidePad";
+            List<AbilityScaffold.Change> changes = Plan(answers);
+            string element = Changed(changes, $"{ProjectFolder}/ZzGliding/ZzGlidePad.cs").text;
+            Assert.That(element, Does.Contain("public class ZzGlidePad : MonoBehaviour"));
+            Assert.That(element, Does.Contain("[AddComponentMenu(\"Abilities/Levels/Zz Glide Pad\")]"));
+            Assert.That(Changed(changes, $"{ProjectFolder}/ZzGliding/ZzGliding.cs").text, Does.Contain("ZzGlidePad.All"));
+            foreach (string taken in new[] { "ZzGliding", "ZzGlidingState", "ZzGlidingIK", "ZzGlidingTests", "All", "State", "UsedTick" })
+            {
+                answers.elementName = taken;
+                Assert.That(AbilityScaffold.Problem(answers, Read), Does.Contain("another name"), taken);
+            }
+            answers.elementName = "not a class";
+            Assert.That(AbilityScaffold.Problem(answers, Read), Does.Contain("class name"));
+        }
+
+        /// <summary>A level element with state keeps it through a SavedLevelPart, and gets the level-part kit's tests; one without has neither.</summary>
+        [Test]
+        public void ALevelElementWithState_IsSaved_AndTested([Values(false, true)] bool package)
+        {
+            AbilityScaffold.Answers answers = package
+                ? new AbilityScaffold.Answers { target = AbilityScaffold.Target.Package, name = "ZzFloating", button = AbilityScaffold.StartButton.Interact, levelElement = true, area = AbilityScaffold.Area.Traversal }
+                : ProjectAnswers("ZzGliding", levelElement: true, needsIK: false);
+            string Text(string end) => Plan(answers).First(c => c.path.EndsWith(end)).text;
+            string element = package ? "/ZzFloatingPoint.cs" : "/ZzGlidingPoint.cs", tests = package ? "/ZzFloatingTests.cs" : "/ZzGlidingTests.cs";
+            Assert.That(Text(element), Does.Not.Contain("SavedLevelPart"));
+            Assert.That(Text(tests), Does.Not.Contain("LevelPartFixture"));
+            answers.elementState = true;
+            Assert.That(Text(element), Does.Contain("[RequireComponent(typeof(SavedLevelPart))]").And.Contain("SavedLevelPart.Keep(this, state);").And.Contain("SavedLevelPart.Drop(this, state);"));
+            Assert.That(Text(element).Contains("using MeridianMotion.Levels;"), Is.EqualTo(!package), "Only outside the level elements' own namespace.");
+            Assert.That(Text(tests), Does.Contain(": LevelPartFixture<"));
+        }
+
+        /// <summary>The flags the code declares are held to the ledger: one bit twice, one it never gave, one moved.</summary>
+        [Test]
+        public void TheLedger_SaysWhatsWrongWithTheCodesFlags()
+        {
+            var ledger = new CharacterFlagLedger();
+            ledger.AddState("A.State", 128);
+            ledger.AddEvent("A.Started", 128);
+            ledger.AddEvent("Gone.Started", 129);
+            (string, int)[] states = { ("A.State", 128) };
+            Assert.That(ledger.Problems(states, new[] { ("A.Started", 128) }), Is.Empty, "A flag the code no longer has is right.");
+            Assert.That(ledger.Problems(states, new[] { ("A.Started", 130) }), Has.Some.Contains("the ledger gave it 128"));
+            List<string> twice = ledger.Problems(states, new[] { ("A.Started", 128), ("A.Landed", 128) });
+            Assert.That(twice, Has.Some.Contains("both event bit 128").And.Some.Contains("isn't in the ledger"));
+        }
+
+        /// <summary>
+        /// A project's ability given a flag of its own beyond New Ability's three (a one-off event: the log's 5) gets the
+        /// ledger's next bit, recorded there, and the lines that declare it.
+        /// </summary>
+        [Test]
+        public void AnotherFlag_TakesTheLedgersNextBit_AndIsRecordedInIt()
+        {
+            (int bit, string lines) = AbilityScaffold.GiveProjectFlag(LedgerText(), "ZzOld", "Landed", isEvent: true, out string after);
+            Assert.That(bit, Is.EqualTo(LedgerHighest + 1));
+            Assert.That(lines, Does.Contain($"public const int LandedBit = {LedgerHighest + 1};"));
+            Assert.That(lines, Does.Contain("public static readonly MovementEvents Landed = MovementEvents.Bit(LandedBit);"));
+            CharacterFlagLedger ledger = CharacterFlagLedger.Parse(after);
+            Assert.That(ledger.events.Last().name, Is.EqualTo("ZzOld.Landed"));
+            Assert.That(ledger.NextEventBit(), Is.EqualTo(LedgerHighest + 2), "A bit given out is never given again.");
+            Assert.Throws<System.ArgumentException>(() => AbilityScaffold.GiveProjectFlag(LedgerText(), "ZzOld", "not a field", true, out _));
+            Assert.Throws<System.ArgumentException>(() => AbilityScaffold.GiveProjectFlag(after, "ZzOld", "Landed", true, out _), "A flag given a bit keeps it.");
+        }
+
         [Test]
         public void AProjectsAbility_IsRefused_WithALedgerItCantRead_OrNoBitsLeft()
         {

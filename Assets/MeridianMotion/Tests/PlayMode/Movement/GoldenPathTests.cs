@@ -45,6 +45,9 @@ namespace MeridianMotion.Tests.Movement
         private static string TuningPath => Path.Combine(Folder, "Tuning.json");
         // Where a path that differs is written, to compare with the recorded one (not Temp, which Unity clears as it quits).
         private static string ActualFolder => Path.Combine(Application.dataPath, "..", "Logs", "GoldenPaths");
+        /// <summary>Adds the settings of components the recorded tuning hasn't to it (as the movement asset has them), recording no path.</summary>
+        public const string AddComponentsVariable = "MERIDIAN_MOTION_ADD_GOLDEN_COMPONENTS";
+        private static bool AddingComponents => Environment.GetEnvironmentVariable(AddComponentsVariable) == "1";
         private static bool Recording => Environment.GetEnvironmentVariable(RecordVariable) == "1";
 
         // ---- The runs ----
@@ -575,10 +578,20 @@ namespace MeridianMotion.Tests.Movement
                 }
                 JsonUtility.FromJsonOverwrite(part.settings, component);
             }
-            string[] unpinned = mode.Components.Where(c => c != null && !pinnedTypes.Contains(c.GetType().FullName)).Select(c => c.GetType().Name).ToArray();
-            if (unpinned.Length > 0)
+            MovementComponent[] unpinned = mode.Components.Where(c => c != null && !pinnedTypes.Contains(c.GetType().FullName)).ToArray();
+            if (unpinned.Length > 0 && AddingComponents)
             {
-                Assert.Fail($"The movement mode has components the golden paths weren't recorded with ({string.Join(", ", unpinned)}): record them again.");
+                foreach (MovementComponent component in unpinned)
+                {
+                    pinned.components.Add(new PinnedComponent { type = component.GetType().FullName, settings = JsonUtility.ToJson(component) });
+                }
+                File.WriteAllText(TuningPath, JsonUtility.ToJson(pinned, prettyPrint: true));
+            }
+            else if (unpinned.Length > 0)
+            {
+                Assert.Fail($"The movement mode has components the golden paths' tuning hasn't ({string.Join(", ", unpinned.Select(c => c.GetType().Name))}). Run this fixture " +
+                            $"with {AddComponentsVariable}=1, which adds their settings to Tuning.json and leaves the paths: they should still pass. (Recording the paths " +
+                            "again instead would move every one of them to the movement asset's tuning as it is now.)");
             }
             foreach (PinnedSetting setting in pinned.controller)
             {

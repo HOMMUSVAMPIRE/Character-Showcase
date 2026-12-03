@@ -43,6 +43,9 @@ MonoBehaviour:
   - source: Vault Progress
     parameter: VaultProgress
     smoothed: 0
+  - source: 'Ability: Using Progress'
+    parameter: UsingProgress
+    smoothed: 0
   speedDampTime: 0.1
   playbackParameters:
   - parameter: LocomotionPlayback
@@ -102,6 +105,8 @@ MonoBehaviour:
     parameter: Swimming
   - source: Diving
     parameter: Diving
+  - source: 'State: Using'
+    parameter: Using
   eventTriggers:
   - events:
       bits:

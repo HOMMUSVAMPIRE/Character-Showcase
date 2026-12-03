@@ -9,7 +9,9 @@ namespace Abilities
     /// ability to build on:
     /// it takes the character over and holds it where it is, hovering, for Zz Gliding Duration, then lets go.
     /// A press of Interact starts it (within Zz Gliding Input Buffer of being able to).
-    /// It starts within Zz Gliding Reach of a ZzGlidingPoint in the level (see ZzGlidingPoint).
+    /// It starts within Zz Gliding Reach of a ZzGlidingPoint in the level (see ZzGlidingPoint), the nearest, which it keeps
+    /// while it's under way (its state's target).
+    /// It offers the interact prompt a press of Interact there (AddOffers).
     /// Replace what it does with your ability: see docs/adding-an-ability.md, which says what each part is for.
     /// </summary>
     [Serializable]
@@ -44,10 +46,15 @@ namespace Abilities
         {
             motor.StateOf<ZzGlidingState>().press.Track(inputs.interact);
             motor.StateOf<ZzGlidingState>().timeLeft = MovementRules.CountDown(motor.StateOf<ZzGlidingState>().timeLeft, step.deltaTime);
+            if (!motor.StateOf<ZzGlidingState>().IsActive) { motor.StateOf<ZzGlidingState>().target = null; }
         }
 
         /// <summary>Ends it at once: another ability took the character, or it was turned off while under way.</summary>
-        public override void Interrupt(MovementStep step, MMotionMotor motor) => motor.StateOf<ZzGlidingState>().timeLeft = 0f;
+        public override void Interrupt(MovementStep step, MMotionMotor motor)
+        {
+            motor.StateOf<ZzGlidingState>().timeLeft = 0f;
+            motor.StateOf<ZzGlidingState>().target = null;
+        }
 
         /// <summary>Carries on while it lasts, or starts if it can, holding the character where it is.</summary>
         public override bool TakeOver(MovementStep step, StepInputs inputs, MMotionMotor motor)
@@ -55,7 +62,7 @@ namespace Abilities
             ZzGlidingState state = motor.StateOf<ZzGlidingState>();
             if (!state.IsActive)
             {
-                if (!CanStart(inputs, motor)) { return false; }
+                if (!CanStart(step, inputs, motor)) { return false; }
                 state.timeLeft = zzGlidingDuration * motor.DurationScale;
                 Mode.InterruptOthers(step, motor, this);
             }
@@ -73,28 +80,57 @@ namespace Abilities
         }
 
         /// <summary>Whether Zz Gliding can start this step: turned on by a duration, and what starts it.</summary>
-        private bool CanStart(StepInputs inputs, MMotionMotor motor)
+        private bool CanStart(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
             if (zzGlidingDuration <= 0f) { return false; }
-            if (!WithinZzGlidingReach(motor)) { return false; }
-            return motor.StateOf<ZzGlidingState>().press.Consume(inputs.interact, zzGlidingInputBuffer);
+            // The usual conditions, as most abilities have them (keep those that fit, drop the rest): nothing else under way,
+            // and not crouched. And on the ground only, for one that is (as pushing a crate is): uncomment it.
+            if (Mode.AbilityInProgress(motor) || motor.crouch.IsCrouched) { return false; }
+            // if (!step.initialGrounded) { return false; }
+            if (!FindZzGlidingPoint(step.initialPosition, motor, out ZzGlidingPoint found, out _)) { return false; }
+            if (!motor.StateOf<ZzGlidingState>().press.Consume(inputs.interact, zzGlidingInputBuffer)) { return false; }
+            motor.StateOf<ZzGlidingState>().target = found;
+            return true;
         }
 
         /// <summary>
-        /// Whether a ZzGlidingPoint is within reach of the character (from its physics pose). Which one doesn't matter here;
-        /// an ability that chooses one breaks ties with StableOrder, so it chooses alike on every machine.
+        /// The ZzGlidingPoint the character could start at from a position (its feet): the nearest within Zz Gliding Reach,
+        /// two as near chosen by StableOrder (InteractionOffers.Nearer), so every machine chooses alike. A query only: what
+        /// CanStart starts at, and what AddOffers offers (if it has one).
         /// </summary>
-        private bool WithinZzGlidingReach(MMotionMotor motor)
+        private bool FindZzGlidingPoint(Vector3 from, MMotionMotor motor, out ZzGlidingPoint found, out float distance)
         {
+            found = null;
+            distance = 0f;
+            Vector3 foundAt = default;
             float reach = zzGlidingReach * motor.HeightScale;
-            Vector3 position = motor.PhysicsPosition;
             // By index: a foreach over the list (an interface) would allocate every step.
             var elements = ZzGlidingPoint.All;
             for (int i = 0; i < elements.Count; i++)
             {
-                if ((elements[i].transform.position - position).sqrMagnitude <= reach * reach) { return true; }
+                // Its physics pose: on something moving, its Transform is only where it's drawn.
+                MMotionMotor.GetPhysicsPoseOn(elements[i].transform, out Vector3 position, out _);
+                float d = Vector3.Distance(position, from);
+                if (d > reach) { continue; }
+                if (!InteractionOffers.Nearer(d, position, found != null, distance, foundAt)) { continue; }
+                found = elements[i];
+                foundAt = position;
+                distance = d;
             }
-            return false;
+            return found != null;
+        }
+
+        /// <summary>
+        /// Offers the interact prompt a press of Interact at the ZzGlidingPoint in reach, when the character's free to start
+        /// it (on the ground, standing, no ability under way): what's said is "Zz Gliding", or what an InteractionLabel on
+        /// the element says.
+        /// </summary>
+        public override void AddOffers(MMotionMotor motor, float hintReach, System.Collections.Generic.List<InteractionOffer> offers)
+        {
+            if (zzGlidingDuration <= 0f || motor.StateOf<ZzGlidingState>().IsActive || !InteractionOffers.FreeOnTheGround(motor, this)) { return; }
+            InteractionOffers.PoseOf(motor, out Vector3 feet, out _, out _);
+            if (!FindZzGlidingPoint(feet, motor, out ZzGlidingPoint element, out float distance)) { return; }
+            offers.Add(new InteractionOffer(OfferKind.Press, "Interact", "Zz Gliding", "grab", element, element.transform.position, distance));
         }
     }
 
@@ -103,6 +139,8 @@ namespace Abilities
     {
         /// <summary>Seconds left of Zz Gliding (0 when it isn't under way).</summary>
         public float timeLeft;
+        /// <summary>The ZzGlidingPoint it started at (kept while it's under way).</summary>
+        public ZzGlidingPoint target;
         /// <summary>Interact's presses, so each press starts it at most once.</summary>
         public readonly PressBuffer press = new();
 

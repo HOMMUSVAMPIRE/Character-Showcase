@@ -47,7 +47,7 @@ The runtime code is in Assets/MeridianMotion/Runtime:
   - IK: HumanoidIK and the IK components on every model (foot placement, hands on ledges, walls, ladders and lines)
   - Models: the character's model slot, the sources it gets models from, and the hitboxes on its models' bones
   - Effects: the water's splashes and ripples, played from the movement's events
-- LevelElements/: the level elements, an assembly of their own that the character and the level builders both use (moving platforms, ladders, climbable surfaces, ropes, ziplines, bounce pads, water, crates, timing gates)
+- LevelElements/: the level elements, an assembly of their own that the character and the level builders both use (moving platforms, ladders, climbable surfaces, ropes, ziplines, bounce pads, water, crates, switches and the gates they open, timing gates)
 - Cameras/: the camera rig (`MeridianMotion.Cameras`), which knows nothing about the character
 - PhysicsQueries/: the growing physics query buffers the character and the camera share (`MeridianMotion.PhysicsQueries`)
 
@@ -68,7 +68,7 @@ The defaults, from the input actions (Assets/MeridianMotion/Content/Input): the 
 | Dash | F | Right bumper |
 | Crouch (and slide, from a sprint) | Left Ctrl | West face button |
 | Roll | R | East face button |
-| Interact (held: push and pull) | E | North face button |
+| Interact (held: push and pull; pressed: use a switch) | E | North face button |
 | Look | Mouse | Right stick |
 | Zoom | Scroll wheel | D-pad up / down |
 | Toggle first / third person | V | Right stick press |
@@ -84,7 +84,7 @@ For using Meridian Motion in a project of your own: about what ships (Assets/Mer
 - [Architecture](docs/architecture.md): how the parts fit together, one physics step, what may reference what
 - [Movement](docs/movement.md): walking and sprinting, jumping, dashing, turning and leaning, collision, character size, moving ground
 - [Movement abilities](docs/abilities.md): crouching, sliding and rolling, wall running, wall sliding, ledges, vaulting
-- [Climbing and traversal](docs/traversal.md): wall climbing, ladders, pushing and pulling, ropes, ziplines, bounce pads, swimming; the level fixtures that set up a level's mechanics
+- [Climbing and traversal](docs/traversal.md): wall climbing, ladders, pushing and pulling, using switches, ropes, ziplines, bounce pads, swimming; the level fixtures that set up a level's mechanics
 - [Camera system](docs/camera.md)
 - [Replays](docs/replays.md): recording play sessions, saving them, and playing them back (for playtests)
 - [UI framework](docs/ui.md): windows and the Back key, dialogs, the pause menu, data lists, tabs, context menus, notifications, rule-gated controls, labels in the world
@@ -125,7 +125,7 @@ Every tunable value is a setting in the inspector: the movement assets in Assets
 - Hooks for resource consumption tied to player actions
 - Grappling Hook moves (grapple and pull, grapple and zip towards the target, and/or grapple and swing)
 - Z-targeting for strafe maneuvers
-- Buttons, switches, and other interactables for the player character
+- ~~Buttons, switches, and other interactables for the player character~~ Done: levers, buttons and switches used once, and the gates they open ([Using switches](docs/traversal.md#using-switches))
 - Adressable asset bundle loading for assets
 
 ### Low Priority Changes (these would be really cool but realistically I won't get to them for a while)

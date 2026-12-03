@@ -68,6 +68,9 @@ namespace MeridianMotion.Characters
         // Swimming under the surface (Swimming is set too: see Swimming)
         public const int DivingBit = 21;
         public static readonly CharacterState Diving = Bit(DivingBit);
+        // Using (see Using)
+        public const int UsingBit = 22;
+        public static readonly CharacterState Using = Bit(UsingBit);
         // New Ability (NewAbilityWindow) adds new abilities' states above this line, each the next unused bit.
     }
 }

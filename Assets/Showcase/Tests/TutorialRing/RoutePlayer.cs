@@ -611,8 +611,8 @@ namespace MeridianMotion.Showcase.Tests.TutorialRing
             return step;
         }
 
-        /// <summary>The level's moving parts (WorldStateSnapshot.MovingParts), each by its path as StableId hashes it.</summary>
-        private static List<string> WorldParts() => WorldStateSnapshot.MovingParts().Select(p => PathOf(p.transform)).ToList();
+        /// <summary>The level's saved parts (WorldStateSnapshot.SavedParts), each by its path as StableId hashes it.</summary>
+        private static List<string> WorldParts() => WorldStateSnapshot.SavedParts().Select(p => PathOf(p.transform)).ToList();
 
         private static string PathOf(Transform t)
         {

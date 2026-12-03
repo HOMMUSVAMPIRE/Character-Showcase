@@ -287,6 +287,43 @@ namespace MeridianMotion.Tests.EditMode.LevelElements
         }
 
         [Test]
+        public void SetUp_MakesSwitchesAndTheirGates_FromTheirNames()
+        {
+            GameObject lever = Add("Switch | id=lever | kind=toggle | hold=3 | on=1 | label=Pull the lever");
+            GameObject handle = Add(LevelFixtureSetup.SwitchHandleName, lever.transform);
+            GameObject button = Add("Switch | id=button | kind=momentary | hold=4 | on=0");
+            Add(LevelFixtureSetup.SwitchHandleName, button.transform);
+            GameObject once = Add("Switch | id=once | kind=once");
+            GameObject gate = Add("Switched Gate | switches=lever, button | all=1 | travel=0,-3,0 | time=0.5");
+            gate.AddComponent<BoxCollider>();
+            GameObject lost = Add("Switched Gate | switches=once,nowhere | travel=0,-3,0 | time=1");
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("names no switch"));
+
+            string summary = LevelFixtureSetup.SetUp(scene, withUndo: false);
+
+            var toggle = lever.GetComponent<LevelSwitch>();
+            Assert.IsNotNull(toggle);
+            Assert.AreEqual(("lever", SwitchKind.Toggle, true), (toggle.Id, toggle.Kind, toggle.StartsOn));
+            Assert.AreSame(handle.transform, toggle.Handle);
+            Assert.AreEqual(new Vector3(LevelFixtureSetup.LeverThrow, 0f, 0f), toggle.HandleOnAngles, "A lever's handle is thrown.");
+            Assert.AreEqual("Pull the lever", lever.GetComponent<InteractionLabel>().PressLabel);
+            var momentary = button.GetComponent<LevelSwitch>();
+            Assert.AreEqual((SwitchKind.Momentary, 4f), (momentary.Kind, momentary.HoldSeconds));
+            Assert.AreEqual(new Vector3(0f, 0f, -LevelFixtureSetup.ButtonTravel), momentary.HandleOnOffset, "A button is pressed in.");
+            Assert.IsNull(button.GetComponent<InteractionLabel>(), "With no label, the ability's own words are said.");
+            Assert.AreEqual(SwitchKind.Once, once.GetComponent<LevelSwitch>().Kind);
+
+            var switched = gate.GetComponent<SwitchedGate>();
+            Assert.IsNotNull(switched);
+            Assert.IsNotNull(gate.GetComponent<Rigidbody>(), "A gate moves, so it needs a Rigidbody.");
+            Assert.AreEqual(new[] { toggle, momentary }, switched.Switches.ToArray());
+            Assert.AreEqual((true, new Vector3(0f, -3f, 0f), 0.5f), (switched.NeedsEverySwitch, switched.Travel, switched.OpenTime));
+            Assert.AreEqual(new[] { once.GetComponent<LevelSwitch>() }, lost.GetComponent<SwitchedGate>().Switches.ToArray(),
+                "A switch named that isn't there is left out.");
+            StringAssert.Contains("3 switches with 2 gates", summary);
+        }
+
+        [Test]
         public void AShortcutTrigger_NamingNoGate_IsReported_NotThrown()
         {
             GameObject trigger = Add("Shortcut Trigger | gate=nowhere | size=6,3,2");

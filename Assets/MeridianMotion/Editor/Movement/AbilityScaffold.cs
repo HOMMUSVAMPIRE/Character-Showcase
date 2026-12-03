@@ -58,6 +58,13 @@ namespace MeridianMotion.EditorTools
             public StartButton button = StartButton.Interact;
             /// <summary>Whether it starts at a level element of its own (made with it).</summary>
             public bool levelElement;
+            /// <summary>
+            /// The level element's class name (a switch's: LevelSwitch), or blank for the ability's name and Point
+            /// (GlidingPoint).
+            /// </summary>
+            public string elementName = "";
+            /// <summary>Whether that element has state of its own, saved with the level (a SavedLevelPart), with tests on the level-part kit.</summary>
+            public bool elementState;
             /// <summary>Whether it gets an IK component of its own, placing the limbs while it's under way (made with it).</summary>
             public bool needsIK;
             /// <summary>The default component it goes just after in the order (its class name), or null for first.</summary>
@@ -114,20 +121,38 @@ namespace MeridianMotion.EditorTools
         /// <summary>The names derived from the answers: the class's, its state's, its events', its settings' prefix.</summary>
         public readonly struct Names
         {
-            public readonly string type, field, display, state, started, ended, element, ik;
+            public readonly string type, field, stateProperty, display, state, started, ended, element, ik;
 
-            public Names(string name)
+            public Names(string name, string elementName = null)
             {
                 type = name;
                 field = name.Length > 0 ? char.ToLowerInvariant(name[0]) + name.Substring(1) : name;
+                // The state's property on the MMotionMotor is the field's name, escaped where that's a word of C#'s own
+                // (Using's would be motor.using, which doesn't compile).
+                stateProperty = IsKeyword(field) ? "@" + field : field;
                 display = MovementComponent.SpacedName(name);
                 state = name;
                 started = name + "Started";
                 ended = name + "Ended";
-                element = name + "Point";
+                element = string.IsNullOrWhiteSpace(elementName) ? name + "Point" : elementName.Trim();
                 ik = name + "IK";
             }
         }
+
+        // C#'s reserved words: a name derived from the ability's that's one of these needs escaping (@using).
+        private static readonly HashSet<string> Keywords = new()
+        {
+            "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked", "class", "const", "continue",
+            "decimal", "default", "delegate", "do", "double", "else", "enum", "event", "explicit", "extern", "false", "finally",
+            "fixed", "float", "for", "foreach", "goto", "if", "implicit", "in", "int", "interface", "internal", "is", "lock",
+            "long", "namespace", "new", "null", "object", "operator", "out", "override", "params", "private", "protected",
+            "public", "readonly", "ref", "return", "sbyte", "sealed", "short", "sizeof", "stackalloc", "static", "string",
+            "struct", "switch", "this", "throw", "true", "try", "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort",
+            "using", "virtual", "void", "volatile", "while",
+        };
+
+        /// <summary>Whether a name is one of C#'s reserved words (so needs escaping, @name, to be an identifier).</summary>
+        public static bool IsKeyword(string name) => Keywords.Contains(name);
 
         /// <summary>
         /// Why the answers can't be made, or null if they can: a name that isn't a class name or is taken (as a type, a
@@ -139,7 +164,20 @@ namespace MeridianMotion.EditorTools
         {
             string name = answers.name?.Trim() ?? "";
             if (!Regex.IsMatch(name, "^[A-Z][A-Za-z0-9]*$")) { return "Give it a name: a class name, starting with a capital letter (Gliding, say)."; }
-            var names = new Names(name);
+            if (answers.levelElement && !string.IsNullOrWhiteSpace(answers.elementName) && !Regex.IsMatch(answers.elementName.Trim(), "^[A-Z][A-Za-z0-9]*$"))
+            {
+                return "Give its level element a class name, starting with a capital letter (LevelSwitch, say), or leave it blank.";
+            }
+            var names = new Names(name, answers.elementName);
+            if (answers.levelElement)
+            {
+                string[] own = { names.type, names.type + "State", names.type + "Tests", names.ik, names.type + "Flags" };
+                string[] members = { "All", "State", "Use", "UsedTick", "NeverUsed" };
+                if (own.Contains(names.element) || members.Contains(names.element))
+                {
+                    return $"Its level element can't be called {names.element}: something else it makes is. Give it another name.";
+                }
+            }
             if (answers.button == StartButton.None && !answers.levelElement) { return "Choose what starts it: a button, a level element, or both."; }
             if (TypeNames.Value.Contains(name) || TypeNames.Value.Contains(names.type + "State") || (answers.levelElement && TypeNames.Value.Contains(names.element))
                 || (answers.needsIK && TypeNames.Value.Contains(names.ik)))
@@ -184,6 +222,32 @@ namespace MeridianMotion.EditorTools
 
         /// <summary>A project's ability's flag's name, as the registry gives it ([MovementFlags]): GroundPound.State.</summary>
         public static string ProjectFlag(Names names, string field) => names.type + "." + field;
+
+        /// <summary>
+        /// Gives a project's ability a flag of its own beyond the three New Ability made (a one-off event, a second state):
+        /// the next bit of the ledger (ledgerText; null or empty for a new one), recorded in it (newLedger). Returns the
+        /// bit, and the two lines that declare it, to paste into the ability's [MovementFlags] class (its Flags.cs). Throws
+        /// ArgumentException for a name that isn't a field's, or a ledger with no bits left.
+        /// </summary>
+        public static (int bit, string lines) GiveProjectFlag(string ledgerText, string className, string field, bool isEvent, out string newLedger)
+        {
+            if (!Regex.IsMatch(className ?? "", "^[A-Z][A-Za-z0-9]*$") || !Regex.IsMatch(field ?? "", "^[A-Z][A-Za-z0-9]*$"))
+            {
+                throw new ArgumentException("Name it as [Class].[Field], each a capital letter first (GroundPound.Landed, say).");
+            }
+            CharacterFlagLedger ledger = CharacterFlagLedger.Parse(ledgerText);
+            if ((isEvent ? ledger.events : ledger.states).Any(e => e.name == className + "." + field))
+            {
+                throw new ArgumentException($"The ledger has given {className}.{field} a bit already: it keeps it.");
+            }
+            int bit = isEvent ? ledger.NextEventBit() : ledger.NextStateBit();
+            if (bit >= Flags256.Size) { throw new ArgumentException($"The project has no {(isEvent ? "event" : "state")} bits left."); }
+            string name = className + "." + field;
+            if (isEvent) { ledger.AddEvent(name, bit); } else { ledger.AddState(name, bit); }
+            newLedger = ledger.ToJson();
+            string type = isEvent ? nameof(MovementEvents) : nameof(CharacterState);
+            return (bit, $"public const int {field}Bit = {bit};\npublic static readonly {type} {field} = {type}.Bit({field}Bit);");
+        }
 
         // Every type's name, found once a domain (the window asks on every repaint): a new ability's name mustn't be one.
         private static readonly Lazy<HashSet<string>> TypeNames = new(() => new HashSet<string>(TypeCache.GetTypesDerivedFrom<object>().Select(t => t.Name)));
@@ -240,7 +304,7 @@ namespace MeridianMotion.EditorTools
         /// </summary>
         public static List<Change> Plan(Answers answers, Func<string, string> read, Func<string, string> template)
         {
-            var names = new Names(answers.name.Trim());
+            var names = new Names(answers.name.Trim(), answers.elementName);
             bool package = answers.target == Target.Package;
             var values = new Dictionary<string, string>
             {
@@ -251,7 +315,8 @@ namespace MeridianMotion.EditorTools
                 ["Started"] = names.started,
                 ["Ended"] = names.ended,
                 ["Element"] = names.element,
-                ["ElementDisplayTail"] = "Point",
+                ["ElementDisplay"] = MovementComponent.SpacedName(names.element),
+                ["StateProperty"] = names.stateProperty,
                 ["Area"] = answers.area.ToString(),
                 ["Button"] = answers.button.ToString().ToLowerInvariant(),
                 ["ButtonDisplay"] = answers.button.ToString(),
@@ -263,7 +328,7 @@ namespace MeridianMotion.EditorTools
                 ["ElementFull"] = package ? $"MeridianMotion.Levels.{names.element}" : names.element,
                 ["MenuRoot"] = package ? "Meridian Motion" : ProjectAssembly,
                 ["Partial"] = package ? "" : "partial ",
-                ["StateAccess"] = package ? $"motor.{names.field}" : $"motor.StateOf<{names.type}State>()",
+                ["StateAccess"] = package ? $"motor.{names.stateProperty}" : $"motor.StateOf<{names.type}State>()",
                 ["StateRef"] = package ? $"CharacterState.{names.state}" : ProjectFlag(names, "State"),
                 ["StartedRef"] = package ? $"MovementEvents.{names.started}" : ProjectFlag(names, "Started"),
                 ["EndedRef"] = package ? $"MovementEvents.{names.ended}" : ProjectFlag(names, "Ended"),
@@ -272,6 +337,7 @@ namespace MeridianMotion.EditorTools
             flags.Add(answers.kind == Kind.TakesOver ? "takesOver" : "onTopOfWalking");
             if (answers.button != StartButton.None) { flags.Add("button"); }
             if (answers.levelElement) { flags.Add("levelElement"); }
+            if (answers.levelElement && answers.elementState) { flags.Add("elementState"); }
             if (package) { flags.Add("package"); }
 
             var changes = new List<Change>

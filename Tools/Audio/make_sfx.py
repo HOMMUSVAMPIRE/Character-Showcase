@@ -829,6 +829,16 @@ def wall_climb_start(rng):
     return out
 
 
+@sound("traversal", -6)
+def switch_click(rng):
+    """A switch used: a lever's or a button's hard click, the small ring of its metal, and a dull knock in its plate."""
+    out = silence(0.35)
+    add(out, bandpass(burst(rng, 0.02, 0.0005, 0.006), rng.uniform(2800, 3400), 1.5))
+    add(out, resonate(rng, 0.2, ring_modes(rng, (1200, 1500), [1, 2.76, 5.4], (0.05, 0.09), 0.6, 0.8), 0.35), at=0.002)
+    add(out, thump(0.08, rng.uniform(180, 240), 0.025, rng), at=0.004, gain=0.5)
+    return out
+
+
 @sound("traversal", -4)
 def rope_grab(rng):
     out = silence(0.6)

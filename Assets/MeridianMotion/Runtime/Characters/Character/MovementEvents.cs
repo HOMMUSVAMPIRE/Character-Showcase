@@ -122,6 +122,14 @@ namespace MeridianMotion.Characters
         public static readonly MovementEvents DiveStarted = Bit(DiveStartedBit);
         public const int DiveEndedBit = 41;
         public static readonly MovementEvents DiveEnded = Bit(DiveEndedBit);
+        // Using starting and ending (see Using)
+        public const int UsingStartedBit = 42;
+        public static readonly MovementEvents UsingStarted = Bit(UsingStartedBit);
+        public const int UsingEndedBit = 43;
+        public static readonly MovementEvents UsingEnded = Bit(UsingEndedBit);
+        // Used a switch, at Using's Use Moment (see Using)
+        public const int SwitchUsedBit = 44;
+        public static readonly MovementEvents SwitchUsed = Bit(SwitchUsedBit);
         // New Ability (NewAbilityWindow) adds new abilities' events above this line, each the next unused bit.
     }
 

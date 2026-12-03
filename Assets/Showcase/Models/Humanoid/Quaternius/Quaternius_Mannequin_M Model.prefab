@@ -1372,6 +1372,9 @@ PrefabInstance:
       addedObject: {fileID: 712085582300524314}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d4c3f397ffe72472c865b085fbd88e6e, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 489542591322445960}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d4c3f397ffe72472c865b085fbd88e6e, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 7974240080331543977}
   m_SourcePrefab: {fileID: 100100000, guid: d4c3f397ffe72472c865b085fbd88e6e, type: 3}
 --- !u!4 &221097395274895610 stripped
@@ -1642,6 +1645,10 @@ MonoBehaviour:
   swingShare: 0.4
   swingLift: 0.08
   rotationWeight: 0.7
+  settleTime: 0.15
+  stillSpeed: 0.05
+  slideHandReach: 0.8
+  slideFadeTime: 0.12
 --- !u!114 &850267212752908276
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1678,6 +1685,21 @@ MonoBehaviour:
   ropeLean: 0.85
   cableHandGap: 0.12
   maxBodyShift: 0.4
+--- !u!114 &489542591322445960
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6652386233897568570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b43f1eaa399a4cfea55809dfff90a8fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MeridianMotion.Characters::MeridianMotion.Characters.SwitchReachIK
+  weight: 1
+  fadeTime: 0.1
+  wristFromSwitch: 0.07
 --- !u!114 &7974240080331543977
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -38,6 +38,8 @@ Assets/MeridianMotion/Tests/PlayMode/Movement: walking, sprinting and falling; c
 
 They're for changes meant to leave the movement as it is: a refactor passes only if every path is unchanged. They don't get in the way of tuning: the runs use their own tuning, recorded with the paths (GoldenPaths/Tuning.json: every movement component's settings, the MMotionMotor's own and its body's size), not the movement asset's, so retuning the asset leaves them passing.
 
+A new movement component has no settings in that tuning, so every path refuses until it does. Add them, and only them, by running the fixture with `MERIDIAN_MOTION_ADD_GOLDEN_COMPONENTS=1`: the paths should still pass. Recording the paths again instead would move all of them to the movement asset's tuning as it is now.
+
 When a change to the movement code is meant to change the movement, record the paths again, all at once (so they share one tuning), with Unity closed:
 
 ```

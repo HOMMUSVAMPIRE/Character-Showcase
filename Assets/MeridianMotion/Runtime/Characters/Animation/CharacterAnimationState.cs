@@ -177,6 +177,10 @@ namespace MeridianMotion.Characters
         /// the way the character rides. Zero otherwise.
         /// </summary>
         public Vector3 gripDirection;
+        /// <summary>Using a switch (see usePoint).</summary>
+        public bool usingSwitch;
+        /// <summary>While using a switch: where the hand goes to use it (its handle's, else the switch's position). Zero otherwise.</summary>
+        public Vector3 usePoint;
         /// <summary>The character's scale (x width, y height, z depth; 1, 1, 1 as authored). See MMotionCharacter.SetScale.</summary>
         public Vector3 scale;
         /// <summary>

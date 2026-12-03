@@ -85,6 +85,9 @@ MonoBehaviour:
     candidates:
     - {fileID: 2931362099718132477, guid: 0a041a29cf92f44b592635dc698598d8, type: 3}
     - {fileID: 8349542763059015795, guid: 3022c8572970842cf91f3ca29d242abc, type: 3}
+  - name: Interact
+    candidates:
+    - {fileID: -2328835098782832033, guid: 0a041a29cf92f44b592635dc698598d8, type: 3}
   - name: Slide
     candidates:
     - {fileID: 5337448645578394443, guid: f49c6152cb24446829de8bd80a6c72b4, type: 3}
@@ -503,6 +506,48 @@ MonoBehaviour:
   - name: Grabbing
     note: 
     type: 4
+    defaultBool: 0
+    defaultFloat:
+      kind: 0
+      constant: 0
+      clip: 
+      direction: {x: 0, y: 0}
+      multiply: 0
+      reciprocal: 0
+      lerp: 0
+      lerpTo: 0
+      hasFallback: 0
+      fallback: 0
+      minimum: 0
+    requires:
+      clips: []
+      missingClips: []
+      states: []
+      missingStates: []
+  - name: Using
+    note: Using a switch (Using).
+    type: 4
+    defaultBool: 0
+    defaultFloat:
+      kind: 0
+      constant: 0
+      clip: 
+      direction: {x: 0, y: 0}
+      multiply: 0
+      reciprocal: 0
+      lerp: 0
+      lerpTo: 0
+      hasFallback: 0
+      fallback: 0
+      minimum: 0
+    requires:
+      clips: []
+      missingClips: []
+      states: []
+      missingStates: []
+  - name: UsingProgress
+    note: How far through using a switch it is, 0 to 1 (Using's Using Progress), which plays the Use state's clip through.
+    type: 1
     defaultBool: 0
     defaultFloat:
       kind: 0
@@ -2347,6 +2392,49 @@ MonoBehaviour:
         missingStates: []
     requires:
       clips: []
+      missingClips: []
+      states: []
+      missingStates: []
+  - name: Use
+    note: Using a switch, the library's Interact played through once over it (UsingProgress), however long it's tuned to take; the hand is taken to the switch by Switch Reach IK. Without the libraries, not built: the character stands.
+    motions:
+    - motion: Interact
+      note: 
+      speed:
+        kind: 0
+        constant: 0
+        clip: 
+        direction: {x: 0, y: 0}
+        multiply: 0
+        reciprocal: 0
+        lerp: 0
+        lerpTo: 0
+        hasFallback: 0
+        fallback: 0
+        minimum: 0
+      speedParameter: 
+      timeParameter: UsingProgress
+      cycleOffset:
+        kind: 0
+        constant: 0
+        clip: 
+        direction: {x: 0, y: 0}
+        multiply: 0
+        reciprocal: 0
+        lerp: 0
+        lerpTo: 0
+        hasFallback: 0
+        fallback: 0
+        minimum: 0
+      parameters: []
+      requires:
+        clips: []
+        missingClips: []
+        states: []
+        missingStates: []
+    requires:
+      clips:
+      - Interact
       missingClips: []
       states: []
       missingStates: []
@@ -5285,6 +5373,76 @@ MonoBehaviour:
       clips: []
       missingClips: []
       states: []
+      missingStates: []
+  - from: Any State
+    to: Use
+    note: 
+    hasExitTime: 0
+    exitTime:
+      kind: 0
+      constant: 0
+      clip: 
+      direction: {x: 0, y: 0}
+      multiply: 0
+      reciprocal: 0
+      lerp: 0
+      lerpTo: 0
+      hasFallback: 0
+      fallback: 0
+      minimum: 0
+    duration: 0.15
+    durationIsShare: 0
+    canTransitionToSelf: 0
+    conditions:
+    - mode: 0
+      parameter: Using
+      note: 
+      threshold: 0
+      requires:
+        clips: []
+        missingClips: []
+        states: []
+        missingStates: []
+    requires:
+      clips: []
+      missingClips: []
+      states:
+      - Use
+      missingStates: []
+  - from: Use
+    to: Locomotion
+    note: Done using the switch (in the air by then, Locomotion goes on to Airborne).
+    hasExitTime: 0
+    exitTime:
+      kind: 0
+      constant: 0
+      clip: 
+      direction: {x: 0, y: 0}
+      multiply: 0
+      reciprocal: 0
+      lerp: 0
+      lerpTo: 0
+      hasFallback: 0
+      fallback: 0
+      minimum: 0
+    duration: 0.15
+    durationIsShare: 0
+    canTransitionToSelf: 0
+    conditions:
+    - mode: 1
+      parameter: Using
+      note: 
+      threshold: 0
+      requires:
+        clips: []
+        missingClips: []
+        states: []
+        missingStates: []
+    requires:
+      clips: []
+      missingClips: []
+      states:
+      - Use
       missingStates: []
   - from: Push
     to: Locomotion

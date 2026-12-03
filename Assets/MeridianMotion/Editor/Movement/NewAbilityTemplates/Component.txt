@@ -24,7 +24,11 @@ namespace {{Namespace}}
     /// A press of {{ButtonDisplay}} starts it (within {{Display}} Input Buffer of being able to).
 {{/button}}
 {{#levelElement}}
-    /// It starts within {{Display}} Reach of a {{Element}} in the level (see {{ElementFull}}).
+    /// It starts within {{Display}} Reach of a {{Element}} in the level (see {{ElementFull}}), the nearest, which it keeps
+    /// while it's under way (its state's target).
+{{#button}}
+    /// It offers the interact prompt a press of {{ButtonDisplay}} there (AddOffers).
+{{/button}}
 {{/levelElement}}
     /// Replace what it does with your ability: see docs/adding-an-ability.md, which says what each part is for.
     /// </summary>
@@ -72,10 +76,22 @@ namespace {{Namespace}}
             {{StateAccess}}.press.Track(inputs.{{Button}});
 {{/button}}
             {{StateAccess}}.timeLeft = MovementRules.CountDown({{StateAccess}}.timeLeft, step.deltaTime);
+{{#levelElement}}
+            if (!{{StateAccess}}.IsActive) { {{StateAccess}}.target = null; }
+{{/levelElement}}
         }
 
         /// <summary>Ends it at once: another ability took the character, or it was turned off while under way.</summary>
+{{#levelElement}}
+        public override void Interrupt(MovementStep step, MMotionMotor motor)
+        {
+            {{StateAccess}}.timeLeft = 0f;
+            {{StateAccess}}.target = null;
+        }
+{{/levelElement}}
+{{^levelElement}}
         public override void Interrupt(MovementStep step, MMotionMotor motor) => {{StateAccess}}.timeLeft = 0f;
+{{/levelElement}}
 
 {{#takesOver}}
         /// <summary>Carries on while it lasts, or starts if it can, holding the character where it is.</summary>
@@ -84,7 +100,7 @@ namespace {{Namespace}}
             {{Name}}State state = {{StateAccess}};
             if (!state.IsActive)
             {
-                if (!CanStart(inputs, motor)) { return false; }
+                if (!CanStart(step, inputs, motor)) { return false; }
                 state.timeLeft = {{name}}Duration * motor.DurationScale;
                 Mode.InterruptOthers(step, motor, this);
             }
@@ -102,7 +118,7 @@ namespace {{Namespace}}
             {{Name}}State state = {{StateAccess}};
             if (!state.IsActive)
             {
-                if (!CanStart(inputs, motor)) { return; }
+                if (!CanStart(step, inputs, motor)) { return; }
                 state.timeLeft = {{name}}Duration * motor.DurationScale;
             }
             // Your ability's movement goes here. As made: on the way it faces (its physics pose's), at its speed.
@@ -120,37 +136,72 @@ namespace {{Namespace}}
         }
 
         /// <summary>Whether {{Display}} can start this step: turned on by a duration, and what starts it.</summary>
-        private bool CanStart(StepInputs inputs, MMotionMotor motor)
+        private bool CanStart(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
             if ({{name}}Duration <= 0f) { return false; }
+{{#takesOver}}
+            // The usual conditions, as most abilities have them (keep those that fit, drop the rest): nothing else under way,
+            // and not crouched. And on the ground only, for one that is (as pushing a crate is): uncomment it.
+            if (Mode.AbilityInProgress(motor) || motor.crouch.IsCrouched) { return false; }
+            // if (!step.initialGrounded) { return false; }
+{{/takesOver}}
 {{#levelElement}}
-            if (!Within{{Name}}Reach(motor)) { return false; }
+            if (!Find{{Element}}(step.initialPosition, motor, out {{Element}} found, out _)) { return false; }
 {{/levelElement}}
 {{#button}}
-            return {{StateAccess}}.press.Consume(inputs.{{Button}}, {{name}}InputBuffer);
+            if (!{{StateAccess}}.press.Consume(inputs.{{Button}}, {{name}}InputBuffer)) { return false; }
 {{/button}}
-{{^button}}
+{{#levelElement}}
+            {{StateAccess}}.target = found;
+{{#elementState}}
+            found.Use();
+{{/elementState}}
+{{/levelElement}}
             return true;
-{{/button}}
         }
 {{#levelElement}}
 
         /// <summary>
-        /// Whether a {{Element}} is within reach of the character (from its physics pose). Which one doesn't matter here;
-        /// an ability that chooses one breaks ties with StableOrder, so it chooses alike on every machine.
+        /// The {{Element}} the character could start at from a position (its feet): the nearest within {{Display}} Reach,
+        /// two as near chosen by StableOrder (InteractionOffers.Nearer), so every machine chooses alike. A query only: what
+        /// CanStart starts at, and what AddOffers offers (if it has one).
         /// </summary>
-        private bool Within{{Name}}Reach(MMotionMotor motor)
+        private bool Find{{Element}}(Vector3 from, MMotionMotor motor, out {{Element}} found, out float distance)
         {
+            found = null;
+            distance = 0f;
+            Vector3 foundAt = default;
             float reach = {{name}}Reach * motor.HeightScale;
-            Vector3 position = motor.PhysicsPosition;
             // By index: a foreach over the list (an interface) would allocate every step.
             var elements = {{Element}}.All;
             for (int i = 0; i < elements.Count; i++)
             {
-                if ((elements[i].transform.position - position).sqrMagnitude <= reach * reach) { return true; }
+                // Its physics pose: on something moving, its Transform is only where it's drawn.
+                MMotionMotor.GetPhysicsPoseOn(elements[i].transform, out Vector3 position, out _);
+                float d = Vector3.Distance(position, from);
+                if (d > reach) { continue; }
+                if (!InteractionOffers.Nearer(d, position, found != null, distance, foundAt)) { continue; }
+                found = elements[i];
+                foundAt = position;
+                distance = d;
             }
-            return false;
+            return found != null;
         }
+{{#button}}
+
+        /// <summary>
+        /// Offers the interact prompt a press of {{ButtonDisplay}} at the {{Element}} in reach, when the character's free to start
+        /// it (on the ground, standing, no ability under way): what's said is "{{Display}}", or what an InteractionLabel on
+        /// the element says.
+        /// </summary>
+        public override void AddOffers(MMotionMotor motor, float hintReach, System.Collections.Generic.List<InteractionOffer> offers)
+        {
+            if ({{name}}Duration <= 0f || {{StateAccess}}.IsActive || !InteractionOffers.FreeOnTheGround(motor, this)) { return; }
+            InteractionOffers.PoseOf(motor, out Vector3 feet, out _, out _);
+            if (!Find{{Element}}(feet, motor, out {{Element}} element, out float distance)) { return; }
+            offers.Add(new InteractionOffer(OfferKind.Press, "{{ButtonDisplay}}", "{{Display}}", "grab", element, element.transform.position, distance));
+        }
+{{/button}}
 {{/levelElement}}
     }
 
@@ -159,6 +210,10 @@ namespace {{Namespace}}
     {
         /// <summary>Seconds left of {{Display}} (0 when it isn't under way).</summary>
         public float timeLeft;
+{{#levelElement}}
+        /// <summary>The {{Element}} it started at (kept while it's under way).</summary>
+        public {{ElementFull}} target;
+{{/levelElement}}
 {{#button}}
         /// <summary>{{ButtonDisplay}}'s presses, so each press starts it at most once.</summary>
         public readonly PressBuffer press = new();
@@ -173,7 +228,7 @@ namespace {{Namespace}}
     public partial class MMotionMotor
     {
         /// <summary>The character's {{Display}} state ({{Name}}).</summary>
-        public {{Name}}State {{name}} { get; } = new {{Name}}State();
+        public {{Name}}State {{StateProperty}} { get; } = new {{Name}}State();
     }
 {{/package}}
 }

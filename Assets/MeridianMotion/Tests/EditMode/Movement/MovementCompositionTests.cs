@@ -42,7 +42,7 @@ namespace MeridianMotion.Tests.EditMode.Movement
                 Is.EqualTo(new[]
                 {
                     typeof(BouncePads), typeof(Ziplines), typeof(RopeSwinging), typeof(Ledges), typeof(Vaulting),
-                    typeof(PushingAndPulling), typeof(WallClimbing), typeof(Swimming), typeof(WallRunning), typeof(WallSliding), typeof(Rolling),
+                    typeof(PushingAndPulling), typeof(Using), typeof(WallClimbing), typeof(Swimming), typeof(WallRunning), typeof(WallSliding), typeof(Rolling),
                     typeof(Crouching), typeof(Wading), typeof(FallAndAirHandling), typeof(WalkingAndRunning), typeof(Dashing), typeof(Jumping),
                 }),
                 "A new StandardMovementMode's components differ from this list. If you added a component to " +

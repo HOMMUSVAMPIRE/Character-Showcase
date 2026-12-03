@@ -8,7 +8,8 @@ namespace MeridianMotion.Characters
     /// Zz Floating: made by New Ability (Tools > Meridian Motion > New Ability…). As made, it's a small working
     /// ability to build on:
     /// it takes the character over and holds it where it is, hovering, for Zz Floating Duration, then lets go.
-    /// It starts within Zz Floating Reach of a ZzFloatingPoint in the level (see MeridianMotion.Levels.ZzFloatingPoint).
+    /// It starts within Zz Floating Reach of a ZzFloatingPoint in the level (see MeridianMotion.Levels.ZzFloatingPoint), the nearest, which it keeps
+    /// while it's under way (its state's target).
     /// Replace what it does with your ability: see docs/adding-an-ability.md, which says what each part is for.
     /// </summary>
     [Serializable]
@@ -40,10 +41,15 @@ namespace MeridianMotion.Characters
         public override void AdvanceTimers(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
             motor.zzFloating.timeLeft = MovementRules.CountDown(motor.zzFloating.timeLeft, step.deltaTime);
+            if (!motor.zzFloating.IsActive) { motor.zzFloating.target = null; }
         }
 
         /// <summary>Ends it at once: another ability took the character, or it was turned off while under way.</summary>
-        public override void Interrupt(MovementStep step, MMotionMotor motor) => motor.zzFloating.timeLeft = 0f;
+        public override void Interrupt(MovementStep step, MMotionMotor motor)
+        {
+            motor.zzFloating.timeLeft = 0f;
+            motor.zzFloating.target = null;
+        }
 
         /// <summary>Carries on while it lasts, or starts if it can, holding the character where it is.</summary>
         public override bool TakeOver(MovementStep step, StepInputs inputs, MMotionMotor motor)
@@ -51,7 +57,7 @@ namespace MeridianMotion.Characters
             ZzFloatingState state = motor.zzFloating;
             if (!state.IsActive)
             {
-                if (!CanStart(inputs, motor)) { return false; }
+                if (!CanStart(step, inputs, motor)) { return false; }
                 state.timeLeft = zzFloatingDuration * motor.DurationScale;
                 Mode.InterruptOthers(step, motor, this);
             }
@@ -69,28 +75,43 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>Whether Zz Floating can start this step: turned on by a duration, and what starts it.</summary>
-        private bool CanStart(StepInputs inputs, MMotionMotor motor)
+        private bool CanStart(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
             if (zzFloatingDuration <= 0f) { return false; }
-            if (!WithinZzFloatingReach(motor)) { return false; }
+            // The usual conditions, as most abilities have them (keep those that fit, drop the rest): nothing else under way,
+            // and not crouched. And on the ground only, for one that is (as pushing a crate is): uncomment it.
+            if (Mode.AbilityInProgress(motor) || motor.crouch.IsCrouched) { return false; }
+            // if (!step.initialGrounded) { return false; }
+            if (!FindZzFloatingPoint(step.initialPosition, motor, out ZzFloatingPoint found, out _)) { return false; }
+            motor.zzFloating.target = found;
             return true;
         }
 
         /// <summary>
-        /// Whether a ZzFloatingPoint is within reach of the character (from its physics pose). Which one doesn't matter here;
-        /// an ability that chooses one breaks ties with StableOrder, so it chooses alike on every machine.
+        /// The ZzFloatingPoint the character could start at from a position (its feet): the nearest within Zz Floating Reach,
+        /// two as near chosen by StableOrder (InteractionOffers.Nearer), so every machine chooses alike. A query only: what
+        /// CanStart starts at, and what AddOffers offers (if it has one).
         /// </summary>
-        private bool WithinZzFloatingReach(MMotionMotor motor)
+        private bool FindZzFloatingPoint(Vector3 from, MMotionMotor motor, out ZzFloatingPoint found, out float distance)
         {
+            found = null;
+            distance = 0f;
+            Vector3 foundAt = default;
             float reach = zzFloatingReach * motor.HeightScale;
-            Vector3 position = motor.PhysicsPosition;
             // By index: a foreach over the list (an interface) would allocate every step.
             var elements = ZzFloatingPoint.All;
             for (int i = 0; i < elements.Count; i++)
             {
-                if ((elements[i].transform.position - position).sqrMagnitude <= reach * reach) { return true; }
+                // Its physics pose: on something moving, its Transform is only where it's drawn.
+                MMotionMotor.GetPhysicsPoseOn(elements[i].transform, out Vector3 position, out _);
+                float d = Vector3.Distance(position, from);
+                if (d > reach) { continue; }
+                if (!InteractionOffers.Nearer(d, position, found != null, distance, foundAt)) { continue; }
+                found = elements[i];
+                foundAt = position;
+                distance = d;
             }
-            return false;
+            return found != null;
         }
     }
 
@@ -99,6 +120,8 @@ namespace MeridianMotion.Characters
     {
         /// <summary>Seconds left of Zz Floating (0 when it isn't under way).</summary>
         public float timeLeft;
+        /// <summary>The ZzFloatingPoint it started at (kept while it's under way).</summary>
+        public MeridianMotion.Levels.ZzFloatingPoint target;
 
         /// <summary>Whether Zz Floating is under way.</summary>
         public bool IsActive => timeLeft > 0f;

@@ -11,8 +11,9 @@ namespace MeridianMotion.Tests.Animations
     /// <summary>
     /// Checks that the movement abilities show on the character's own model, through the shared Animator Controller
     /// (built from Mannequin Layout.asset): crouching, sliding, rolling, wall-running, hanging and climbing onto a ledge,
-    /// vaulting and sliding down a wall each play their state, a crouched model fits its lowered body, a hanging model's
-    /// hands reach up to the ledge, and the model moves smoothly into and out of them. (Getting about the level is
+    /// vaulting, sliding down a wall and using a switch each play their state, a crouched model fits its lowered body, a
+    /// hanging model's hands reach up to the ledge, a hand is on the switch as it's used, and the model moves smoothly
+    /// into and out of them. (Getting about the level is
     /// TraversalAnimationTests', the water WaterAnimationTests'.) In the SampleContent category, as they check the
     /// package's own controller and model.
     /// </summary>
@@ -42,6 +43,29 @@ namespace MeridianMotion.Tests.Animations
                 if (step == 0) { inputs.crouch = CharacterTestRig.Held(); }
                 return inputs;
             });
+        }
+
+        [UnityTest]
+        public IEnumerator UsingASwitch_PlaysUse_WithTheHandOnTheSwitchAsItsUsed([Values(1f, -1f)] float side)
+        {
+            yield return Spawn();
+            float size = rig.Controller.CurrentScale.y;
+            // In front of the character, a little to the side, at chest height, facing it: the hand on that side reaches it.
+            var levelSwitch = rig.Switch("switch", new Vector3(0.2f * side, 0.55f * rig.StandingHeight, 0.45f), Vector3.back);
+            Transform hand = animator.GetBoneTransform(side > 0f ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+            bool played = false;
+            float atUse = float.PositiveInfinity;
+            int steps = CharacterTestRig.StepsFor(rig.MovementSetting<float>("usingDuration") * rig.Movement.DurationScale) + 10;
+            yield return rig.Run(steps, step => step == 0 ? CharacterTestRig.Interact() : CharacterTestRig.Idle(), step =>
+            {
+                StepAnimator(step);
+                played |= InAnimatorState(HumanoidAnimatorStates.Use);
+                if (rig.Movement.lastStep.events.HasAny(MovementEvents.SwitchUsed)) { atUse = Vector3.Distance(hand.position, levelSwitch.transform.position); }
+            });
+            Assert.That(levelSwitch.IsOn, Is.True, "Test setup: the switch should be used.");
+            Assert.That(played, Is.True, $"The 'Use' state should play (the Animator is in '{CurrentAnimatorState()}').");
+            Assert.That(atUse, Is.LessThan(0.15f * size), "As the switch is used, the hand on its side should be on it.");
+            yield return ExpectState(HumanoidAnimatorStates.Locomotion, 0.5f, _ => CharacterTestRig.Idle());
         }
 
         [UnityTest]

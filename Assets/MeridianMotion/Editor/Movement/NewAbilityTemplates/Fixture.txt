@@ -29,8 +29,14 @@ namespace {{TestNamespace}}
             rig.Floor();
 {{#levelElement}}
             rig.Track(new GameObject("{{Element}}")).AddComponent<{{ElementFull}}>();
-            // At the element, it starts at once: not settled first, so the kit sees it start.
+{{#button}}
+            // Settled on the floor first, so at any size (the kit's Kit_AtAnotherSize) it's on the ground when it starts.
+            yield return SpawnCharacter(new Vector3(0f, 0.05f, 0f));
+{{/button}}
+{{^button}}
+            // At the element, it starts by itself at once: not settled first, so the kit sees it start.
             yield return SpawnCharacter(new Vector3(0f, 0.05f, 0f), settleSeconds: 0f);
+{{/button}}
 {{/levelElement}}
 {{^levelElement}}
             yield return SpawnCharacter(new Vector3(0f, 0.05f, 0f));
@@ -61,4 +67,15 @@ namespace {{TestNamespace}}
 {{/button}}
         }
     }
+{{#elementState}}
+
+    /// <summary>The checks every level element with state gets (LevelPartFixture): saved partway and put back, it goes on as it did.</summary>
+    [Category(TestArea.Levels)]
+    public class {{Element}}PartTests : LevelPartFixture<{{ElementFull}}>
+    {
+        protected override {{ElementFull}} Make() => rig.Track(new GameObject("{{Element}}")).AddComponent<{{ElementFull}}>();
+        protected override void Change({{ElementFull}} part) => part.Use();
+        protected override object Look({{ElementFull}} part) => part.UsedTick;
+    }
+{{/elementState}}
 }

@@ -195,6 +195,30 @@
       ]
     },
     {
+      "name": "the switch yard",
+      "pieces": [
+        {"piece": "Group", "parent": "", "name": "Switch Yard"},
+        {"piece": "Group", "parent": "Switch Yard", "name": "Walls"},
+        {"piece": "Group", "parent": "Switch Yard", "name": "Switches"},
+        {"piece": "Group", "parent": "Switch Yard", "name": "Gates"},
+        {"piece": "Wall", "parent": "Switch Yard/Walls", "name": "Wall (North)", "a": [-6, -31], "b": [12, -31], "y0": 0, "y1": 3, "thickness": 0.4, "openings": [[[-2, -31], 2.4, 0, 2.6], [[4, -31], 2.4, 0, 2.6], [[9.5, -31], 2.4, 0, 2.6]]},
+        {"piece": "Wall", "parent": "Switch Yard/Walls", "name": "Wall (West)", "a": [-6, -31], "b": [-6, -41], "y0": 0, "y1": 3, "thickness": 0.4, "openings": [[[-6, -36], 2.4, 0, 2.6]]},
+        {"piece": "Wall", "parent": "Switch Yard/Walls", "name": "Wall (South)", "a": [-6, -41], "b": [12, -41], "y0": 0, "y1": 3, "thickness": 0.4},
+        {"piece": "Wall", "parent": "Switch Yard/Walls", "name": "Wall (East)", "a": [12, -31], "b": [12, -41], "y0": 0, "y1": 3, "thickness": 0.4},
+        {"piece": "Switch", "parent": "Switch Yard/Switches", "id": "lever", "at": [-4, -30.8], "floor": 0, "facing": [0, 1], "kind": "toggle", "label": "Pull the lever"},
+        {"piece": "SwitchedGate", "parent": "Switch Yard/Gates", "switches": "lever", "centre": [-2, 1.3, -31], "size": [2.4, 2.6, 0.3], "travel": [0, -2.8, 0], "time": 0.8},
+        {"piece": "Switch", "parent": "Switch Yard/Switches", "id": "button", "at": [1.8, -30.8], "floor": 0, "facing": [0, 1], "kind": "momentary", "hold": 4, "label": "Press the button"},
+        {"piece": "SwitchedGate", "parent": "Switch Yard/Gates", "switches": "button", "centre": [4, 1.3, -31], "size": [2.4, 2.6, 0.3], "travel": [0, -2.8, 0], "time": 0.5},
+        {"piece": "Switch", "parent": "Switch Yard/Switches", "id": "left", "at": [7.6, -30.8], "floor": 0, "facing": [0, 1], "kind": "toggle", "label": "Pull the left lever"},
+        {"piece": "Switch", "parent": "Switch Yard/Switches", "id": "right", "at": [11.4, -30.8], "floor": 0, "facing": [0, 1], "kind": "toggle", "label": "Pull the right lever"},
+        {"piece": "SwitchedGate", "parent": "Switch Yard/Gates", "switches": "left,right", "centre": [9.5, 1.3, -31], "size": [2.4, 2.6, 0.3], "travel": [0, -2.8, 0], "time": 0.8, "all": true},
+        {"piece": "PushableCrate", "parent": "Switch Yard", "at": [9.5, -28.2], "floor": 0, "size": 1.2},
+        {"piece": "Switch", "parent": "Switch Yard/Switches", "id": "shortcut", "at": [-5.8, -38.5], "floor": 0, "facing": [1, 0], "kind": "once", "label": "Open the shortcut"},
+        {"piece": "SwitchedGate", "parent": "Switch Yard/Gates", "switches": "shortcut", "centre": [-6, 1.3, -36], "size": [2.4, 2.6, 0.3], "travel": [0, -2.8, 0], "time": 1.2, "yaw": 90},
+        {"piece": "FloorLabel", "parent": "Switch Yard", "text": "SWITCHES", "at": [3, -27], "height": 0, "facing": [0, 1]}
+      ]
+    },
+    {
       "name": "the ground",
       "pieces": [
         {"piece": "Ground", "parent": "", "half": 55, "openings": [[20, 14, 26, 22], [30, -3, 36, 3], [10, 25, 36, 38]]}

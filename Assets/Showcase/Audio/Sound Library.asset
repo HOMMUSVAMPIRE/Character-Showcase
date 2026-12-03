@@ -114,8 +114,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 70ecc2d7f83a14a9b8262217330eafef, type: 2}
   - {fileID: 11400000, guid: a5fd6f3de59414de08abc6af2226b377, type: 2}
   - {fileID: 11400000, guid: f541009ac3e0948e786af2c05f3b6176, type: 2}
+  - {fileID: 11400000, guid: 32b487db91afa4803b0ad50eec3f33f7, type: 2}
   buses:
   - {fileID: 11400000, guid: 1404872958fe44166a0d84862fefe596, type: 2}
   - {fileID: 11400000, guid: ee473a97449f5456fb83163e2f4e6161, type: 2}
   - {fileID: 11400000, guid: 3f65026e75a6e492a98667fba463d43b, type: 2}
-  lastGivenId: 101
+  lastGivenId: 102

@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 namespace MeridianMotion.Characters
 {
     /// <summary>
-    /// Writes a character's movement state, or the level's moving parts' (its ropes, pushables and shortcut gates), to bytes, and reads
+    /// Writes a character's movement state, or the level's saved parts' (its SavedLevelParts), to bytes, and reads
     /// them back into a character or level built the same way, on another machine even: what a server sends so a client
     /// can put its character exactly where the server has it (and step on from there identically), or a player joining
     /// can start a character mid-ability. The state is what MovementStateSnapshot saves in this process (the controller and
@@ -30,7 +30,8 @@ namespace MeridianMotion.Characters
     {
         private static readonly byte[] CharacterMagic = Encoding.ASCII.GetBytes("CSCS");
         private static readonly byte[] WorldMagic = Encoding.ASCII.GetBytes("CSWS");
-        private const int FormatVersion = 1;
+        // A level's state of format 1 is still read (see StateSerializer.OldWorlds.cs).
+        private const int CharacterVersion = 1, WorldVersion = 2, OldWorldVersion = 1;
 
         /// <summary>Writes the character's state (see the class summary). Between steps.</summary>
         public static byte[] WriteCharacter(MMotionMotor character)
@@ -39,7 +40,7 @@ namespace MeridianMotion.Characters
             using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
             {
                 writer.Write(CharacterMagic);
-                writer.Write(FormatVersion);
+                writer.Write(CharacterVersion);
                 var graph = new GraphWriter(writer, character.transform);
                 foreach (object root in Roots(character)) { graph.WriteRoot(root, typeof(MonoBehaviour)); }
                 MMotionMotor.GetPhysicsPose(character.transform, out Vector3 position, out Quaternion rotation);
@@ -58,7 +59,7 @@ namespace MeridianMotion.Characters
         {
             using var stream = new MemoryStream(state);
             using var reader = new BinaryReader(stream, Encoding.UTF8);
-            Expect(reader, CharacterMagic, "a character's state");
+            Expect(reader, CharacterMagic, CharacterVersion, "a character's state");
             var graph = new GraphReader(reader, character.transform);
             foreach (object root in Roots(character)) { graph.ReadRoot(root, typeof(MonoBehaviour)); }
             Vector3 position = GraphReader.ReadVector3(reader);
@@ -91,8 +92,8 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>
-        /// Writes the level's moving parts' own state: each rope (how it swings, who holds it), each pushable object
-        /// (where it is, how fast it's falling, who holds it) and each shortcut gate (when it opened), by StableId. Platforms need none: they go by the level's
+        /// Writes the level's saved parts' state (each SavedLevelPart's, by its StableId: the state objects its elements
+        /// handed over, each by its type's name, and its pose). Platforms need none: they go by the level's
         /// clock (LevelClock), which the reader sets itself. With include, only the parts it takes (a part of the level a
         /// character keeps to: the reader puts back what was written, and leaves the rest as they are). With character, a
         /// part that character holds (a rope it swings on, a crate it pushes) names it as the character, not by its
@@ -100,22 +101,26 @@ namespace MeridianMotion.Characters
         /// spawned, and in what order, so a keyframe from partway through a run could name one another session hasn't
         /// got. Read it with the same character (ReadWorld's).
         /// </summary>
-        public static byte[] WriteWorld(Predicate<MonoBehaviour> include = null, MMotionMotor character = null)
+        public static byte[] WriteWorld(Predicate<SavedLevelPart> include = null, MMotionMotor character = null)
         {
             using var stream = new MemoryStream();
             using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
             {
                 writer.Write(WorldMagic);
-                writer.Write(FormatVersion);
-                List<MonoBehaviour> parts = WorldStateSnapshot.MovingParts();
+                writer.Write(WorldVersion);
+                List<SavedLevelPart> parts = WorldStateSnapshot.SavedParts();
                 if (include != null) { parts.RemoveAll(part => !include(part)); }
                 writer.Write(parts.Count);
                 var graph = new GraphWriter(writer, character != null ? character.transform : null);
-                foreach (MonoBehaviour part in parts)
+                foreach (SavedLevelPart part in parts)
                 {
                     writer.Write(StableId.Of(part.transform));
-                    writer.Write((byte)KindOf(part));
-                    graph.WriteRoot(part, typeof(MonoBehaviour));
+                    writer.Write(part.States.Count);
+                    foreach (object state in part.States)
+                    {
+                        writer.Write(NameOf(state.GetType()));
+                        graph.WriteRoot(state, null);
+                    }
                     MMotionMotor.GetPhysicsPose(part.transform, out Vector3 position, out Quaternion rotation);
                     GraphWriter.Write(writer, position);
                     GraphWriter.Write(writer, rotation);
@@ -125,30 +130,19 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>
-        /// Reads what WriteWorld wrote into the level's ropes, pushables and shortcut gates (found by StableId). With
-        /// character, a part written as held by WriteWorld's character is held by this one (without, it keeps whoever
-        /// holds it now).
+        /// Reads what WriteWorld wrote into the level's saved parts (found by StableId). With character, a part written as
+        /// held by WriteWorld's character is held by this one (without, it keeps whoever holds it now).
         /// </summary>
-        public static void ReadWorld(byte[] state, MMotionMotor character = null)
+        public static void ReadWorld(byte[] bytes, MMotionMotor character = null)
         {
-            using var stream = new MemoryStream(state);
+            using var stream = new MemoryStream(bytes);
             using var reader = new BinaryReader(stream, Encoding.UTF8);
-            Expect(reader, WorldMagic, "a level's state");
+            bool old = Expect(reader, WorldMagic, WorldVersion, "a level's state", OldWorldVersion) == OldWorldVersion;
             int count = reader.ReadInt32();
             var graph = new GraphReader(reader, character != null ? character.transform : null);
             for (int i = 0; i < count; i++)
             {
-                ulong id = reader.ReadUInt64();
-                var kind = (PartKind)reader.ReadByte();
-                Transform found = StableId.Resolve(id);
-                MonoBehaviour part = found == null ? null : kind switch
-                {
-                    PartKind.Rope => found.GetComponent<SwingRope>(),
-                    PartKind.Gate => found.GetComponent<ShortcutGate>(),
-                    _ => found.GetComponent<PushableBlock>(),
-                };
-                if (part == null) { throw new InvalidDataException($"The level has no {KindName(kind)} with ID {id:X16}: it isn't built the same way."); }
-                graph.ReadRoot(part, typeof(MonoBehaviour));
+                SavedLevelPart part = old ? ReadOldPart(reader, graph) : ReadPart(reader, graph);
                 Vector3 position = GraphReader.ReadVector3(reader);
                 Quaternion rotation = GraphReader.ReadQuaternion(reader);
                 Rigidbody body = part.GetComponent<Rigidbody>();
@@ -166,30 +160,36 @@ namespace MeridianMotion.Characters
             Physics.SyncTransforms();
         }
 
-        // What each of the level's moving parts is, written before its state (as a byte: a level written before gates were
-        // one of them wrote a bool, rope or not, which reads as Pushable or Rope).
-        private enum PartKind : byte { Pushable = 0, Rope = 1, Gate = 2 }
-
-        private static PartKind KindOf(MonoBehaviour part) => part switch
+        private static SavedLevelPart ReadPart(BinaryReader reader, GraphReader graph)
         {
-            SwingRope => PartKind.Rope,
-            ShortcutGate => PartKind.Gate,
-            _ => PartKind.Pushable,
-        };
+            ulong id = reader.ReadUInt64();
+            SavedLevelPart part = PartAt(id);
+            int states = reader.ReadInt32();
+            for (int i = 0; i < states; i++)
+            {
+                string name = reader.ReadString();
+                graph.ReadRoot(part.StateOf(TypeNamed(name)) ?? throw NoState(id, name), null);
+            }
+            return part;
+        }
 
-        private static string KindName(PartKind kind) => kind switch
+        private static SavedLevelPart PartAt(ulong id)
         {
-            PartKind.Rope => "rope",
-            PartKind.Gate => "shortcut gate",
-            _ => "pushable object",
-        };
+            Transform found = StableId.Resolve(id);
+            SavedLevelPart part = found != null ? found.GetComponent<SavedLevelPart>() : null;
+            return part != null ? part : throw new InvalidDataException($"The level has no {nameof(SavedLevelPart)} with ID {id:X16}: it isn't built the same way.");
+        }
 
-        private static void Expect(BinaryReader reader, byte[] magic, string what)
+        private static InvalidDataException NoState(ulong id, string what) =>
+            new($"The level's part with ID {id:X16} keeps no {what} state: it isn't built the same way.");
+
+        private static int Expect(BinaryReader reader, byte[] magic, int expected, string what, int alsoRead = 0)
         {
             byte[] read = reader.ReadBytes(magic.Length);
             if (read.Length != magic.Length || Encoding.ASCII.GetString(read) != Encoding.ASCII.GetString(magic)) { throw new InvalidDataException($"Not {what}."); }
             int version = reader.ReadInt32();
-            if (version != FormatVersion) { throw new InvalidDataException($"{what} of format {version}; this reads {FormatVersion}."); }
+            if (version != expected && (alsoRead == 0 || version != alsoRead)) { throw new InvalidDataException($"{what} of format {version}; this reads {expected}."); }
+            return version;
         }
 
         // ---- What's written for each value ----

@@ -21,8 +21,8 @@ namespace Abilities.Tests
         {
             rig.Floor();
             rig.Track(new GameObject("ZzGlidingPoint")).AddComponent<ZzGlidingPoint>();
-            // At the element, it starts at once: not settled first, so the kit sees it start.
-            yield return SpawnCharacter(new Vector3(0f, 0.05f, 0f), settleSeconds: 0f);
+            // Settled on the floor first, so at any size (the kit's Kit_AtAnotherSize) it's on the ground when it starts.
+            yield return SpawnCharacter(new Vector3(0f, 0.05f, 0f));
         }
 
         protected override StepInputs InputsFor(int step) => step == 0 ? CharacterTestRig.Interact() : CharacterTestRig.Idle();

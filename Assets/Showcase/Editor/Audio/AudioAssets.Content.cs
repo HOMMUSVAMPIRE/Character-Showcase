@@ -69,6 +69,7 @@ namespace MeridianMotion.Showcase.Audio.EditorTools
             new("Zipline Attach", "ZiplineStarted"),
             new("Zipline Detach", "ZiplineEnded"),
             new("Bounce", "Bounced"),
+            new("Switch Used", "SwitchUsed"),
             new("Dive", "DiveStarted"),
             new("Surface", "DiveEnded"),
         };

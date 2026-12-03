@@ -19,6 +19,7 @@ MonoBehaviour:
   - rid: 5929479653649547264
   - rid: 5929479653649547265
   - rid: 5929479653649547266
+  - rid: 5929479970037170176
   - rid: 5929479653649547267
   - rid: 5929479671128260608
   - rid: 5929479653649547268
@@ -81,6 +82,11 @@ MonoBehaviour:
         ledgeSnapSpeed: 12
         ledgeClimbInset: 0.1
         ledgeRegrabDelay: 0.4
+        ledgeClimbOnInput: 1
+        ledgeClimbInputAngle: 50
+        ledgeQuickClimbDuration: 0.4
+        ledgeClimbSpeedKept: 0.6
+        ledgeQuickClimbWindow: 0.25
     - rid: 5929479653649547265
       type: {class: Vaulting, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
       data:
@@ -117,6 +123,10 @@ MonoBehaviour:
         wallClimbRegrabDelay: 0.4
         wallClimbEnterDuration: 0.4
         wallClimbExitDuration: 0.7
+        wallClimbLeapDistance: 1.6
+        wallClimbLeapDuration: 0.3
+        wallClimbCatchDuration: 0.15
+        ladderSlideSpeed: 6
     - rid: 5929479653649547268
       type: {class: WallRunning, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
       data:
@@ -363,3 +373,12 @@ MonoBehaviour:
         wadeStartDepth: 0.1
         wadeSpeedMultiplier: 0.5
         wadeMaxDepth: 1
+    - rid: 5929479970037170176
+      type: {class: Using, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
+      data:
+        enabled: 1
+        usingDuration: 0.6
+        useMoment: 0.25
+        usingInputBuffer: 0.1
+        usingReach: 1.2
+        usingMaxAngle: 70

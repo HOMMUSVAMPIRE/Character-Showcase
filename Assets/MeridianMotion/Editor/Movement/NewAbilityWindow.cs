@@ -67,6 +67,16 @@ namespace MeridianMotion.EditorTools
                 "The button a press of which starts it, or None. A button of its own is a step of its own (see AGENTS.md, Input)."), answers.button);
             answers.levelElement = EditorGUILayout.Toggle(new GUIContent("At A Level Element",
                 "It starts near a level element of its own, made with it (as a zipline is caught near a cable)."), answers.levelElement);
+            if (answers.levelElement)
+            {
+                EditorGUI.indentLevel++;
+                answers.elementName = EditorGUILayout.TextField(new GUIContent("Element Name",
+                    "The level element's class name (LevelSwitch, say), or blank for the ability's name and Point."), answers.elementName);
+                answers.elementState = EditorGUILayout.Toggle(new GUIContent("Has State",
+                    "It has something that changes as the game runs (on or off, how far open), saved with the level so a rollback or " +
+                    "a replay puts it back, with tests that it is."), answers.elementState);
+                EditorGUI.indentLevel--;
+            }
             answers.needsIK = EditorGUILayout.Toggle(new GUIContent("Needs IK",
                 "It gets an IK component of its own, placing the limbs while it's under way (hands on what it holds, say), " +
                 "which every humanoid model gets once Prepare Humanoid Models runs."), answers.needsIK);
@@ -98,7 +108,44 @@ namespace MeridianMotion.EditorTools
                 EditorGUILayout.Space();
                 if (GUILayout.Button("Make It", GUILayout.Height(28f))) { Make(changes); }
             }
+            DrawAddFlag();
             EditorGUILayout.EndScrollView();
+        }
+
+        private bool addingFlag, flagIsState;
+        private string newFlag = "", flagMessage = "";
+
+        // Another flag for a project's ability (a one-off event, a second state), its bit from the project's ledger.
+        private void DrawAddFlag()
+        {
+            EditorGUILayout.Space();
+            addingFlag = EditorGUILayout.Foldout(addingFlag, "Add A Flag To A Project's Ability", true);
+            if (!addingFlag) { return; }
+            newFlag = EditorGUILayout.TextField(new GUIContent("Flag", "The ability's class and the flag's name (GroundPound.Landed, say)."), newFlag);
+            flagIsState = EditorGUILayout.Toggle(new GUIContent("Is A State", "A state (it lasts) rather than an event (a moment)."), flagIsState);
+            if (GUILayout.Button("Add It"))
+            {
+                try
+                {
+                    string lines = AddFlag(newFlag, !flagIsState);
+                    EditorGUIUtility.systemCopyBuffer = lines;
+                    flagMessage = "Recorded in the ledger. Copied, to paste into the ability's [MovementFlags] class (its Flags.cs):\n" + lines;
+                }
+                catch (ArgumentException exception) { flagMessage = exception.Message; }
+            }
+            if (flagMessage.Length > 0) { EditorGUILayout.HelpBox(flagMessage, MessageType.Info); }
+        }
+
+        /// <summary>Records a project's flag ([Class].[Field]) in its ledger and returns the lines that declare it. Throws ArgumentException if it can't.</summary>
+        private static string AddFlag(string flag, bool isEvent)
+        {
+            int dot = flag.IndexOf('.');
+            string path = AbilityScaffold.LedgerPath(new AbilityScaffold.Answers());
+            (_, string lines) = AbilityScaffold.GiveProjectFlag(ReadProjectFile(path), dot > 0 ? flag[..dot] : "", dot > 0 ? flag[(dot + 1)..] : "", isEvent, out string ledger);
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(ProjectRoot, path)));
+            File.WriteAllText(Path.Combine(ProjectRoot, path), ledger);
+            AssetDatabase.Refresh();
+            return lines;
         }
 
         // Where it goes: just after one of the default components, chosen from their list.
@@ -181,10 +228,26 @@ namespace MeridianMotion.EditorTools
                     return;
                 }
                 List<string> modes = MovementModeSync.AddToProjectModes(type, pending.after, pending.modes ?? new List<string>());
+                WarnIfTheCharacterHasntIt(type);
                 Debug.Log($"[New Ability] {pending.name} is made{(modes.Count > 0 ? $", and turned on in {string.Join(", ", modes)}" : ", and in no movement asset yet")}. " +
                           "Next: write what it does in its component, run its tests (Test Runner, PlayMode: " + AbilityScaffold.ProjectTestsAssembly +
                           "), and add it to a character's movement with its inspector. See docs/adding-an-ability.md.");
             };
+        }
+
+        /// <summary>
+        /// Says so if the Character prefab (Set Up Scene's) moves with a movement asset that hasn't the ability: the
+        /// package's, which a project's ability is never added to. A project's characters need movement of their own (New
+        /// Character makes a copy for each) for it to do anything.
+        /// </summary>
+        private static void WarnIfTheCharacterHasntIt(Type type)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterSceneSetup.CharacterPrefabPath);
+            AbilityMovementMode mode = prefab != null && prefab.TryGetComponent(out MMotionMotor motor) ? motor.movementMode as AbilityMovementMode : null;
+            if (mode == null || mode.Get(type, includeDisabled: true) != null) { return; }
+            Debug.LogWarning($"[New Ability] The Character prefab moves with {AssetDatabase.GetAssetPath(mode)}, which hasn't " +
+                             $"{MovementComponent.DisplayNameOf(type)}: the package's own, which a project's ability isn't added to. Give your " +
+                             "characters movement of their own (New Character makes a copy for each) and add it there. See docs/adding-an-ability.md.");
         }
 
         /// <summary>A project's ability's component type, by its class name (in the project's abilities' assembly), or null.</summary>
@@ -195,9 +258,10 @@ namespace MeridianMotion.EditorTools
         /// <summary>
         /// For -executeMethod: makes the ability given by -abilityName [Name], with -target [Project|Package] (Project unless
         /// given), -kind [TakesOver|OnTopOfWalking], -button [None|Jump|Dash|Crouch|Roll|Interact], -after [a default
-        /// component, or first], -area [Abilities|Traversal] and -levelElement and -needsIK, then exits (code 1 if it can't).
-        /// Once it's compiled, give it to the movement modes: a project's with AddToProjectModesFromCommandLine (the same
-        /// -abilityName and -after, and -modes), a package's with MovementModeSync.AddToAllModesFromCommandLine.
+        /// component, or first], -area [Abilities|Traversal] and -levelElement (with -elementName [Name], its class name, or the
+        /// ability's and Point, and -elementState if it has state) and -needsIK, then exits (code 1 if it can't).
+        /// Once it's compiled, give it to the movement modes with AddToModesFromCommandLine (the same -abilityName and -after,
+        /// and -modes for a project's).
         /// </summary>
         public static void MakeFromCommandLine()
         {
@@ -205,6 +269,8 @@ namespace MeridianMotion.EditorTools
             {
                 name = CommandLine.Argument("-abilityName") ?? "",
                 levelElement = CommandLine.Has("-levelElement"),
+                elementName = CommandLine.Argument("-elementName") ?? "",
+                elementState = CommandLine.Has("-elementState"),
                 needsIK = CommandLine.Has("-needsIK"),
             };
             string after = CommandLine.Argument("-after");
@@ -224,10 +290,27 @@ namespace MeridianMotion.EditorTools
             }
             List<string> written = AbilityScaffold.Write(AbilityScaffold.Plan(made, ReadProjectFile, ReadTemplate), ProjectRoot);
             Debug.Log($"[New Ability] Made {made.name}:\n" + string.Join("\n", written) + "\nNext, once it's compiled: -executeMethod " +
-                      (made.target == AbilityScaffold.Target.Project
-                          ? $"MeridianMotion.EditorTools.NewAbilityWindow.AddToProjectModesFromCommandLine -abilityName {made.name}, to give it to the project's movement assets."
-                          : "MeridianMotion.EditorTools.MovementModeSync.AddToAllModesFromCommandLine, to give it to the movement modes."));
+                      $"MeridianMotion.EditorTools.NewAbilityWindow.AddToModesFromCommandLine -abilityName {made.name} -after {made.after ?? "first"}, to give it to " +
+                      (made.target == AbilityScaffold.Target.Project ? "the project's movement assets." : "the movement modes."));
             CommandLine.Finish(true);
+        }
+
+        /// <summary>
+        /// For -executeMethod, once an ability made with MakeFromCommandLine is compiled: gives -abilityName [Name] to the
+        /// movement modes, wherever it was made: a project's as AddToProjectModesFromCommandLine does, the package's as
+        /// MovementModeSync.AddToAllModesFromCommandLine does. Then exits (code 1 if there's no such ability).
+        /// </summary>
+        public static void AddToModesFromCommandLine()
+        {
+            string name = CommandLine.Argument("-abilityName") ?? "";
+            if (ProjectAbilityType(name) != null) { AddToProjectModesFromCommandLine(); return; }
+            if (TypeCache.GetTypesDerivedFrom<MovementComponent>().Any(t => t.Name == name && t.Assembly == typeof(MovementComponent).Assembly))
+            {
+                MovementModeSync.AddToAllModesFromCommandLine();
+                return;
+            }
+            Debug.LogError($"[New Ability] There's no ability called '{name}', the project's or the package's (is it compiled?).");
+            CommandLine.Finish(false);
         }
 
         /// <summary>
@@ -250,8 +333,31 @@ namespace MeridianMotion.EditorTools
             List<string> paths = modes == "all" ? MovementModeSync.ProjectModes()
                 : modes == "none" ? new List<string>() : modes.Split(';').Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
             List<string> added = MovementModeSync.AddToProjectModes(type, after == "first" ? null : after, paths);
-            Debug.Log($"[New Ability] {name} added to {added.Count} movement asset(s).");
+            Debug.Log($"[New Ability] {name} added to {added.Count} movement asset(s){(added.Count > 0 ? ": " + string.Join(", ", added) : "")}.");
+            WarnIfTheCharacterHasntIt(type);
             CommandLine.Finish(true);
+        }
+
+        /// <summary>
+        /// For -executeMethod: gives a project's ability another flag of its own, -flag [Class].[Field] (an event, unless
+        /// -state), the next bit of the project's ledger (Character Flags.json, in its abilities' folder), recorded there;
+        /// logs the two lines to paste into the ability's Flags.cs, then exits (code 1 if it can't). The ledger never gives a
+        /// bit twice, so use this rather than choosing a bit by hand.
+        /// </summary>
+        public static void AddFlagFromCommandLine()
+        {
+            string flag = CommandLine.Argument("-flag") ?? "";
+            try
+            {
+                string lines = AddFlag(flag, isEvent: !CommandLine.Has("-state"));
+                Debug.Log($"[New Ability] {flag} is recorded in the ledger. Add these to its [MovementFlags] class:\n{lines}");
+                CommandLine.Finish(true);
+            }
+            catch (ArgumentException exception)
+            {
+                Debug.LogError("[New Ability] " + exception.Message);
+                CommandLine.Finish(false);
+            }
         }
 
         private static bool TryParse<T>(string value, ref T result) where T : struct, Enum

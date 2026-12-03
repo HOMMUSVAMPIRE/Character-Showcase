@@ -81,9 +81,12 @@ namespace MeridianMotion.Showcase.Audio.EditorTools
 
             var surfaces = Surfaces.ToDictionary(s => s.surface, s => Asset<SoundSurface>($"{SurfaceFolder}/{s.surface}.asset", surface => surface.SurfaceName = s.surface));
             SurfaceMap map = Asset<SurfaceMap>(SurfaceMapPath, newMap => newMap.Set(MaterialSurfaces(surfaces), surfaces[FallbackSurface], surfaces[GrassSurface]));
+            AddNewMaterials(map, surfaces);
 
-            Asset<CharacterSoundSet>(MannequinSetPath, set => FillCharacterSet(set, effects, surfaces, map, walkCadence: 2.2f, runCadence: 3f));
-            Asset<CharacterSoundSet>(FoxSetPath, set => FillCharacterSet(set, effects, surfaces, map, walkCadence: 4f, runCadence: 6f));
+            CharacterSoundSet mannequin = Asset<CharacterSoundSet>(MannequinSetPath, set => FillCharacterSet(set, effects, surfaces, map, walkCadence: 2.2f, runCadence: 3f));
+            CharacterSoundSet fox = Asset<CharacterSoundSet>(FoxSetPath, set => FillCharacterSet(set, effects, surfaces, map, walkCadence: 4f, runCadence: 6f));
+            AddNewEvents(mannequin, effects, surfaces);
+            AddNewEvents(fox, effects, surfaces);
             Asset<LevelSoundSet>(LevelSetPath, set =>
             {
                 set.CheckpointReached = Sound("Level", "Checkpoint Reached", effects, LevelPriority, Spatial.TwoD);
@@ -168,22 +171,68 @@ namespace MeridianMotion.Showcase.Audio.EditorTools
             return entries.ToArray();
         }
 
+        /// <summary>
+        /// Gives a map (made before) the level materials made since (a material's moving variant, made the first time
+        /// something of it moves): those of Surfaces' it hasn't, mapped as a new map would map them. What it has, hand-edited
+        /// or not, is left as it is.
+        /// </summary>
+        private static void AddNewMaterials(SurfaceMap map, Dictionary<string, SoundSurface> surfaces)
+        {
+            if (map == null) { return; }
+            var entries = map.ByMaterial.ToList();
+            int had = entries.Count;
+            foreach (SurfaceMap.MaterialSurface entry in MaterialSurfaces(surfaces))
+            {
+                if (entries.All(e => e.material != entry.material)) { entries.Add(entry); }
+            }
+            if (entries.Count == had) { return; }
+            map.Set(entries.ToArray(), map.Fallback, map.Grass);
+            EditorUtility.SetDirty(map);
+            AssetDatabase.SaveAssetIfDirty(map);
+            made += entries.Count - had;
+        }
+
+        /// <summary>
+        /// Gives a character's set (made before) a row for each of the one-shot events made since (OneShots' that it has no
+        /// row for: a new ability's, say), its Sound Event made empty where it's missing; the rows it has, hand-edited or
+        /// not, are left as they are. A row taken out by hand comes back on the next run: to silence an event, leave its
+        /// Sound Event without clips instead.
+        /// </summary>
+        private static void AddNewEvents(CharacterSoundSet set, AudioBus effects, Dictionary<string, SoundSurface> surfaces)
+        {
+            if (set == null) { return; }
+            var rows = set.Events.ToList();
+            int had = rows.Count;
+            foreach (var shot in OneShots.Where(shot => rows.All(row => row.eventName != shot.eventName)))
+            {
+                rows.Add(EventRow(shot, effects, surfaces));
+            }
+            if (rows.Count == had) { return; }
+            set.Events = rows.ToArray();
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssetIfDirty(set);
+            made += rows.Count - had;
+        }
+
+        /// <summary>A character set's row for a one-shot event: its Sound Event (one per surface, by surface), made empty where it's missing.</summary>
+        private static EventSound EventRow(OneShot shot, AudioBus effects, Dictionary<string, SoundSurface> surfaces)
+        {
+            SurfaceSound[] bySurface = shot.bySurface ? BySurface(shot.sound, effects, surfaces, OneShotPriority) : new SurfaceSound[0];
+            return new EventSound
+            {
+                eventName = shot.eventName,
+                sound = shot.bySurface ? bySurface[0].sound : Sound("Character", shot.sound, effects, OneShotPriority, Spatial.ThreeD),
+                bySurface = bySurface,
+                strengthFrom = shot.strength,
+                minSpeed = shot.minSpeed,
+            };
+        }
+
         private static void FillCharacterSet(CharacterSoundSet set, AudioBus effects, Dictionary<string, SoundSurface> surfaces,
                                              SurfaceMap map, float walkCadence, float runCadence)
         {
             set.Surfaces = map;
-            set.Events = OneShots.Select(shot =>
-            {
-                SurfaceSound[] bySurface = shot.bySurface ? BySurface(shot.sound, effects, surfaces, OneShotPriority) : new SurfaceSound[0];
-                return new EventSound
-                {
-                    eventName = shot.eventName,
-                    sound = shot.bySurface ? bySurface[0].sound : Sound("Character", shot.sound, effects, OneShotPriority, Spatial.ThreeD),
-                    bySurface = bySurface,
-                    strengthFrom = shot.strength,
-                    minSpeed = shot.minSpeed,
-                };
-            }).ToArray();
+            set.Events = OneShots.Select(shot => EventRow(shot, effects, surfaces)).ToArray();
             set.Loops = Loops.Select(loop => new StateLoop
             {
                 stateName = loop.state,

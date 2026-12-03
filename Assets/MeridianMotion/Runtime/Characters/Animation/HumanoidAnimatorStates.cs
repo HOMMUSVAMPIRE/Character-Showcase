@@ -43,6 +43,8 @@ namespace MeridianMotion.Characters
         public const string Vault = "Vault";
         /// <summary>Holding an object to push or pull it.</summary>
         public const string Push = "Push";
+        /// <summary>Using a switch.</summary>
+        public const string Use = "Use";
         /// <summary>Swinging on a rope.</summary>
         public const string RopeSwing = "Rope Swing";
         /// <summary>Riding a zipline.</summary>

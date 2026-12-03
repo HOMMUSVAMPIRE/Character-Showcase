@@ -19,6 +19,7 @@ MonoBehaviour:
   - rid: 5929479653649547264
   - rid: 5929479653649547265
   - rid: 5929479653649547266
+  - rid: 5929479970037170177
   - rid: 5929479653649547267
   - rid: 5929479671128260608
   - rid: 5929479653649547268
@@ -63,6 +64,10 @@ MonoBehaviour:
         ropeMaxSwingSpeed: 14
         ropeJumpUpSpeed: 8
         ropeRegrabDelay: 0.6
+        ropeCatchRadius: 2
+        ropeCatchPull: 8
+        ropeSlideDownSpeed: 3
+        ropeHangKneeHeight: 0.28
     - rid: 5929479653649547264
       type: {class: Ledges, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
       data:
@@ -77,6 +82,11 @@ MonoBehaviour:
         ledgeSnapSpeed: 12
         ledgeClimbInset: 0.1
         ledgeRegrabDelay: 0.4
+        ledgeClimbOnInput: 1
+        ledgeClimbInputAngle: 50
+        ledgeQuickClimbDuration: 0.4
+        ledgeClimbSpeedKept: 0.6
+        ledgeQuickClimbWindow: 0.25
     - rid: 5929479653649547265
       type: {class: Vaulting, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
       data:
@@ -113,6 +123,10 @@ MonoBehaviour:
         wallClimbRegrabDelay: 0.4
         wallClimbEnterDuration: 0.4
         wallClimbExitDuration: 0.7
+        wallClimbLeapDistance: 1.6
+        wallClimbLeapDuration: 0.3
+        wallClimbCatchDuration: 0.15
+        ladderSlideSpeed: 6
     - rid: 5929479653649547268
       type: {class: WallRunning, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
       data:
@@ -126,6 +140,7 @@ MonoBehaviour:
         wallRunCheckDistance: 0.3
         wallRunClearance: 0.25
         wallRunMinHeight: 0.5
+        wallRunOnAnyWall: 0
         wallRunMaxWallTilt: 45
         wallRunCooldown: 0.35
         wallRunFootHeight: 0.2
@@ -141,6 +156,7 @@ MonoBehaviour:
         wallSlideMaxDuration: 3
         wallSlideMaxAngle: 15
         wallSlideCheckDistance: 0.2
+        wallSlideOnAnyWall: 0
         wallSlideMinHeight: 0.5
         wallSlideJumpUpSpeed: 12
         wallSlideJumpAwaySpeed: 9
@@ -198,6 +214,7 @@ MonoBehaviour:
         slideEndSpeed: 3
         slideMaxDuration: 2
         slideSteering: 90
+        dashSlideWindow: 0.1
     - rid: 5929479654395346944
       type: {class: Dashing, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
       data:
@@ -240,6 +257,8 @@ MonoBehaviour:
         groundJump:
           minJumpHeight: 0.75
           maxJumpHeight: 2
+          apexHangTime: 0
+          apexHangGravity: 0
         airJumps: []
         jumpInputBuffer: 0.1
         coyoteTime: 0.1
@@ -349,3 +368,13 @@ MonoBehaviour:
         enabled: 1
         wadeStartDepth: 0.1
         wadeSpeedMultiplier: 0.5
+        wadeMaxDepth: 1
+    - rid: 5929479970037170177
+      type: {class: Using, ns: MeridianMotion.Characters, asm: MeridianMotion.Characters}
+      data:
+        enabled: 0
+        usingDuration: 0.6
+        useMoment: 0.25
+        usingInputBuffer: 0.1
+        usingReach: 1.2
+        usingMaxAngle: 70

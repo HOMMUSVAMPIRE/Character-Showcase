@@ -158,7 +158,7 @@ namespace MeridianMotion.Tests.InputAndDeterminism
 
         // ---- Saved and put back ----
 
-        public enum Ability { Jumping, WallClimbing, Ziplining, OnAMovingPlatform, ChangingSize, RopeSwinging, Pushing }
+        public enum Ability { Jumping, WallClimbing, Ziplining, OnAMovingPlatform, ChangingSize, RopeSwinging, Pushing, UsingASwitch }
 
         private IEnumerator SetUp(Ability ability)
         {
@@ -188,6 +188,12 @@ namespace MeridianMotion.Tests.InputAndDeterminism
                     // As tall as PushPullTests' (too tall to vault), just ahead.
                     rig.PushableBox(new Vector3(0f, 0.75f, rig.Position.z + rig.FrontExtent + 0.1f + 0.75f), Vector3.one * 1.5f, 1f, true);
                     break;
+                case Ability.UsingASwitch:
+                    yield return rig.StandOnFloor();
+                    // A lever just ahead, and the gate it opens further on: the switch's state and the gate's are the level's.
+                    MeridianMotion.Levels.LevelSwitch lever = rig.Switch("lever", rig.Position + new Vector3(0f, 0.9f, 0.5f), Vector3.back);
+                    rig.SwitchedGate(rig.Position + new Vector3(0f, 1.5f, 6f), new Vector3(4f, 3f, 0.5f), new Vector3(0f, -3f, 0f), 0.5f, false, lever);
+                    break;
                 default:
                     yield return rig.StandOnFloor();
                     break;
@@ -208,6 +214,8 @@ namespace MeridianMotion.Tests.InputAndDeterminism
                 case Ability.RopeSwinging: return step >= 10 && step < 22 ? CharacterTestRig.Jump(Vector3.forward) : CharacterTestRig.Move(step < 10 ? Vector3.forward : Vector3.zero);
                 // Taking hold of the box and pushing it, then pulling it back.
                 case Ability.Pushing: return CharacterTestRig.Interact(step < 50 ? Vector3.forward : Vector3.back);
+                // Using the lever, so it's under way (and not yet used) at the saves, then again later to shut its gate.
+                case Ability.UsingASwitch: return step == 20 || step == 50 ? CharacterTestRig.Interact() : CharacterTestRig.Idle();
                 default:
                     if (step == 3) { rig.Controller.SetScale(new Vector3(1.4f, 1.4f, 1.4f)); }
                     return CharacterTestRig.Move(Vector3.forward * 0.5f);
@@ -221,6 +229,7 @@ namespace MeridianMotion.Tests.InputAndDeterminism
             Ability.Ziplining => CharacterState.Ziplining,
             Ability.RopeSwinging => CharacterState.RopeSwinging,
             Ability.Pushing => CharacterState.Grabbing,
+            Ability.UsingASwitch => CharacterState.Using,
             _ => null,
         };
 

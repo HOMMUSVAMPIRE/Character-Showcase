@@ -51,7 +51,7 @@ namespace MeridianMotion.Characters
             ZzHoveringState state = motor.zzHovering;
             if (!state.IsActive)
             {
-                if (!CanStart(inputs, motor)) { return false; }
+                if (!CanStart(step, inputs, motor)) { return false; }
                 state.timeLeft = zzHoveringDuration * motor.DurationScale;
                 Mode.InterruptOthers(step, motor, this);
             }
@@ -69,10 +69,15 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>Whether Zz Hovering can start this step: turned on by a duration, and what starts it.</summary>
-        private bool CanStart(StepInputs inputs, MMotionMotor motor)
+        private bool CanStart(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
             if (zzHoveringDuration <= 0f) { return false; }
-            return motor.zzHovering.press.Consume(inputs.interact, zzHoveringInputBuffer);
+            // The usual conditions, as most abilities have them (keep those that fit, drop the rest): nothing else under way,
+            // and not crouched. And on the ground only, for one that is (as pushing a crate is): uncomment it.
+            if (Mode.AbilityInProgress(motor) || motor.crouch.IsCrouched) { return false; }
+            // if (!step.initialGrounded) { return false; }
+            if (!motor.zzHovering.press.Consume(inputs.interact, zzHoveringInputBuffer)) { return false; }
+            return true;
         }
     }
 

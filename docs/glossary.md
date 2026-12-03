@@ -105,6 +105,8 @@ Terms this project uses with a meaning of its own, and where each is explained. 
 
 **Rule (UI).** A `UIRule` asset a control can be gated on (shown, or usable, only while it's permitted), which the game permits or not (`RulesService.Set`). See [Rule-gated controls](ui.md#rule-gated-controls).
 
+**Saved level part.** The component that saves the state of the level element beside it (`SavedLevelPart`: a rope's swing, a gate's opening, or a project's own element's), so a rollback or a replay puts it back. See [State of its own](adding-an-ability.md#state-of-its-own).
+
 **Set Up Scene.** The editor tool that makes a level playable (`CharacterSceneSetup`): it adds the spawner, with the level's spawn markers as its spawn points, the input manager and the camera, and tells the course timers who's racing. It runs `LevelFixtureSetup` too, for fixtures not set up yet. See [Spawning the Character](spawning.md).
 
 **Size scaling.** How the movement changes with the character's size: in proportion (a scaled copy) or naturally (as real animals do). The MMotionMotor's Size Scaling. See [Character Size](movement.md#character-size).
@@ -117,11 +119,13 @@ Terms this project uses with a meaning of its own, and where each is explained. 
 
 **Start Here.** The editor window (Tools > Meridian Motion > Start Here, `StartHereWindow`) with every everyday tool in sections (play it, characters, abilities, checking your work, learning), each with a line saying what it does, and the commands for the test and hygiene scripts. It opens by itself the first time a project is opened on a machine (its Open On First Load turns that off).
 
-**State snapshot.** A character's movement state saved between steps, to be put back (`MMotionMotor.SaveState`, `RestoreState`: a `MovementStateSnapshot`, in this process only), with the level's ropes and pushables saved beside it (`WorldStateSnapshot`). `MovementStateSummary` is its compact, unmanaged part (pose, momentum, state, clock, latest input frame). `StateSerializer` writes either to bytes and reads them into a character or level built the same way, naming the level's objects by their stable IDs. See [Automated Tests](testing.md) (`DeterminismTests`).
+**State snapshot.** A character's movement state saved between steps, to be put back (`MMotionMotor.SaveState`, `RestoreState`: a `MovementStateSnapshot`, in this process only), with the level's saved parts beside it (`WorldStateSnapshot`). `MovementStateSummary` is its compact, unmanaged part (pose, momentum, state, clock, latest input frame). `StateSerializer` writes either to bytes and reads them into a character or level built the same way, naming the level's objects by their stable IDs. See [Automated Tests](testing.md) (`DeterminismTests`).
 
 **Step tick.** The character's own clock, in whole steps, which movement times things by, so a movement simulation stepped faster than real time behaves the same. It has two counts: `MMotionMotor.InputTick`, the steps the character has taken, which its input frames are tagged with; and `StepIndex`, the step under way (inside a step, one more than `InputTick`), which timing goes by (keep the tick something happened at and ask `SecondsSince`; `StepTime` is it in seconds). `SetClock` starts both anywhere. See [State and assets](architecture.md#state-and-assets).
 
 **Step trace.** A record of a test run step by step (`StepTrace`): where the character was, how it was found on the ground, what collision did and how far its feet were above the ground under them, written to Logs/StepTraces by the ground contact tests. See [Testing](testing.md).
+
+**Switch.** A thing in a level a character uses with a press of Interact (`LevelSwitch`: a Toggle lever, a Momentary button, a Once switch), through the Using ability; what it does is whatever reads whether it's on (a `SwitchedGate`, or a scene's `LevelSwitchEvents`). Its state is saved with the level. See [Using switches](traversal.md#using-switches).
 
 **Takeover.** An ability taking the character for a physics step: the first component in the list whose `TakeOver` says it has the character moves it, and the others wait.
 

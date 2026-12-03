@@ -59,6 +59,21 @@ namespace MeridianMotion.Showcase.Tests.Audio
             }
         }
 
+        /// <summary>
+        /// A set made before an event was (Using's Switch Used, made after the sets) is given a row for it by Create Audio
+        /// Assets, rather than going without (AudioAssets.AddNewEvents).
+        /// </summary>
+        [Test]
+        public void TheSets_HaveARowForAnEventMadeAfterThem()
+        {
+            foreach (string path in SetPaths)
+            {
+                CharacterSoundSet set = Load<CharacterSoundSet>(path);
+                Assert.That(set.Events.Count(row => row.eventName == nameof(MovementEvents.SwitchUsed)), Is.EqualTo(1),
+                    $"{path} should have a row for a switch used.");
+            }
+        }
+
         [Test]
         public void EveryLevelMaterial_IsMapped()
         {
@@ -152,6 +167,7 @@ namespace MeridianMotion.Showcase.Tests.Audio
             Assert.That(Names(Event("Land (Hard) (Concrete)")), Is.EqualTo(Enumerable.Range(1, 3).Select(i => $"land_hard_concrete_{i:00}")));
             Assert.That(Names(Event("Ledge Grab")), Is.EqualTo(Enumerable.Range(1, 3).Select(i => $"ledge_grab_{i:00}")));
             Assert.That(Names(Event("Splash")), Has.All.StartsWith("splash_"));
+            Assert.That(Names(Event("Switch Used")), Is.EqualTo(Enumerable.Range(1, 3).Select(i => $"switch_click_{i:00}")));
             SoundEvent zipline = Event("Zipline Loop");
             Assert.That(Names(zipline), Is.EqualTo(new[] { "zipline_loop" }));
             Assert.That(zipline.Loop, Is.True);

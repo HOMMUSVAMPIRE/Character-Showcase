@@ -47,6 +47,12 @@ MonoBehaviour:
     surface: {fileID: 11400000, guid: 3d4af1e2a83e2442ebe4954634c2fdbb, type: 2}
   - material: {fileID: 2100000, guid: 3ef092cb63bc846699af42df189042dc, type: 2}
     surface: {fileID: 11400000, guid: 0a551ae8b88344d1a9b5d6a6524b1398, type: 2}
+  - material: {fileID: 2100000, guid: ca9edea19447d4a4fbf132749bb76381, type: 2}
+    surface: {fileID: 11400000, guid: 5219f706bd99944c7adff2eb8bda1288, type: 2}
+  - material: {fileID: 2100000, guid: 0f5c61f915cb341349a3e18a90eea9dd, type: 2}
+    surface: {fileID: 11400000, guid: 5219f706bd99944c7adff2eb8bda1288, type: 2}
+  - material: {fileID: 2100000, guid: 4304dc4ac2933423691935cd9a474d79, type: 2}
+    surface: {fileID: 11400000, guid: 5219f706bd99944c7adff2eb8bda1288, type: 2}
   fallback: {fileID: 11400000, guid: 5219f706bd99944c7adff2eb8bda1288, type: 2}
   grass: {fileID: 11400000, guid: 3d4af1e2a83e2442ebe4954634c2fdbb, type: 2}
   grassCover: 0.3

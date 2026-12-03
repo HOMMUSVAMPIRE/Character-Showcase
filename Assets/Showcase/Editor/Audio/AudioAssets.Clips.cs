@@ -40,7 +40,7 @@ namespace MeridianMotion.Showcase.Audio.EditorTools
             ("Wall Run Start", "traversal", "wall_run_start"), ("Wall Climb Start", "traversal", "wall_climb_start"),
             ("Rope Grab", "traversal", "rope_grab"), ("Rope Release", "traversal", "rope_release"),
             ("Zipline Attach", "traversal", "zipline_on"), ("Zipline Detach", "traversal", "zipline_off"),
-            ("Bounce", "traversal", "bounce_pad"), ("Splash", "water", "splash"), ("Dive", "water", "dive_under"),
+            ("Bounce", "traversal", "bounce_pad"), ("Switch Used", "traversal", "switch_click"), ("Splash", "water", "splash"), ("Dive", "water", "dive_under"),
             ("Surface", "water", "resurface"),
             ("Slide Loop", "surfaces/concrete", "slide_concrete_loop"), ("Wall Run Loop", "traversal", "wall_run_loop"),
             ("Zipline Loop", "traversal", "zipline_loop"),

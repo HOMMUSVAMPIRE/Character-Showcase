@@ -51,7 +51,7 @@ namespace MeridianMotion.Characters
             ZzBoostingState state = motor.zzBoosting;
             if (!state.IsActive)
             {
-                if (!CanStart(inputs, motor)) { return; }
+                if (!CanStart(step, inputs, motor)) { return; }
                 state.timeLeft = zzBoostingDuration * motor.DurationScale;
             }
             // Your ability's movement goes here. As made: on the way it faces (its physics pose's), at its speed.
@@ -68,10 +68,11 @@ namespace MeridianMotion.Characters
         }
 
         /// <summary>Whether Zz Boosting can start this step: turned on by a duration, and what starts it.</summary>
-        private bool CanStart(StepInputs inputs, MMotionMotor motor)
+        private bool CanStart(MovementStep step, StepInputs inputs, MMotionMotor motor)
         {
             if (zzBoostingDuration <= 0f) { return false; }
-            return motor.zzBoosting.press.Consume(inputs.jump, zzBoostingInputBuffer);
+            if (!motor.zzBoosting.press.Consume(inputs.jump, zzBoostingInputBuffer)) { return false; }
+            return true;
         }
     }
 

@@ -53,7 +53,7 @@ namespace MeridianMotion.Characters
         /// Saves the character's movement state as it is now (between steps): the controller and everything of its own
         /// it reaches (its body, each ability's state, its input state, its last steps' data), its MMotionCharacter's
         /// (a change of size under way), its input source's if that's on it (an AI's progress), and its Rigidbody's pose.
-        /// The level's ropes and pushables are saved apart (WorldStateSnapshot). Allocates: for a rollback, not every step.
+        /// The level's own state is saved apart (WorldStateSnapshot). Allocates: for a rollback, not every step.
         /// </summary>
         public MovementStateSnapshot SaveState()
         {

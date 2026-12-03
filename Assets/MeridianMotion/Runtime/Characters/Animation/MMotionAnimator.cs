@@ -313,6 +313,8 @@ namespace MeridianMotion.Characters
             if (swinging) { motor.ropeSwing.TryGetGrip(out gripPoint, out gripDirection); }
             // The cable straight above the character as it's drawn (its transform's interpolated pose).
             else if (ziplining) { motor.zipline.TryGetGrip(transform.position, out gripPoint, out gripDirection); }
+            MeridianMotion.Levels.LevelSwitch used = step.state.HasAny(CharacterState.Using) && motor != null ? motor.use.target : null;
+            Vector3 usePoint = used == null ? Vector3.zero : used.Handle != null ? used.Handle.position : used.transform.position;
             return new CharacterAnimationState
             {
                 deltaTime = deltaTime,
@@ -371,6 +373,8 @@ namespace MeridianMotion.Characters
                 diving = step.state.HasAny(CharacterState.Diving),
                 gripPoint = gripPoint,
                 gripDirection = gripDirection,
+                usingSwitch = used != null,
+                usePoint = usePoint,
                 scale = modelHost != null && modelHost.ModelParent != null && modelHost.ModelParent != transform
                     ? modelHost.ModelParent.localScale : Vector3.one,
                 speedScale = speedScale,

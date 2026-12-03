@@ -44,6 +44,11 @@ namespace MeridianMotion.Levels.EditorTools
     /// <item>"Shortcut Gate | id=name | travel=x,y,z | time=s" (the gate's geometry) gets a kinematic Rigidbody and a
     /// ShortcutGate; "Shortcut Trigger | gate=name | size=x,y,z" (at its middle) gets a ShortcutTrigger that opens the gate
     /// of that id.</item>
+    /// <item>"Switch | id=name | kind=toggle/momentary/once | hold=s | on=0/1 | label=text" (at the point a hand uses,
+    /// facing out toward where a character stands) gets a LevelSwitch, its "Handle" child (SwitchHandleName) as its handle,
+    /// thrown (a lever's) or pressed in (a momentary switch's button); a label gets an InteractionLabel saying it.
+    /// "Switched Gate | switches=name,name | all=0/1 | travel=x,y,z | time=s" (the gate's geometry) gets a kinematic
+    /// Rigidbody and a SwitchedGate opened by the switches of those ids (all of them, with all=1).</item>
     /// <item>A timing gate's "role=split | index=n" makes it its course's split n; a pushable crate's "reset=id,id" adds a
     /// ResetOnRespawn putting it back on a respawn at those checkpoints.</item>
     /// </list>
@@ -98,6 +103,16 @@ namespace MeridianMotion.Levels.EditorTools
         public const string ShortcutGatePrefix = "Shortcut Gate";
         /// <summary>How a shortcut trigger's name starts (Graybox.ShortcutTriggerPrefix): "Shortcut Trigger | gate=… | size=x,y,z", at its middle.</summary>
         public const string ShortcutTriggerPrefix = "Shortcut Trigger";
+        /// <summary>How a switch's name starts (Graybox.SwitchPrefix): "Switch | id=… | kind=toggle/momentary/once | hold=s | on=0/1 | label=…".</summary>
+        public const string SwitchPrefix = "Switch";
+        /// <summary>The child of a switch that's its handle (moved while it's on).</summary>
+        public const string SwitchHandleName = "Handle";
+        /// <summary>How a switched gate's name starts (Graybox.SwitchedGatePrefix): "Switched Gate | switches=…,… | all=0/1 | travel=x,y,z | time=s".</summary>
+        public const string SwitchedGatePrefix = "Switched Gate";
+        /// <summary>How far (degrees, about its own x) a lever's handle is thrown while it's on: from leaning back to leaning out.</summary>
+        public const float LeverThrow = 70f;
+        /// <summary>How far (m) a momentary switch's button is pressed in while it's on.</summary>
+        public const float ButtonTravel = 0.04f;
 
         /// <summary>Whether name is a fixture's: the prefix alone, or followed by a space ("Moving Platform (Lift) | …").</summary>
         public static bool IsNamed(string name, string prefix) =>
@@ -377,6 +392,64 @@ namespace MeridianMotion.Levels.EditorTools
         }
 
         /// <summary>
+        /// Makes a switch from its name's settings: its "Handle" child is thrown while it's on (a lever's, about its own x)
+        /// or pressed in (a momentary switch's button, along -z, into the wall); label= says what its prompt says.
+        /// </summary>
+        public static LevelSwitch SetUpSwitch(GameObject obj, bool withUndo)
+        {
+            Dictionary<string, string> p = Parameters(obj.name);
+            GameObjectUtility.SetStaticEditorFlags(obj, 0);
+            foreach (Transform child in obj.GetComponentsInChildren<Transform>(true)) { GameObjectUtility.SetStaticEditorFlags(child.gameObject, 0); }
+            LevelSwitch levelSwitch = Need<LevelSwitch>(obj, withUndo);
+            if (withUndo) { Undo.RecordObject(levelSwitch, "Set Up Scene"); }
+            levelSwitch.Id = p.TryGetValue("id", out string id) ? id : obj.name;
+            levelSwitch.Kind = (p.TryGetValue("kind", out string kind) ? kind : "") switch
+            {
+                "momentary" => SwitchKind.Momentary, "once" => SwitchKind.Once, _ => SwitchKind.Toggle,
+            };
+            levelSwitch.HoldSeconds = Float(p, "hold", 3f);
+            levelSwitch.StartsOn = p.TryGetValue("on", out string on) && on == "1";
+            Transform handle = obj.transform.Find(SwitchHandleName);
+            levelSwitch.Handle = handle;
+            bool button = levelSwitch.Kind == SwitchKind.Momentary;
+            levelSwitch.HandleOnAngles = button ? Vector3.zero : new Vector3(LeverThrow, 0f, 0f);
+            levelSwitch.HandleOnOffset = button ? new Vector3(0f, 0f, -ButtonTravel) : Vector3.zero;
+            if (p.TryGetValue("label", out string label) && label.Length > 0)
+            {
+                InteractionLabel said = Need<InteractionLabel>(obj, withUndo);
+                if (withUndo) { Undo.RecordObject(said, "Set Up Scene"); }
+                said.PressLabel = label;
+            }
+            return levelSwitch;
+        }
+
+        /// <summary>
+        /// Makes a switched gate from its name's settings (adding what it needs), opened by the switches of its switches=
+        /// ids among switches (one there's none of is left out, with a warning).
+        /// </summary>
+        public static SwitchedGate SetUpSwitchedGate(GameObject obj, bool withUndo, IEnumerable<LevelSwitch> switches)
+        {
+            Dictionary<string, string> p = Parameters(obj.name);
+            GameObjectUtility.SetStaticEditorFlags(obj, 0);
+            foreach (Transform child in obj.GetComponentsInChildren<Transform>(true)) { GameObjectUtility.SetStaticEditorFlags(child.gameObject, 0); }
+            Need<Rigidbody>(obj, withUndo);
+            SwitchedGate gate = Need<SwitchedGate>(obj, withUndo);
+            if (withUndo) { Undo.RecordObject(gate, "Set Up Scene"); }
+            gate.Switches.Clear();
+            string named = p.TryGetValue("switches", out string s) ? s : "";
+            foreach (string id in named.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0))
+            {
+                LevelSwitch found = switches.FirstOrDefault(candidate => candidate != null && candidate.Id == id);
+                if (found == null) { Debug.LogWarning($"[{nameof(LevelFixtureSetup)}] '{obj.name}' names no switch in the scene ({id}): left out."); }
+                else { gate.Switches.Add(found); }
+            }
+            gate.NeedsEverySwitch = p.TryGetValue("all", out string all) && all == "1";
+            gate.Travel = Vector(p, "travel", new Vector3(0f, -4f, 0f));
+            gate.OpenTime = Float(p, "time", 1f);
+            return gate;
+        }
+
+        /// <summary>
         /// Sets up the scene's fixtures (what's set up already is left as it is: its components kept, a course's timer
         /// found again), its courses' timers in its Course Timers group. Returns what it set up, for the log ("" if
         /// nothing).
@@ -417,6 +490,10 @@ namespace MeridianMotion.Levels.EditorTools
             {
                 if (SetUpShortcutTrigger(t.gameObject, withUndo, shortcutGates) != null) { shortcuts++; }
             }
+            var levelSwitches = new List<LevelSwitch>();
+            foreach (Transform t in all.Where(t => IsFixture(t.name, SwitchPrefix))) { levelSwitches.Add(SetUpSwitch(t.gameObject, withUndo)); }
+            int switchedGates = 0;
+            foreach (Transform t in all.Where(t => IsFixture(t.name, SwitchedGatePrefix))) { SetUpSwitchedGate(t.gameObject, withUndo, levelSwitches); switchedGates++; }
 
             // A timer for each course its gates name: the scene's own, if it has one for the course already, or one made in
             // its Course Timers group.
@@ -493,6 +570,7 @@ namespace MeridianMotion.Levels.EditorTools
             if (hazards > 0) { parts.Add($"{hazards} hazard volume{(hazards == 1 ? "" : "s")}"); }
             if (zones > 0) { parts.Add($"{zones} lesson zone{(zones == 1 ? "" : "s")}"); }
             if (shortcutGates.Count > 0) { parts.Add($"{shortcutGates.Count} shortcut gate{(shortcutGates.Count == 1 ? "" : "s")} with {shortcuts} trigger{(shortcuts == 1 ? "" : "s")}"); }
+            if (levelSwitches.Count > 0) { parts.Add($"{levelSwitches.Count} switch{(levelSwitches.Count == 1 ? "" : "es")} with {switchedGates} gate{(switchedGates == 1 ? "" : "s")}"); }
             if (gates > 0) { parts.Add($"{gates} timing gate{(gates == 1 ? "" : "s")} on {timers.Count} course{(timers.Count == 1 ? "" : "s")} with {displays} display{(displays == 1 ? "" : "s")}"); }
             return string.Join(", ", parts);
         }
